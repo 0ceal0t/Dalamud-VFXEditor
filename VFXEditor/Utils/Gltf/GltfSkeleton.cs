@@ -13,10 +13,9 @@ using VfxEditor.Formats.SklbFormat.Bones;
 namespace VfxEditor.Utils.Gltf {
     public static class GltfSkeleton {
         public static List<SklbBone> ImportSkeleton( string localPath, List<SklbBone> currentBones ) {
-            var newBones = new List<SklbBone>();
+            var importedBones = new List<SklbBone>();
             var model = ModelRoot.Load( localPath );
             var nodes = model.LogicalNodes;
-            var newNames = new Dictionary<string, SklbBone>();
             var currentNames = currentBones.WithIndex().ToDictionary( x => x.Value.Name.Value, x => x.Index );
 
             var boneToNode = new Dictionary<SklbBone, Node>();
@@ -45,37 +44,41 @@ namespace VfxEditor.Utils.Gltf {
                 bone.Scale.Value = new( scl.X, scl.Y, scl.Z, 0 );
                 bone.Name.Value = name;
 
-                newBones.Add( bone );
+                importedBones.Add( bone );
 
                 boneToNode[bone] = node;
                 nodeToBone[node] = bone;
             }
 
             // Children
-            foreach( var bone in newBones ) {
-
+            foreach( var bone in importedBones ) {
                 var node = boneToNode[bone];
                 foreach( var child in node.VisualChildren ) {
                     if( nodeToBone.TryGetValue( child, out var childBone ) ) childBone.Parent = bone;
                 }
             }
 
-            var roots = newBones.Where( x => x.Parent == null ).OrderBy( x => x.Name.Value == "n_root" ? 0 : 1 ).ToList();
-
-            Dictionary<int, List<SklbBone>> index = [];
-            foreach( var root in roots ) PopulateIndex( index, boneToNode[root], nodeToBone, 0 );
-
-            return [.. index.OrderBy( x => x.Key ).SelectMany( x => x.Value )];
-        }
-
-        private static void PopulateIndex( Dictionary<int, List<SklbBone>> index, Node node, Dictionary<Node, SklbBone> nodeToBone, int depth ) {
-            if( !nodeToBone.TryGetValue( node, out var bone ) ) return;
-            if( !index.TryGetValue( depth, out var value ) ) { value = []; index.Add( depth, value ); }
-
-            value.Add( bone );
-            foreach( var child in node.VisualChildren ) {
-                PopulateIndex( index, child, nodeToBone, depth + 1 );
+            var matchedBones = new SklbBone[currentBones.Count];
+            var unmatchedBones = new List<SklbBone>();
+            foreach( var bone in importedBones ) {
+                // put the existing bones in the matching position
+                if( currentNames.TryGetValue( bone.Name.Value, out var idx ) && matchedBones[idx] == null ) matchedBones[idx] = bone;
+                else unmatchedBones.Add( bone );
             }
+
+            var result = new List<SklbBone>();
+            var seen = new HashSet<SklbBone>();
+
+            void Add( SklbBone bone ) {
+                if( bone == null || seen.Contains( bone ) ) return;
+                Add( bone.Parent ); // want the parent to go first
+                seen.Add( bone );
+                result.Add( bone );
+            }
+
+            foreach( var bone in matchedBones ) Add( bone );
+            foreach( var bone in unmatchedBones ) Add( bone );
+            return result;
         }
 
         public static void ExportSkeleton( List<SklbBone> skeletonBones, string path ) {
