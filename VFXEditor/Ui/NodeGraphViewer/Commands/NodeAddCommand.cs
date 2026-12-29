@@ -14,7 +14,6 @@ namespace VfxEditor.Ui.NodeGraphViewer.Commands {
             // ==================
             Canvas.NodeOrder.AddLast( Item );
             Canvas.Map.AddNode( Item, Position );
-            Canvas.Region.Update( Canvas.Nodes, Canvas.Map );
         }
 
         public override void Undo() {
@@ -22,14 +21,12 @@ namespace VfxEditor.Ui.NodeGraphViewer.Commands {
             Canvas.NodeOrder.Remove( Item );
             Canvas.Map.RemoveNode( Item );
             Canvas.SelectedNodes.Clear();
-            Canvas.Region.Update( Canvas.Nodes, Canvas.Map );
         }
 
         public override void Redo() {
             base.Redo();
             Canvas.NodeOrder.AddLast( Item );
             Canvas.Map.AddNode( Item, Position );
-            Canvas.Region.Update( Canvas.Nodes, Canvas.Map );
         }
     }
 }

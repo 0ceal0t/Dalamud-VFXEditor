@@ -24,6 +24,8 @@ namespace VfxEditor.Ui.NodeGraphViewer {
         public void Draw( HashSet<ImGuiKey> pExtraKeyboardInputs = null ) => Draw( ImGui.GetCursorScreenPos(), pExtraKeyboardInputs: pExtraKeyboardInputs );
 
         public void Draw( Vector2 pScreenPos, Vector2? pSize = null, HashSet<ImGuiKey> pExtraKeyboardInputs = null ) {
+            PreDraw();
+
             SizeLastKnown = pSize ?? ImGui.GetContentRegionAvail();
             Area tGraphArea = new( pScreenPos + new Vector2( 0, 30 ), ( SizeLastKnown ?? ImGui.GetContentRegionAvail() ) + new Vector2( 0, -30 ) );
             var tDrawList = ImGui.GetWindowDrawList();
@@ -32,6 +34,9 @@ namespace VfxEditor.Ui.NodeGraphViewer {
             ImGui.SetCursorScreenPos( tGraphArea.Start );
             DrawGraph( tGraphArea, tDrawList, pExtraKeyboardInputs: pExtraKeyboardInputs );
         }
+
+        // For updating the canvas before anything is drawn or iterated over
+        protected virtual void PreDraw() { }
 
         protected virtual void DrawUtilsBar() {
             using var spacing = ImRaii.PushStyle( ImGuiStyleVar.ItemSpacing, ImGui.GetStyle().ItemInnerSpacing );
@@ -127,8 +132,6 @@ namespace VfxEditor.Ui.NodeGraphViewer {
                 pDrawList.AddLine( new Vector2( pArea.Start.X, tGridStart_S.Y + i * tUGSmall ), new Vector2( pArea.End.X, tGridStart_S.Y + i * tUGSmall ), tGridColor, 1.0f );
             }
 
-            var tXFirstNotation = ( int )( -pOffset.X * pCanvasScale - pArea.Size.X / 2 ) / ( int )tUGLarge * ( int )Plugin.Configuration.NodeGraphUnitGridLarge;
-            var tYFirstNotation = ( int )( -pOffset.Y * pCanvasScale - pArea.Size.Y / 2 ) / ( int )tUGLarge * ( int )Plugin.Configuration.NodeGraphUnitGridLarge;
             var tTransMax = 0.2f;
             for( var i = 0; i < ( pArea.End.X - tGridStart_L.X ) / tUGLarge; i++ )        // vertical L
             {
@@ -138,10 +141,6 @@ namespace VfxEditor.Ui.NodeGraphViewer {
                     float tTrans = 1;
                     if( RulerTextLastAppear.HasValue )
                         tTrans = tTransMax - ( ( float )( DateTime.Now - RulerTextLastAppear.Value ).TotalMilliseconds / Plugin.Configuration.NodeGraphTimeForRulerTextFade ) * tTransMax;
-                    pDrawList.AddText(
-                        new Vector2( tGridStart_L.X + i * tUGLarge, pArea.Start.Y ),
-                        ImGui.ColorConvertFloat4ToU32( NodeUtils.AdjustTransparency( NodeUtils.Colors.NodeText, tTrans ) ),
-                        $"{( tXFirstNotation + ( Plugin.Configuration.NodeGraphUnitGridLarge * i ) ) / 10}" );
                     // fade check
                     if( tTrans < 0.05f ) {
                         RulerTextLastAppear = null;
@@ -157,10 +156,6 @@ namespace VfxEditor.Ui.NodeGraphViewer {
                     float tTrans = 1;
                     if( RulerTextLastAppear.HasValue )
                         tTrans = tTransMax - ( ( float )( DateTime.Now - RulerTextLastAppear.Value ).TotalMilliseconds / Plugin.Configuration.NodeGraphTimeForRulerTextFade ) * tTransMax;
-                    pDrawList.AddText(
-                        new Vector2( pArea.Start.X + 6, tGridStart_L.Y + i * tUGLarge ),
-                        ImGui.ColorConvertFloat4ToU32( NodeUtils.AdjustTransparency( NodeUtils.Colors.NodeText, tTrans ) ),
-                        $"{( tYFirstNotation + ( Plugin.Configuration.NodeGraphUnitGridLarge * i ) ) / 10}" );
                     // fade check
                     if( tTrans < 0.05f ) {
                         RulerTextLastAppear = null;

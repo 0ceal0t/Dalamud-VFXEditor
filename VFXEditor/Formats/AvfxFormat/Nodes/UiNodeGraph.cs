@@ -1,5 +1,5 @@
-using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace VfxEditor.Formats.AvfxFormat.Nodes {
     public class UiNodeGraphItem {
@@ -33,12 +33,8 @@ namespace VfxEditor.Formats.AvfxFormat.Nodes {
                 Cycle = true;
                 return;
             }
-            if( Graph.TryGetValue( node, out var value ) ) { // already defined
-                if( level > value.Level ) {
-                    PushBack( node, level - value.Level );
-                }
-
-                value.Level = Math.Max( level, value.Level );
+            if( Graph.ContainsKey( node ) ) { // already defined
+                PushBack( node, level );
             }
             else {
                 visited.Add( node );
@@ -46,19 +42,19 @@ namespace VfxEditor.Formats.AvfxFormat.Nodes {
                     Level = level,
                     Next = []
                 };
-                foreach( var n in node.Parents ) {
-                    item.Next.Add( n.Node );
-                    ParseGraph( level + 1, n.Node, [.. visited] );
+                foreach( var parent in node.Parents.Select( x => x.Node ).Distinct() ) { // can be linked more than once
+                    item.Next.Add( parent );
+                    ParseGraph( level + 1, parent, [.. visited] );
                 }
                 Graph[node] = item;
             }
         }
 
-        public void PushBack( AvfxNode node, int amount ) {
-            Graph[node].Level += amount;
-            foreach( var item in Graph[node].Next ) {
-                PushBack( item, amount );
-            }
+        private void PushBack( AvfxNode node, int level ) {
+            var item = Graph[node];
+            if( level <= item.Level ) return; // already far enough back
+            item.Level = level;
+            foreach( var parent in item.Next ) PushBack( parent, level + 1 );
         }
 
         public void NowOutdated() {

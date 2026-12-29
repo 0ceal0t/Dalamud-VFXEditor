@@ -14,6 +14,8 @@ namespace VfxEditor.Formats.KdbFormat.Nodes {
             Type = type;
         }
 
+        public override bool HasPopup => true;
+
         public override void DrawPopup( Slot target ) {
             if( Data.TryGetValue( target, out var data ) ) {
                 data.Draw();

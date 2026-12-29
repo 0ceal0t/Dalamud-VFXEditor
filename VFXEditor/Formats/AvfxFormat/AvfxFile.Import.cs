@@ -98,18 +98,21 @@ namespace VfxEditor.Formats.AvfxFormat {
             }, size );
 
             var commands = new List<ICommand>();
-            // Import items in a specific order
-            ImportGroup( models, reader, ModelView, NodeGroupSet.Models, commands );
-            ImportGroup( textures, reader, TextureView, NodeGroupSet.Textures, commands );
-            ImportGroup( binders, reader, BinderView, NodeGroupSet.Binders, commands );
-            ImportGroup( effectors, reader, EffectorView, NodeGroupSet.Effectors, commands );
-            ImportGroup( particles, reader, ParticleView, NodeGroupSet.Particles, commands );
-            ImportGroup( emitters, reader, EmitterView, NodeGroupSet.Emitters, commands );
-            ImportGroup( timelines, reader, TimelineView, NodeGroupSet.Timelines, commands );
+            try {
+                // Import items in a specific order
+                ImportGroup( models, reader, ModelView, NodeGroupSet.Models, commands );
+                ImportGroup( textures, reader, TextureView, NodeGroupSet.Textures, commands );
+                ImportGroup( binders, reader, BinderView, NodeGroupSet.Binders, commands );
+                ImportGroup( effectors, reader, EffectorView, NodeGroupSet.Effectors, commands );
+                ImportGroup( particles, reader, ParticleView, NodeGroupSet.Particles, commands );
+                ImportGroup( emitters, reader, EmitterView, NodeGroupSet.Emitters, commands );
+                ImportGroup( timelines, reader, TimelineView, NodeGroupSet.Timelines, commands );
+            }
+            finally { // even if something goes wrong, otherwise every selector created afterwards would still be waiting for the import
+                Command.AddAndExecute( new CompoundCommand( commands ) ); // doesn't actually execute anything
 
-            Command.AddAndExecute( new CompoundCommand( commands ) ); // doesn't actually execute anything
-
-            NodeGroupSet.PostImport();
+                NodeGroupSet.PostImport();
+            }
         }
 
         private static void ImportGroup<T>( List<NodePosition> positions, BinaryReader reader, IUiNodeView<T> view, NodeGroup<T> group, List<ICommand> commands ) where T : AvfxNode {

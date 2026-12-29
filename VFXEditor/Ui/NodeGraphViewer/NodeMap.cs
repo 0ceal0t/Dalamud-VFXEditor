@@ -16,8 +16,8 @@ namespace VfxEditor.Ui.NodeGraphViewer {
 
         public Dictionary<Node, Vector2> GetState() => new( Data );
 
+        // Leave any other nodes where they are, since they might not have been added yet when the state was saved
         public void LoadState( Dictionary<Node, Vector2> data ) {
-            Data.Clear();
             foreach( var entry in data ) Data[entry.Key] = entry.Value;
         }
 

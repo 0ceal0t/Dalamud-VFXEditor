@@ -68,7 +68,7 @@ namespace VfxEditor.Formats.AvfxFormat.Particle.Texture {
         public override string GetDefaultText() => "Texture Color 1";
 
         protected override List<AvfxNodeSelect> CreateNodeSelects() => [
-            new AvfxNodeSelectList<AvfxTexture>( Particle, "Mask Texture", Particle.NodeGroups.Textures, MaskTextureIdx, 256 )
+            new AvfxNodeSelectList<AvfxTexture>( Particle, "Mask Texture", Particle.NodeGroups.Textures, MaskTextureIdx, 256, GetDefaultText )
         ];
     }
 }

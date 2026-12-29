@@ -1,6 +1,7 @@
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface;
 using Dalamud.Interface.Utility.Raii;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using VfxEditor.Data.Command;
@@ -15,7 +16,7 @@ namespace VfxEditor.Formats.AvfxFormat.Nodes.SelectList {
         private readonly AvfxIntList Literal;
         private readonly int Limit;
 
-        public AvfxNodeSelectList( AvfxNode node, string name, NodeGroup<T> group, AvfxIntList literal, int limit = 4 ) : base( node, name, group, literal ) {
+        public AvfxNodeSelectList( AvfxNode node, string name, NodeGroup<T> group, AvfxIntList literal, int limit = 4, Func<string> ownerLabel = null ) : base( node, name, group, literal, ownerLabel ) {
             Literal = literal;
             Limit = limit;
             Setup();

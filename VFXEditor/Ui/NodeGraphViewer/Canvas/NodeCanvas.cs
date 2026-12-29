@@ -10,25 +10,6 @@ using VfxEditor.Ui.NodeGraphViewer.Nodes;
 using VfxEditor.Ui.NodeGraphViewer.Utils;
 
 namespace VfxEditor.Ui.NodeGraphViewer.Canvas {
-    public enum Direction {
-        N = 0,
-        NE = 1,
-        E = 2,
-        SE = 3,
-        S = 4,
-        SW = 5,
-        W = 6,
-        NW = 7,
-        None = 8
-    }
-
-    public enum EdgeEndpointOption {
-        None = 0,
-        Source = 1,
-        Target = 2,
-        Either = 3
-    }
-
     public class NodeCanvas {
         public const float MinScale = 0.1f;
         public const float MaxScale = 2f;
@@ -37,7 +18,6 @@ namespace VfxEditor.Ui.NodeGraphViewer.Canvas {
 
     public class NodeCanvas<T, S> where T : Node<S> where S : Slot {
         public readonly NodeMap Map = new();
-        public readonly OccupiedRegion<T> Region = new();
         public readonly List<T> Nodes = [];
         public readonly LinkedList<T> NodeOrder = new();
 
@@ -72,14 +52,9 @@ namespace VfxEditor.Ui.NodeGraphViewer.Canvas {
         }
 
         public void AddNodeWithinView( T node, Vector2 pViewerSize, bool record ) {
-            Region.Update( Nodes, Map ); // nodes may have been moved since the last add/remove
-            var tOffset = Map.GetBaseOffset();
-            var tRelaViewerSize = pViewerSize / Config.Scaling;
-            Area pRelaAreaToScanForAvailableRegion = new(
-                    -tOffset - tRelaViewerSize * 0.5f,
-                    tRelaViewerSize * 0.95f              // only get up until 0.8 of the screen to avoid the new node going out of viewer
-                );
-            AddNode( node, Region.GetAvailableRelaPos( pRelaAreaToScanForAvailableRegion ), record );
+            var size = pViewerSize / Config.Scaling;
+            var area = new Area( -Map.GetBaseOffset() - size * 0.5f, size * 0.95f ); // a bit smaller, to avoid the new node going out of view
+            AddNode( node, OccupiedRegion.GetAvailablePosition( Nodes, Map, area ), record );
         }
 
         public Node GetNode( int id ) => Nodes.FirstOrDefault( x => x.Id == id );
@@ -87,8 +62,15 @@ namespace VfxEditor.Ui.NodeGraphViewer.Canvas {
         public IEnumerable<Node> GetChildren( T node ) => Nodes.Where( x => x.ChildOf( node ) );
 
         public void RemoveNode( T node ) {
-            if( !Region.IsUpdatedOnce() ) Region.Update( Nodes, Map );
             CommandManager.Add( new NodeRemoveCommand<T, S>( this, node ) );
+        }
+
+        // Removes a node without recording it, for when something other than the canvas owns the nodes.
+        // The position is kept in the map, so that the node returns to the same place if it's added again
+        public void DetachNode( T node ) {
+            Nodes.Remove( node );
+            NodeOrder.Remove( node );
+            SelectedNodes.Remove( node );
         }
 
         // Returns the previous position in the draw order, so that it can be restored later
@@ -116,12 +98,15 @@ namespace VfxEditor.Ui.NodeGraphViewer.Canvas {
 
             var x = 0f;
             foreach( var (level, nodes) in levels ) {
+                var width = 100f + nodes.Max( node => node.Style.GetSize().X );
+                if( nodes[0].InputsOnRight ) x -= width;
+
                 var y = 0f;
                 foreach( var node in nodes ) {
                     Map.SetNodePosition( node, new( x, y ) );
                     y += 100f + node.Style.GetSize().Y;
                 }
-                x += 100f + nodes[0].Style.GetSize().X;
+                if( !nodes[0].InputsOnRight ) x += width;
             }
         }
 
@@ -134,7 +119,7 @@ namespace VfxEditor.Ui.NodeGraphViewer.Canvas {
             return cache[node];
         }
 
-        public bool FocusOnNode( Node node, Vector2? pExtraOfs = null ) => Map.FocusOnNode( node, ( pExtraOfs ?? new Vector2( -90, -90 ) ) * GetScaling() );
+        public bool FocusOnNode( Node node, Vector2? pExtraOfs = null ) => Map.FocusOnNode( node, ( pExtraOfs ?? new Vector2( -90, -90 ) ) / GetScaling() );
 
         public void MoveCanvas( Vector2 pDelta ) => Map.AddBaseOffset( pDelta );
 
@@ -242,9 +227,15 @@ namespace VfxEditor.Ui.NodeGraphViewer.Canvas {
             LastDragState = null;
         }
 
-        // The node may have been removed (or its creation undone) since the slot was clicked
+        // False if the slot or its node was removed
+        private bool IsOnCanvas( Slot slot ) => slot.Node is T node && Nodes.Contains( node ) && ( slot.IsInput ? node.Inputs : node.Outputs ).Contains( slot );
+
+        // The slot, its node, or the connection may have been removed since it was clicked
         private void ClearRemovedConnection() {
-            if( PendingConnection != null && Nodes.All( x => x != PendingConnection.Node ) ) PendingConnection = null;
+            if( PendingConnection != null && !IsOnCanvas( PendingConnection ) ) PendingConnection = null;
+
+            var (source, target) = SlotPopup;
+            if( source != null && ( !IsOnCanvas( source ) || !source.GetConnections().Contains( target ) ) ) SlotPopup = (null, null);
         }
 
         public CanvasDrawFlags ProcessInputOnCanvas( InputPayload pInputPayload, CanvasDrawFlags pCanvasDrawFlagIn ) {
@@ -256,17 +247,10 @@ namespace VfxEditor.Ui.NodeGraphViewer.Canvas {
             }
             // Mouse wheel zooming
             if( !pCanvasDrawFlagIn.HasFlag( CanvasDrawFlags.NoCanvasZooming ) ) {
-                switch( pInputPayload.MouseWheelValue ) {
-                    case 1:
-                        Config.Scaling += NodeCanvas.StepScale;
-                        pCanvasDrawFlags |= CanvasDrawFlags.StateCanvasDrag;
-                        break;
-                    case -1:
-                        Config.Scaling -= NodeCanvas.StepScale;
-                        pCanvasDrawFlags |= CanvasDrawFlags.StateCanvasDrag;
-                        break;
+                if( pInputPayload.MouseWheelValue != 0 ) { // can be more than 1 when scrolling quickly
+                    Config.Scaling += NodeCanvas.StepScale * pInputPayload.MouseWheelValue;
+                    pCanvasDrawFlags |= CanvasDrawFlags.StateCanvasDrag;
                 }
-                ;
             }
             return pCanvasDrawFlags;
         }
@@ -461,13 +445,6 @@ namespace VfxEditor.Ui.NodeGraphViewer.Canvas {
                     SelectedNodes.Contains( node ),
                     PendingConnection,
                     out PendingConnection );
-
-                var tNodeRelaPos = Map.GetNodeRelaPos( node );
-                if( NodeBeingDragged && SelectedNodes.Contains( node ) && tNodeRelaPos.HasValue )
-                    ImGui.GetWindowDrawList().AddText(
-                        nodePosition.Value + new Vector2( 0, -30 ) * GetScaling(),
-                        ImGui.ColorConvertFloat4ToU32( NodeUtils.Colors.NodeText ),
-                        $"({tNodeRelaPos.Value.X / 10:F1}, {tNodeRelaPos.Value.Y / 10:F1})" );
 
                 // Draw conn tether to cursor
                 if( PendingConnection?.Node == node ) {

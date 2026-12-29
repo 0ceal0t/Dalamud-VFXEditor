@@ -1,6 +1,7 @@
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface;
 using Dalamud.Interface.Utility.Raii;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using VfxEditor.Data.Command;
@@ -10,7 +11,6 @@ using VfxEditor.Utils;
 
 namespace VfxEditor.Formats.AvfxFormat.Nodes.Select {
     public abstract class AvfxNodeSelectBase<T> : AvfxNodeSelect where T : AvfxNode {
-        public readonly string Name;
         public readonly NodeGroup<T> Group; // the group being selected from
 
         private readonly AvfxBase LiteralItem;
@@ -20,12 +20,13 @@ namespace VfxEditor.Formats.AvfxFormat.Nodes.Select {
         // This way positions don't shift, and undoing the deletion restores the selection (even if the selector was disabled at the time)
         private List<T> SelectedNodes = [];
 
-        public int Count => SelectedNodes.Count;
+        public override int Count => SelectedNodes.Count;
+
+        public override bool IsActive => Attached && Initialized && LiteralItem.IsAssigned();
 
         public IEnumerable<T> AllSelected => SelectedNodes.Where( IsSelectable );
 
-        public AvfxNodeSelectBase( AvfxNode node, string name, NodeGroup<T> group, AvfxBase literal ) : base( node ) {
-            Name = name;
+        public AvfxNodeSelectBase( AvfxNode node, string name, NodeGroup<T> group, AvfxBase literal, Func<string> ownerLabel ) : base( node, name, ownerLabel ) {
             Group = group;
             LiteralItem = literal;
         }
@@ -77,6 +78,12 @@ namespace VfxEditor.Formats.AvfxFormat.Nodes.Select {
         // ======= SELECTION ========
 
         public T GetSelected( int idx ) => idx < SelectedNodes.Count && IsSelectable( SelectedNodes[idx] ) ? SelectedNodes[idx] : null;
+
+        public override AvfxNode GetSelectedNode( int idx ) => GetSelected( idx );
+
+        public override bool CanSelect( AvfxNode node ) => node is T && node.File == File && !node.IsDeleted && !Node.IsChildOf( node );
+
+        public override ICommand GetSelectCommand( AvfxNode node, int idx ) => SelectCommand( ( T )node, idx );
 
         public string GetText( int idx ) => GetSelected( idx )?.GetText() ?? "[NONE]";
 
@@ -134,7 +141,7 @@ namespace VfxEditor.Formats.AvfxFormat.Nodes.Select {
             if( CopyManager.IsCopying ) CopyManager.TrySetValue( this, id, GetIndexes()[idx] );
             if( CopyManager.TryGetValue<int>( this, id, out var val ) ) {
                 var node = GetGroupItem( val );
-                if( node != null && Node.IsChildOf( node ) ) return; // would be cyclical
+                if( node != null && !CanSelect( node ) ) return;
                 CommandManager.Paste( SelectCommand( node, idx ) );
             }
         }
@@ -155,10 +162,10 @@ namespace VfxEditor.Formats.AvfxFormat.Nodes.Select {
             foreach( var (item, itemIdx) in Group.Items.WithIndex() ) {
                 using var _ = ImRaii.PushId( itemIdx ); // renamed items can have the same text
 
-                var cycle = Node.IsChildOf( item );
-                using var disabled = ImRaii.Disabled( cycle );
+                var canSelect = CanSelect( item );
+                using var disabled = ImRaii.Disabled( !canSelect );
 
-                if( ImGui.Selectable( item.GetText(), selected == item ) && !cycle ) CommandManager.Add( SelectCommand( item, idx ) );
+                if( ImGui.Selectable( item.GetText(), selected == item ) && canSelect ) CommandManager.Add( SelectCommand( item, idx ) );
                 if( ImGui.IsItemHovered() ) item.ShowTooltip();
             }
         }

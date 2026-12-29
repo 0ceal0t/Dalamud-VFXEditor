@@ -43,7 +43,7 @@ namespace VfxEditor.Formats.AvfxFormat.Particle.Texture {
         public override string GetDefaultText() => "Texture Reflection";
 
         protected override List<AvfxNodeSelect> CreateNodeSelects() => [
-            new AvfxNodeSelect<AvfxTexture>( Particle, "Texture", Particle.NodeGroups.Textures, TextureIdx )
+            new AvfxNodeSelect<AvfxTexture>( Particle, "Texture", Particle.NodeGroups.Textures, TextureIdx, GetDefaultText )
         ];
     }
 }

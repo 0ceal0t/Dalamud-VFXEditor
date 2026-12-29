@@ -67,10 +67,13 @@ namespace VfxEditor.Formats.AvfxFormat.Timeline.Items {
         }
 
         public void InitializeNodeSelects() {
-            BinderSelect = new AvfxNodeSelect<AvfxBinder>( Timeline, "Target Binder", Timeline.NodeGroups.Binders, BinderIdx );
-            EmitterSelect = new AvfxNodeSelect<AvfxEmitter>( Timeline, "Target Emitter", Timeline.NodeGroups.Emitters, EmitterIdx );
-            EffectorSelect = new AvfxNodeSelect<AvfxEffector>( Timeline, "Target Effector", Timeline.NodeGroups.Effectors, EffectorIdx );
+            BinderSelect = new AvfxNodeSelect<AvfxBinder>( Timeline, "Target Binder", Timeline.NodeGroups.Binders, BinderIdx, GetOwnerLabel );
+            EmitterSelect = new AvfxNodeSelect<AvfxEmitter>( Timeline, "Target Emitter", Timeline.NodeGroups.Emitters, EmitterIdx, GetOwnerLabel );
+            EffectorSelect = new AvfxNodeSelect<AvfxEffector>( Timeline, "Target Effector", Timeline.NodeGroups.Effectors, EffectorIdx, GetOwnerLabel );
         }
+
+        // Not GetText(), since by default that's the name of the selected node
+        private string GetOwnerLabel() => string.IsNullOrEmpty( Renamed ) ? $"Item {GetIdx()}" : Renamed;
 
         public void SetSelectorsEnabled( bool enabled ) {
             BinderSelect.SetEnabled( enabled );

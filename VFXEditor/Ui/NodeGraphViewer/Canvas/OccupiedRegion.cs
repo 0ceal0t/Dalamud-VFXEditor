@@ -1,131 +1,49 @@
+using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using VfxEditor.Ui.NodeGraphViewer.Nodes;
 using VfxEditor.Ui.NodeGraphViewer.Utils;
 
 namespace VfxEditor.Ui.NodeGraphViewer.Canvas {
-    public class OccupiedRegion<T> where T : Node {
-        private readonly Set X = new();
-        private readonly Set Y = new();
-        private bool UpdatedOnce = false;
+    public static class OccupiedRegion {
+        private const float Padding = 8f;
 
-        public OccupiedRegion() { }
+        // Somewhere to put a new node. Uses the current positions, since nodes can be dragged or organized at any time
+        public static Vector2 GetAvailablePosition( IEnumerable<Node> nodes, NodeMap map, Area area ) {
+            var occupied = nodes
+                .Select( x => (Start: map.GetNodeRelaPos( x ), Size: x.Style.GetSize()) )
+                .Where( x => x.Start != null )
+                .Select( x => (Start: x.Start.Value, End: x.Start.Value + x.Size) )
+                .ToList();
 
-        public bool IsUpdatedOnce() => UpdatedOnce;
+            var position = new Vector2(
+                GetLargestGap( occupied.Select( x => (x.Start.X, x.End.X) ), area.Start.X, area.End.X ),
+                GetLargestGap( occupied.Select( x => (x.Start.Y, x.End.Y) ), area.Start.Y, area.End.Y )
+            ) + new Vector2( Padding );
 
-        public void Update( List<T> nodes, NodeMap pMap ) {
-            ResetRegion();
-            foreach( var n in nodes ) {
-                var tStart = pMap.GetNodeRelaPos( n );
-                if( tStart == null ) continue;
-                var tEnd = tStart.Value + n.Style.GetSize();
-                AddRegion( tStart.Value, tEnd );
+            // If there wasn't a gap, at least don't completely cover another node
+            while( occupied.Any( x => Vector2.Distance( x.Start, position ) < Padding ) ) position += new Vector2( Padding * 3 );
+            return position;
+        }
+
+        private static float GetLargestGap( IEnumerable<(float Start, float End)> occupied, float min, float max ) {
+            var best = min;
+            var bestSize = 0f;
+            var current = min;
+            foreach( var (start, end) in occupied.OrderBy( x => x.Start ) ) {
+                CheckGap( start );
+                current = Math.Max( current, end );
             }
-            UpdatedOnce = true;
-        }
+            CheckGap( max );
+            return best;
 
-        private void AddRegion( Vector2 pStart, Vector2 pEnd ) {
-            switch( pStart.X ) {
-                case var x when x < pEnd.X:
-                    X.AddRange( x, pEnd.X ); break;
-                case var x when x > pEnd.X:
-                    X.AddRange( pEnd.X, x ); break;
-            }
-            switch( pStart.Y ) {
-                case var y when y < pEnd.Y:
-                    Y.AddRange( y, pEnd.Y ); break;
-                case var y when y > pEnd.Y:
-                    Y.AddRange( pEnd.Y, y ); break;
+            void CheckGap( float gapEnd ) {
+                var size = Math.Min( gapEnd, max ) - current;
+                if( size <= bestSize ) return;
+                best = current;
+                bestSize = size;
             }
         }
-
-        private void ResetRegion() {
-            X.ResetRange();
-            Y.ResetRange();
-        }
-
-        public Vector2 GetAvailableRelaPos( Direction pCornerAnchor, Direction pDir = Direction.None, Vector2? pPadding = null ) {
-            var tAnchor = ToIntercardinal( pCornerAnchor );
-            var tDir = ToCardinal( pDir );
-            var tPadding = pPadding ?? Vector2.Zero;
-
-            return tAnchor switch {
-                Direction.NW => tDir switch {
-                    Direction.N => new Vector2( X.MinBound, Y.MinBound - tPadding.Y ),
-                    Direction.S => new Vector2( X.MinBound, Y.MinBoundLarger + tPadding.Y ),
-                    Direction.W => new Vector2( X.MinBound - tPadding.X, Y.MinBoundLarger ),
-                    Direction.E => new Vector2( X.MinBoundLarger + tPadding.X, Y.MinBoundLarger ),
-                    _ => new Vector2( X.MinBoundLarger + tPadding.X, Y.MinBoundLarger )
-                },
-                Direction.NE => tDir switch {
-                    Direction.N => new Vector2( X.MaxBound, Y.MinBound - tPadding.Y ),
-                    Direction.S => new Vector2( X.MaxBound, Y.MinBoundLarger + tPadding.Y ),
-                    Direction.W => new Vector2( X.MaxBoundSmaller - tPadding.X, Y.MinBoundLarger ),
-                    Direction.E => new Vector2( X.MaxBound + tPadding.X, Y.MinBoundLarger ),
-                    _ => new Vector2( X.MaxBound + tPadding.X, Y.MinBoundLarger )
-                },
-                Direction.SE => tDir switch {
-                    Direction.N => new Vector2( X.MaxBound, Y.MaxBoundSmaller - tPadding.Y ),
-                    Direction.S => new Vector2( X.MaxBound, Y.MaxBound + tPadding.Y ),
-                    Direction.W => new Vector2( X.MaxBoundSmaller - tPadding.X, Y.MaxBoundSmaller ),
-                    Direction.E => new Vector2( X.MaxBound + tPadding.X, Y.MaxBoundSmaller ),
-                    _ => new Vector2( X.MaxBound + tPadding.X, Y.MaxBoundSmaller )
-                },
-                Direction.SW => tDir switch {
-                    Direction.N => new Vector2( X.MinBound, Y.MaxBoundSmaller - tPadding.Y ),
-                    Direction.S => new Vector2( X.MinBound, Y.MaxBound + tPadding.Y ),
-                    Direction.W => new Vector2( X.MinBound - tPadding.X, Y.MaxBound ),
-                    Direction.E => new Vector2( X.MinBoundLarger + tPadding.X, Y.MaxBound ),
-                    _ => new Vector2( X.MinBoundLarger + tPadding.X, Y.MaxBound )
-                },
-                _ => new Vector2( X.MaxBound + tPadding.X, Y.MinBound ),
-            };
-        }
-
-        public Vector2 GetAvailableRelaPos( Direction pCornerAnchor, Direction pDir = Direction.None, float pPadding = 0 ) =>
-            GetAvailableRelaPos( pCornerAnchor, pDir, new Vector2( pPadding ) );
-
-        public Vector2 GetAvailableRelaPos( Area pRelaArea, float pPadding = 8 ) {
-            var tBestX = X.FindTwoFurthestEndpoints( pRelaArea.Start.X, pRelaArea.End.X )?.Item1;
-            var tBestY = Y.FindTwoFurthestEndpoints( pRelaArea.Start.Y, pRelaArea.End.Y )?.Item1;
-            if( !tBestX.HasValue ) tBestX = pRelaArea.Start.X;
-            if( !tBestY.HasValue ) tBestY = pRelaArea.Start.Y;
-            return new( tBestX.Value + pPadding, tBestY.Value + pPadding );
-        }
-
-        public static Vector2? GetRecommendedOriginRelaPos( Area pArea, Direction pDir = Direction.E, Vector2? pPadding = null ) {
-            var tDir = ToCardinal( pDir );
-            var tPadding = pPadding ?? Vector2.Zero;
-            return tDir switch {
-                Direction.N => new Vector2( pArea.Start.X, pArea.Start.Y - tPadding.Y ),
-                Direction.S => new Vector2( pArea.Start.X, pArea.End.Y + tPadding.Y ),
-                Direction.W => new Vector2( pArea.Start.X - tPadding.X, pArea.Start.Y ),
-                Direction.E => new Vector2( pArea.End.X + tPadding.X, pArea.Start.Y ),
-                _ => new Vector2( pArea.End.X + tPadding.X, pArea.Start.Y )
-            };
-        }
-
-        public static Vector2? GetRecommendedOriginRelaPos( Area pArea, Direction pDir = Direction.E, float pPadding = 0 ) =>
-            GetRecommendedOriginRelaPos( pArea, pDir, new Vector2( pPadding ) );
-
-        public static Direction ToCardinal( Direction pDir, Direction pDefaultForNone = Direction.S ) =>
-            pDir switch {
-                Direction.NE => Direction.E,
-                Direction.SE => Direction.E,
-                Direction.NW => Direction.W,
-                Direction.SW => Direction.W,
-                Direction.None => pDefaultForNone,
-                _ => pDir
-            };
-
-        public static Direction ToIntercardinal( Direction pDir, Direction pDefaultForNone = Direction.SW ) =>
-            pDir switch {
-                Direction.N => Direction.NE,
-                Direction.E => Direction.NE,
-                Direction.W => Direction.NW,
-                Direction.S => Direction.SW,
-                Direction.None => pDefaultForNone,
-                _ => pDir
-            };
     }
 }

@@ -211,8 +211,8 @@ namespace VfxEditor.Formats.AvfxFormat.Particle.Simple {
         public override string GetDefaultText() => "Simple Animation";
 
         protected override List<AvfxNodeSelect> CreateNodeSelects() => [
-            new AvfxNodeSelect<AvfxModel>( Particle, "Injection Model", Particle.NodeGroups.Models, InjectionModelIdx ),
-            new AvfxNodeSelect<AvfxModel>( Particle, "Injection Vertex Bind Model", Particle.NodeGroups.Models, InjectionVertexBindModelIdx )
+            new AvfxNodeSelect<AvfxModel>( Particle, "Injection Model", Particle.NodeGroups.Models, InjectionModelIdx, GetDefaultText ),
+            new AvfxNodeSelect<AvfxModel>( Particle, "Injection Vertex Bind Model", Particle.NodeGroups.Models, InjectionVertexBindModelIdx, GetDefaultText )
         ];
     }
 }

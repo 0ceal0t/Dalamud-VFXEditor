@@ -25,6 +25,9 @@ namespace VfxEditor.Ui.NodeGraphViewer.Nodes {
 
         protected string Name;
 
+        // Inputs always own the connections, this only changes which side they are drawn on (and the direction of the layout)
+        public virtual bool InputsOnRight => false;
+
         public Node() { }
 
         public string GetText() => Name;
@@ -63,13 +66,31 @@ namespace VfxEditor.Ui.NodeGraphViewer.Nodes {
             bool highlightedNegative,
             ref (Slot, Slot) slotPopup
             ) {
-            var cursor = ImGui.GetCursorScreenPos();
             var anchorPosition = sourcePos + ( targetPos - sourcePos ) * 0.5f;
+            var anchorHovered = source.HasPopup && DrawEdgeAnchor( anchorPosition, source, target, ref slotPopup );
+            var color = ( highlightedNegative && !highlighted ) ? NodeUtils.Colors.NodeEdgeHighlightNeg : NodeUtils.Colors.NodeFg;
+
+            drawList.AddBezierCubic(
+                sourcePos,
+                new( anchorPosition.X, sourcePos.Y ),
+                new( anchorPosition.X, targetPos.Y ),
+                targetPos,
+                ImGui.ColorConvertFloat4ToU32( NodeUtils.AdjustTransparency( color, highlighted || highlightedNegative ? ( highlightedNegative ? 0.55f : 1 ) : 0.5f ) ),
+                ( highlighted || highlightedNegative ) ? EdgeThickness * 1.4f : EdgeThickness
+            );
+
+            if( !source.HasPopup ) return;
+            drawList.AddCircleFilled( anchorPosition, EdgeAnchorSize * ( anchorHovered ? 0.6f : 0.4f ), ImGui.ColorConvertFloat4ToU32( NodeUtils.AdjustTransparency( color, anchorHovered ? 0.5f * 1.25f : 0.5f ) ) );
+        }
+
+        // Returns true if hovered
+        private bool DrawEdgeAnchor( Vector2 anchorPosition, Slot source, Slot target, ref (Slot, Slot) slotPopup ) {
+            var cursor = ImGui.GetCursorScreenPos();
             var anchorSize = new Vector2( EdgeAnchorSize, EdgeAnchorSize );
             var anchorHovered = false;
 
             ImGui.SetCursorScreenPos( anchorPosition - anchorSize );
-            ImGui.InvisibleButton( $"anchor{Id}{target.Node.Id}{source.Index}{target.Index}", anchorSize * 3f, ImGuiButtonFlags.MouseButtonLeft | ImGuiButtonFlags.MouseButtonRight | ImGuiButtonFlags.MouseButtonMiddle );
+            ImGui.InvisibleButton( $"anchor{Id}_{target.Node.Id}_{source.Index}_{target.Index}", anchorSize * 3f, ImGuiButtonFlags.MouseButtonLeft | ImGuiButtonFlags.MouseButtonRight | ImGuiButtonFlags.MouseButtonMiddle );
 
             if( ImGui.IsItemActive() ) {
                 if( ImGui.GetIO().MouseClicked[0] == true ) {
@@ -82,33 +103,12 @@ namespace VfxEditor.Ui.NodeGraphViewer.Nodes {
                 anchorHovered = ImGui.IsItemHovered();
             }
 
-            var color = ( highlightedNegative && !highlighted ) ? NodeUtils.Colors.NodeEdgeHighlightNeg : NodeUtils.Colors.NodeFg;
             ImGui.SetCursorScreenPos( cursor );
-
-            drawList.AddBezierCubic(
-                sourcePos,
-                new( anchorPosition.X, sourcePos.Y ),
-                new( anchorPosition.X, targetPos.Y ),
-                targetPos,
-                ImGui.ColorConvertFloat4ToU32( NodeUtils.AdjustTransparency( color, highlighted || highlightedNegative ? ( highlightedNegative ? 0.55f : 1 ) : 0.5f ) ),
-                ( highlighted || highlightedNegative ) ? EdgeThickness * 1.4f : EdgeThickness
-            );
-            drawList.AddCircleFilled( anchorPosition, EdgeAnchorSize * ( anchorHovered ? 0.6f : 0.4f ), ImGui.ColorConvertFloat4ToU32( NodeUtils.AdjustTransparency( color, anchorHovered ? 0.5f * 1.25f : 0.5f ) ) );
+            return anchorHovered;
         }
 
         public abstract int GetOutputCount();
         public abstract List<Node> GetParents();
-
-        public bool IsDescendantOf( Node node ) {
-            var visited = new HashSet<Node>();
-            var toVisit = new Stack<Node>( GetParents() );
-            while( toVisit.TryPop( out var parent ) ) {
-                if( parent == node ) return true;
-                if( !visited.Add( parent ) ) continue;
-                foreach( var next in parent.GetParents() ) toVisit.Push( next );
-            }
-            return false;
-        }
 
         public bool HasAncestor( Node node ) => HasAncestor( node, [] );
 
@@ -150,6 +150,14 @@ namespace VfxEditor.Ui.NodeGraphViewer.Nodes {
 
         protected abstract List<S> GetInputSlots();
         protected abstract List<S> GetOutputSlots();
+        // For nodes whose inputs can change. Only call this while drawing, since it needs to measure text
+        protected void SetInputs( List<S> slots ) {
+            Inputs.Clear();
+            Inputs.AddRange( slots );
+            foreach( var (slot, idx) in Inputs.WithIndex() ) slot.Setup( this, idx, true );
+            Refresh();
+        }
+
         public bool ChildOf( Node node ) => Inputs.Any( x => x.IsConnectedTo( node ) );
 
         public override List<Node> GetParents() => [.. Inputs.SelectMany( x => x.GetConnections().Select( x => x.Node ) )];

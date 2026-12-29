@@ -37,8 +37,10 @@ namespace VfxEditor.Formats.AvfxFormat.Scheduler {
         public AvfxSchedulerItem( AvfxScheduler scheduler, bool initNodeSelects, BinaryReader reader, string name ) : this( scheduler, name, initNodeSelects ) => AvfxBase.ReadNested( reader, Parsed, 36 );
 
         public void InitializeNodeSelects() {
-            TimelineSelect = new AvfxNodeSelect<AvfxTimeline>( Scheduler, "##Timeline", Scheduler.NodeGroups.Timelines, TimelineIdx );
+            TimelineSelect = new AvfxNodeSelect<AvfxTimeline>( Scheduler, "##Timeline", Scheduler.NodeGroups.Timelines, TimelineIdx, GetOwnerLabel );
         }
+
+        private string GetOwnerLabel() => Scheduler.Triggers.Contains( this ) ? $"Trigger {Scheduler.Triggers.IndexOf( this )}" : $"Item {Scheduler.Items.IndexOf( this )}";
 
         public void Write( BinaryWriter writer ) => AvfxBase.WriteNested( writer, Parsed );
 

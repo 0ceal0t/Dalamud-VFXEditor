@@ -5,7 +5,7 @@ using VfxEditor.Formats.AvfxFormat.Nodes.Select;
 
 namespace VfxEditor.Formats.AvfxFormat.Particle.Data {
     public class AvfxParticleDataLightModel : AvfxDataWithParameters {
-        public readonly AvfxInt ModelIdx = new( "Model Index", "MNO", size: 1 );
+        public readonly AvfxInt ModelIdx = new( "Model Index", "MNO", value: -1, size: 1 );
         public readonly AvfxNodeSelect<AvfxModel> ModelSelect;
 
         public AvfxParticleDataLightModel( AvfxParticle particle ) : base() {

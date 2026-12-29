@@ -130,9 +130,12 @@ namespace VfxEditor.Formats.AvfxFormat.Emitter {
         public AvfxEmitterItem( bool isParticle, AvfxEmitter emitter, bool initNodeSelects, int size, BinaryReader reader ) : this( isParticle, emitter, initNodeSelects ) => AvfxBase.ReadNested( reader, Parsed, size );
 
         public void InitializeNodeSelects() {
-            if( IsParticle ) ParticleSelect = new AvfxNodeSelect<AvfxParticle>( Emitter, "Target Particle", Emitter.NodeGroups.Particles, TargetIdx );
-            else EmitterSelect = new AvfxNodeSelect<AvfxEmitter>( Emitter, "Target Emitter", Emitter.NodeGroups.Emitters, TargetIdx );
+            if( IsParticle ) ParticleSelect = new AvfxNodeSelect<AvfxParticle>( Emitter, "Target Particle", Emitter.NodeGroups.Particles, TargetIdx, GetOwnerLabel );
+            else EmitterSelect = new AvfxNodeSelect<AvfxEmitter>( Emitter, "Target Emitter", Emitter.NodeGroups.Emitters, TargetIdx, GetOwnerLabel );
         }
+
+        // Not GetText(), since by default that's the name of the selected node
+        private string GetOwnerLabel() => string.IsNullOrEmpty( Renamed ) ? $"Item {GetIdx()}" : Renamed;
 
         public void Write( BinaryWriter writer ) => AvfxBase.WriteNested( writer, Parsed );
 

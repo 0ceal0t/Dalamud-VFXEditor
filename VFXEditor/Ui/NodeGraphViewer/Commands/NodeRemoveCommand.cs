@@ -10,17 +10,16 @@ namespace VfxEditor.Ui.NodeGraphViewer.Commands {
         private readonly NodeCanvas<T, S> Canvas;
         private readonly Vector2 Position;
         private int Order;
-        private readonly List<(S, List<Slot>)> Slots;
+        private readonly List<(StoredSlot, List<Slot>)> Slots;
 
         public NodeRemoveCommand( NodeCanvas<T, S> canvas, T node ) : base( canvas.Nodes, node ) {
             Canvas = canvas;
             Position = Canvas.Map.GetNodeRelaPos( Item ).Value;
-            Slots = [.. Canvas.Nodes.SelectMany( node => node.Inputs.Where( slot => slot.IsConnectedTo( Item ) ).Select( slot => (slot, slot.GetConnections()) ) )];
+            Slots = [.. Canvas.Nodes.SelectMany( node => node.Inputs.OfType<StoredSlot>().Where( slot => slot.IsConnectedTo( Item ) ).Select( slot => (slot, slot.GetConnections()) ) )];
             // ==================
             Canvas.Map.RemoveNode( Item );
             Canvas.SelectedNodes.Remove( Item );
             Order = Canvas.RemoveFromOrder( Item );
-            Canvas.Region.Update( Canvas.Nodes, Canvas.Map );
             foreach( var (slot, _) in Slots ) slot.Unconnect( Item );
         }
 
@@ -28,7 +27,6 @@ namespace VfxEditor.Ui.NodeGraphViewer.Commands {
             base.Undo();
             Canvas.Map.AddNode( Item, Position );
             Canvas.InsertInOrder( Item, Order );
-            Canvas.Region.Update( Canvas.Nodes, Canvas.Map );
             foreach( var (slot, connected) in Slots ) slot.SetConnections( connected );
         }
 
@@ -37,7 +35,6 @@ namespace VfxEditor.Ui.NodeGraphViewer.Commands {
             Canvas.Map.RemoveNode( Item );
             Canvas.SelectedNodes.Remove( Item );
             Order = Canvas.RemoveFromOrder( Item );
-            Canvas.Region.Update( Canvas.Nodes, Canvas.Map );
             foreach( var (slot, _) in Slots ) slot.Unconnect( Item );
         }
     }
