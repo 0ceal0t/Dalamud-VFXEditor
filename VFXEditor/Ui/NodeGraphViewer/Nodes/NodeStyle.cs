@@ -11,12 +11,12 @@ namespace VfxEditor.Ui.NodeGraphViewer.Nodes {
         private Vector2 HandleTextSize = Vector2.Zero;
         private Vector2? MinestMinSize = null;
 
-        public Vector4 ColorUnique = NodeUtils.Colors.GenObj_BlueAction;
+        public Vector4 AccentColor = NodeUtils.Colors.AccentColor;
         // How strongly the unique color is displayed, from 0 to 1
         public (float Normal, float Selected) HandleOpacity = (0.15f, 0.45f);
         public (float Normal, float Selected) SlotOpacity = (0.25f, 0.55f);
-        public Vector4 ColorBg = NodeUtils.Colors.NodeBg;
-        public Vector4 ColorFg = NodeUtils.Colors.NodeFg;
+        public Vector4 ColorBg => NodeUtils.Colors.NodeBg;
+        public Vector4 ColorFg => NodeUtils.Colors.NodeFg;
 
         public NodeStyle( Vector2 size, Vector2 minSize, Vector2? minestMinSize = null ) {
             MinestMinSize = minestMinSize;

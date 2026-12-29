@@ -13,9 +13,9 @@ namespace VfxEditor.Ui.NodeGraphViewer.Nodes {
     public abstract class Node {
         public static readonly Vector2 NodeInsidePadding = new( 10f, 3.5f );
         public static readonly Vector2 MinHandleSize = new( 50, 20 );
-        public const float EdgeThickness = 2f;
         public const float EdgeAnchorSize = 7.5f;
         public const float SlotSpacing = 25f;
+        protected const float InteractDistance = 50f;
 
         private static int NODE_ID = 0;
         public readonly int Id = NODE_ID++;
@@ -25,7 +25,6 @@ namespace VfxEditor.Ui.NodeGraphViewer.Nodes {
 
         protected string Name;
 
-        // Inputs always own the connections, this only changes which side they are drawn on (and the direction of the layout)
         public virtual bool InputsOnRight => false;
 
         public Node() { }
@@ -48,12 +47,9 @@ namespace VfxEditor.Ui.NodeGraphViewer.Nodes {
 
         protected virtual void DrawHandle( Vector2 pNodeOSP, float canvasScaling, ImDrawListPtr pDrawList, bool selected ) {
             var handleSize = Style.GetHandleSizeScaled( canvasScaling );
-            pDrawList.AddRectFilled(
-                pNodeOSP,
-                pNodeOSP + handleSize,
-                ImGui.ColorConvertFloat4ToU32( NodeUtils.AdjustTransparency( Style.ColorUnique, selected ? Style.HandleOpacity.Selected : Style.HandleOpacity.Normal ) ) );
+            NodeDrawing.DrawHandle( pDrawList, pNodeOSP, pNodeOSP + handleSize, Style, selected );
 
-            ImGui.TextColored( NodeUtils.Colors.NodeText, Name );
+            ImGui.TextColored( ImGui.GetColorU32( ImGuiCol.Text ), Name );
         }
 
         public void DrawEdge(
@@ -68,15 +64,15 @@ namespace VfxEditor.Ui.NodeGraphViewer.Nodes {
             ) {
             var anchorPosition = sourcePos + ( targetPos - sourcePos ) * 0.5f;
             var anchorHovered = source.HasPopup && DrawEdgeAnchor( anchorPosition, source, target, ref slotPopup );
-            var color = ( highlightedNegative && !highlighted ) ? NodeUtils.Colors.NodeEdgeHighlightNeg : NodeUtils.Colors.NodeFg;
+            var color = ( highlightedNegative && !highlighted ) ? NodeUtils.Colors.NodeEdgeHighlight : NodeUtils.Colors.NodeEdge;
+            var thickness = Plugin.Configuration.NodeGraphEdgeThickness;
 
-            drawList.AddBezierCubic(
+            NodeDrawing.DrawEdge(
+                drawList,
                 sourcePos,
-                new( anchorPosition.X, sourcePos.Y ),
-                new( anchorPosition.X, targetPos.Y ),
                 targetPos,
-                ImGui.ColorConvertFloat4ToU32( NodeUtils.AdjustTransparency( color, highlighted || highlightedNegative ? ( highlightedNegative ? 0.55f : 1 ) : 0.5f ) ),
-                ( highlighted || highlightedNegative ) ? EdgeThickness * 1.4f : EdgeThickness
+                NodeDrawing.GetColor( color, highlighted || highlightedNegative ? ( highlightedNegative ? 0.55f : 1 ) : 0.5f ),
+                ( highlighted || highlightedNegative ) ? thickness * 1.4f : thickness
             );
 
             if( !source.HasPopup ) return;
@@ -170,7 +166,7 @@ namespace VfxEditor.Ui.NodeGraphViewer.Nodes {
             Style.SetSize( BodySize );
         }
 
-        public void Draw( Vector2 nodePos, float canvasScaling, bool selected, Slot connection, out Slot _connection ) {
+        public void Draw( Vector2 nodePos, float canvasScaling, bool selected, float focusPercent, Slot connection, out Slot _connection ) {
             using var _ = ImRaii.PushId( Id );
 
             // Re-calculate ImGui-dependant members, if required.
@@ -180,45 +176,29 @@ namespace VfxEditor.Ui.NodeGraphViewer.Nodes {
             }
 
             var nodeSize = Style.GetSizeScaled( canvasScaling );
-            Vector2 tOuterWindowSizeOfs = new( 15 * canvasScaling );
             var endPosition = nodePos + nodeSize;
-
-            ImGui.SetCursorScreenPos( nodePos - tOuterWindowSizeOfs / 2 );
-            ImGui.BeginChild(
-                $"##outer{Id}", nodeSize + tOuterWindowSizeOfs, false,
-                ImGuiWindowFlags.NoMouseInputs | ImGuiWindowFlags.NoBackground | ImGuiWindowFlags.NoInputs | ImGuiWindowFlags.NoScrollbar );
             var drawList = ImGui.GetWindowDrawList();
+            var cursor = ImGui.GetCursorScreenPos();
 
-            ImGui.SetCursorScreenPos( nodePos );
-            // outline
-            drawList.AddRect(
-                nodePos,
-                endPosition,
-                ImGui.ColorConvertFloat4ToU32( NodeUtils.AdjustTransparency( Style.ColorFg, selected ? 0.7f : 0.2f ) ),
-                1,
-                ImDrawFlags.None,
-                ( selected ? 6.5f : 4f ) * canvasScaling );
+            // Stops anything behind the node from being clicked. Windows are slow, so only add it when the mouse is close enough
+            var interactPadding = new Vector2( InteractDistance );
+            if( ImGui.IsMouseHoveringRect( nodePos - interactPadding, endPosition + interactPadding, false ) ) {
+                ImGui.SetCursorScreenPos( nodePos );
+                ImGui.BeginChild( $"{Id}", nodeSize, false, ImGuiWindowFlags.NoBackground | ImGuiWindowFlags.NoScrollbar );
+                ImGui.EndChild();
+            }
+
+            NodeDrawing.DrawNode( drawList, nodePos, endPosition, canvasScaling, Style, selected );
+            if( focusPercent >= 0f && focusPercent <= 1f ) NodeDrawing.DrawFocus( drawList, nodePos, endPosition, Style, focusPercent );
 
             NodeUtils.PushFontScale( canvasScaling );
-            ImGui.PushStyleVar( ImGuiStyleVar.WindowPadding, NodeInsidePadding * canvasScaling );
-            ImGui.PushStyleVar( ImGuiStyleVar.ScrollbarSize, 1.5f );
-            ImGui.PushStyleColor( ImGuiCol.ChildBg, ImGui.ColorConvertFloat4ToU32( Style.ColorBg ) );
-            ImGui.PushStyleColor( ImGuiCol.Border, NodeUtils.AdjustTransparency( Style.ColorFg, selected ? 0.7f : 0.2f ) );
-
-            ImGui.BeginChild( $"{Id}", nodeSize, border: true, ImGuiWindowFlags.ChildWindow );
-            // backdrop (leave this here so the backgrop can overwrite the child's bg)
-            drawList.AddRectFilled( nodePos, endPosition, ImGui.ColorConvertFloat4ToU32( Style.ColorBg ) );
+            ImGui.PushClipRect( nodePos, endPosition, true );
+            ImGui.SetCursorScreenPos( nodePos + NodeInsidePadding * canvasScaling );
             DrawHandle( nodePos, canvasScaling, drawList, selected );
-
-            ImGui.EndChild();
-
-            ImGui.PopStyleColor();
-            ImGui.PopStyleColor();
-            ImGui.PopStyleVar();
-            ImGui.PopStyleVar();
+            ImGui.PopClipRect();
             NodeUtils.PopFontScale();
 
-            ImGui.EndChild();
+            ImGui.SetCursorScreenPos( cursor );
 
             foreach( var slot in Inputs ) slot.Draw( drawList, slot.GetSlotPosition( nodePos, canvasScaling ), canvasScaling, selected, connection, out connection );
             foreach( var slot in Outputs ) slot.Draw( drawList, slot.GetSlotPosition( nodePos, canvasScaling ), canvasScaling, selected, connection, out connection );

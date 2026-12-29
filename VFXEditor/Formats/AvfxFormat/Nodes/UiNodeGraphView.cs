@@ -1,30 +1,28 @@
 using Dalamud.Interface;
 using Dalamud.Bindings.ImGui;
 using System.Numerics;
+using VfxEditor.Formats.AvfxFormat.Views.Graph;
 using VfxEditor.Ui.Interfaces;
+using VfxEditor.Ui.NodeGraphViewer.Nodes;
+using VfxEditor.Ui.NodeGraphViewer.Utils;
 using VfxEditor.Utils;
 
 namespace VfxEditor.Formats.AvfxFormat.Nodes {
     public class UiNodeGraphView : IUiItem {
         public AvfxFile File;
         public AvfxNode Node;
-        private static readonly uint BgColor = ImGui.GetColorU32( new Vector4( 0.13f, 0.13f, 0.13f, 1 ) );
-        private static readonly uint BgColor2 = ImGui.GetColorU32( new Vector4( 0.3f, 0.3f, 0.3f, 1 ) );
-        private static readonly uint BorderColor = ImGui.GetColorU32( new Vector4( 0.1f, 0.1f, 0.1f, 1 ) );
-        private static readonly uint TextColor = ImGui.GetColorU32( new Vector4( 0.9f, 0.9f, 0.9f, 1 ) );
-        private static readonly uint LineColor = ImGui.GetColorU32( new Vector4( 0.7f, 0.7f, 0.7f, 1 ) );
         private static readonly Vector2 BoxSize = new( 160, 30 );
         private static readonly Vector2 Spacing = new( 200, 100 );
         private static readonly Vector2 TextOffset = new( 10, 5 );
-        private static readonly Vector2 LineOffset = new( 0, 15 );
+        // Same sides as AvfxGraphNode, the nodes which use this one are to the right of it
+        private static readonly Vector2 InputOffset = new( 0, 15 );
+        private static readonly Vector2 OutputOffset = new( 160, 15 );
 
-        private static readonly uint GridColor = ImGui.GetColorU32( new Vector4( 0.1f, 0.1f, 0.1f, 1 ) );
-        private static readonly int GridSmall = 10;
-        private static readonly int GridLarge = 50;
+        private readonly NodeStyle Style = new( BoxSize, Vector2.Zero );
 
         private bool ViewDrag = false;
         private Vector2 LastDragPos;
-        private Vector2 OFFSET = new( -30, -50 );
+        private Vector2 Offset = new( 20, 20 );
 
         public UiNodeGraphView( AvfxFile file, AvfxNode node ) {
             File = file;
@@ -56,74 +54,47 @@ namespace VfxEditor.Formats.AvfxFormat.Nodes {
             var canvasBottomRight = ImGui.GetItemRectMax();
             drawList.PushClipRect( canvasTopLeft, canvasBottomRight, true );
 
-            drawList.AddRectFilled( canvasTopLeft, canvasBottomRight, BgColor );
+            var origin = canvasTopLeft + Offset;
+            NodeDrawing.DrawGrid( drawList, new( canvasTopLeft, Size ), origin, 1f );
+            drawList.AddRect( canvasTopLeft, canvasBottomRight, ImGui.GetColorU32( ImGuiCol.Border ) );
 
-            // ========= GRID =========
+            var edgeColor = NodeDrawing.GetColor( NodeUtils.Colors.NodeEdge, 0.5f );
+            var edgeThickness = Plugin.Configuration.NodeGraphEdgeThickness;
 
-            for( var i = 0; i < Size.X / GridSmall; i++ ) {
-                drawList.AddLine( new Vector2( canvasTopLeft.X + i * GridSmall, canvasTopLeft.Y ), new Vector2( canvasTopLeft.X + i * GridSmall, canvasBottomRight.Y ), GridColor, 1.0f );
-            }
-            for( var i = 0; i < Size.Y / GridSmall; i++ ) {
-                drawList.AddLine( new Vector2( canvasTopLeft.X, canvasTopLeft.Y + i * GridSmall ), new Vector2( canvasBottomRight.X, canvasTopLeft.Y + i * GridSmall ), GridColor, 1.0f );
-            }
-            for( var i = 0; i < Size.X / GridLarge; i++ ) {
-                drawList.AddLine( new Vector2( canvasTopLeft.X + i * GridLarge, canvasTopLeft.Y ), new Vector2( canvasTopLeft.X + i * GridLarge, canvasBottomRight.Y ), GridColor, 2.0f );
-            }
-            for( var i = 0; i < Size.Y / GridLarge; i++ ) {
-                drawList.AddLine( new Vector2( canvasTopLeft.X, canvasTopLeft.Y + i * GridLarge ), new Vector2( canvasBottomRight.X, canvasTopLeft.Y + i * GridLarge ), GridColor, 2.0f );
-            }
+            foreach( var item in Node.Graph.Graph.Values ) {
+                var start = origin + GetPos( item ) + OutputOffset;
+                foreach( var next in item.Next ) {
+                    var nextItem = Node.Graph.Graph[next];
+                    var end = origin + GetPos( nextItem ) + InputOffset;
 
-            drawList.AddRect( canvasTopLeft, canvasBottomRight, BgColor2 );
-
-            foreach( var node in Node.Graph.Graph.Keys ) {
-                var item = Node.Graph.Graph[node];
-                var Pos = canvasBottomRight - GetPos( item ) + LineOffset; // left node
-                foreach( var n in item.Next ) {
-                    var item2 = Node.Graph.Graph[n];
-                    var Pos2 = canvasBottomRight - GetPos( item2 ) + BoxSize - LineOffset; // right node
-
-                    Vector2 Mid;
-                    Vector2 Mid1;
-                    Vector2 Mid2;
-                    if( item2.Level - item.Level > 1 && item2.Level2 == item.Level2 ) { // SKIP
-                        var Diff = Pos2.X - Pos.X;
-                        Mid1 = new Vector2( Pos.X + Diff * 0.1f, Pos.Y + 50 );
-                        Mid2 = new Vector2( Pos.X + Diff * 0.9f, Pos.Y + 50 );
+                    if( nextItem.Level - item.Level > 1 && nextItem.Level2 == item.Level2 ) { // go around the nodes in between
+                        var diff = end.X - start.X;
+                        drawList.AddBezierCubic( start, start + new Vector2( diff * 0.1f, 50 ), start + new Vector2( diff * 0.9f, 50 ), end, edgeColor, edgeThickness );
                     }
-                    else {
-                        Mid = Pos + ( Pos2 - Pos ) / 2;
-                        Mid1 = new Vector2( Mid.X, Pos.Y );
-                        Mid2 = new Vector2( Mid.X, Pos2.Y );
-                    }
-
-                    drawList.AddBezierCubic( Pos, Mid1, Mid2, Pos2, LineColor, 3.0f );
+                    else NodeDrawing.DrawEdge( drawList, start, end, edgeColor, edgeThickness );
                 }
             }
-            foreach( var node in Node.Graph.Graph.Keys ) {
-                var item = Node.Graph.Graph[node];
-                var pos = canvasBottomRight - GetPos( item );
-                drawList.AddRectFilled( pos, pos + BoxSize, node.GraphColor, 5 );
 
-                drawList.AddText( pos + TextOffset, TextColor, TrimText( node.GetText() ) );
+            foreach( var (node, item) in Node.Graph.Graph ) {
+                var pos = origin + GetPos( item );
+                var current = node == Node;
+
+                AvfxGraphNode.SetStyle( Style, node );
+                NodeDrawing.DrawNode( drawList, pos, pos + BoxSize, 1f, Style, current );
+                NodeDrawing.DrawHandle( drawList, pos, pos + BoxSize, Style, current );
+
+                drawList.AddText( pos + TextOffset, ImGui.GetColorU32( ImGuiCol.Text ), TrimText( node.GetText() ) );
 
                 var buttonPos = pos + new Vector2( BoxSize.X - 22, TextOffset.Y + 3 );
                 var buttonOver = ImGui.IsMouseHoveringRect( canvasTopLeft, canvasBottomRight ) && ImGui.IsMouseHoveringRect( buttonPos, buttonPos + new Vector2( 20 ) );
 
-                drawList.AddText( UiBuilder.IconFont, 12, buttonPos, buttonOver ? BgColor : 0xFFFFFFFF, FontAwesomeIcon.Share.ToIconString() );
+                drawList.AddText( UiBuilder.IconFont, 12, buttonPos, buttonOver ? ImGui.ColorConvertFloat4ToU32( Style.ColorBg ) : 0xFFFFFFFF, FontAwesomeIcon.Share.ToIconString() );
                 if( buttonOver && ImGui.IsMouseClicked( ImGuiMouseButton.Left ) && ImGui.IsItemFocused() ) {
                     File.SelectItem( node ); // navigate to node
                 }
 
-                if( item.Level > 0 ) { // right node
-                    var Pos2 = canvasBottomRight - GetPos( item ) + BoxSize - LineOffset;
-                    drawList.AddCircleFilled( Pos2, 4, LineColor );
-                    drawList.AddCircle( Pos2, 5, BorderColor );
-                }
-                if( item.Next.Count > 0 ) { // left node
-                    var Pos2 = canvasBottomRight - GetPos( item ) + LineOffset;
-                    drawList.AddCircleFilled( Pos2, 4, LineColor );
-                    drawList.AddCircle( Pos2, 5, BorderColor );
-                }
+                if( item.Level > 0 ) NodeDrawing.DrawSlot( drawList, pos + InputOffset, Style, current );
+                if( item.Next.Count > 0 ) NodeDrawing.DrawSlot( drawList, pos + OutputOffset, Style, current );
             }
 
             // HOW ABOUT DRAGGING THE VIEW?
@@ -131,7 +102,7 @@ namespace VfxEditor.Formats.AvfxFormat.Nodes {
                 var d = ImGui.GetMouseDragDelta();
                 if( ViewDrag ) {
                     var delta = d - LastDragPos;
-                    OFFSET -= delta;
+                    Offset += delta;
                 }
                 ViewDrag = true;
                 LastDragPos = d;
@@ -158,6 +129,6 @@ namespace VfxEditor.Formats.AvfxFormat.Nodes {
             return "";
         }
 
-        public Vector2 GetPos( UiNodeGraphItem item ) => new Vector2( Spacing.X * ( item.Level + 1 ), Spacing.Y * ( item.Level2 + 1 ) ) + OFFSET;
+        private static Vector2 GetPos( UiNodeGraphItem item ) => new( Spacing.X * item.Level, Spacing.Y * item.Level2 );
     }
 }

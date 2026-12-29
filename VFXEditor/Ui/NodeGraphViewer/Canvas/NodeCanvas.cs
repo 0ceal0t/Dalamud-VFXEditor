@@ -35,6 +35,10 @@ namespace VfxEditor.Ui.NodeGraphViewer.Canvas {
         private FirstClickType FirstClickInDrag = FirstClickType.None;
         private bool IsFirstFrameAfterLmbDown = true;      // specifically for Draw()
 
+        private const double FocusTimeMillis = 350;
+        private DateTime FocusTimeStart = DateTime.MinValue;
+        private T FocusNode = null;
+
         private Slot PendingConnection;
         private (Slot, Slot) SlotPopup = (null, null);
 
@@ -125,17 +129,21 @@ namespace VfxEditor.Ui.NodeGraphViewer.Canvas {
             return cache[node];
         }
 
-        public bool FocusOnNode( Node node, Vector2? pExtraOfs = null ) => Map.FocusOnNode( node, ( pExtraOfs ?? new Vector2( -90, -90 ) ) / GetScaling() );
+        public bool FocusOnNode( T node, Vector2? pExtraOfs = null ) {
+            FocusTimeStart = DateTime.Now;
+            FocusNode = node;
+            // Bring to the front, in case it's covered by another node
+            if( NodeOrder.Remove( node ) ) NodeOrder.AddLast( node );
+            return Map.FocusOnNode( node, ( pExtraOfs ?? new Vector2( -90, -90 ) ) / GetScaling() );
+        }
 
         public void MoveCanvas( Vector2 pDelta ) => Map.AddBaseOffset( pDelta );
 
         public void MarkUnneedInitOfs() => Map.MarkUnneedInitOfs();
 
-        public NodeInputProcessResult ProcessInputOnNode( Node node, Vector2 nodePosition, InputPayload pInputPayload, bool pReadClicks ) {
+        public NodeInputProcessResult ProcessInputOnNode( T node, bool pIsCursorWithin, InputPayload pInputPayload, bool pReadClicks ) {
             var tIsNodeHandleClicked = false;
             var tIsNodeClicked = false;
-            var tIsCursorWithin = node.Style.CheckPosWithin( nodePosition, Config.Scaling, pInputPayload.MousePos );
-            var tIsCursorWithinHandle = node.Style.CheckWithinHandle( nodePosition, Config.Scaling, pInputPayload.MousePos );
             var tIsMarkedForSelect = false;
             var tIsMarkedForDeselect = false;
             var tIsReqqingClearSelect = false;
@@ -145,7 +153,7 @@ namespace VfxEditor.Ui.NodeGraphViewer.Canvas {
 
             // Process node select (on lmb release)
             if( pReadClicks && !tIsNodeHandleClicked && pInputPayload.IsMouseLmb ) {
-                if( tIsCursorWithinHandle ) {
+                if( pIsCursorWithin ) {
                     tIsNodeClicked = true;
                     tIsNodeHandleClicked = true;
                     // single-selecting a node and deselect other node (while in multiselecting)
@@ -156,7 +164,6 @@ namespace VfxEditor.Ui.NodeGraphViewer.Canvas {
                         tIsMarkedForSelect = true;
                     }
                 }
-                else if( tIsCursorWithin ) tIsNodeClicked = true;
             }
             // Process node holding and dragging, except for when multiselecting
             if( pInputPayload.IsMouseLmbDown )          // if mouse is hold, and the holding's first pos is within a selected node
@@ -164,42 +171,32 @@ namespace VfxEditor.Ui.NodeGraphViewer.Canvas {
                                                         // as long as the mouse is hold, even if mouse then moving out of node zone
                                                         // First click in drag
                 if( !NodeBeingDragged && IsFirstFrameAfterLmbDown ) {
-                    if( tIsCursorWithin ) {
-                        if( tIsCursorWithinHandle )
-                            tFirstClick = FirstClickType.Handle;
-                        else
-                            tFirstClick = FirstClickType.Body;
-                    }
+                    if( pIsCursorWithin && !pInputPayload.IsKeyShift ) tFirstClick = FirstClickType.Node; // shift = selecting an area
                 }
 
                 if( !NodeBeingDragged
                     && tFirstClick != FirstClickType.None
                     && !tIsNodeHandleClicked ) {
-                    if( tFirstClick == FirstClickType.Handle ) {
-                        tIsNodeHandleClicked = true;
-                        // multi-selecting
-                        if( pInputPayload.IsKeyCtrl ) {
-                            // select (should be true, regardless of node's select status)
-                            tIsMarkedForSelect = true;
-                            // remove (process selecting first, then deselecting the node)
-                            if( SelectedNodes.Contains( node ) ) tIsMarkedForDeselect = true;
-                        }
-                        // single-selecting new node
-                        else if( !pInputPayload.IsKeyCtrl )     // don't check if node is alrady selected here
-                        {
-                            SnappingNode = node;
-                            if( !SelectedNodes.Contains( node ) ) tIsReqqingClearSelect = true;
-                            tIsMarkedForSelect = true;
-                        }
+                    tIsNodeHandleClicked = true;
+                    // multi-selecting
+                    if( pInputPayload.IsKeyCtrl ) {
+                        // select (should be true, regardless of node's select status)
+                        tIsMarkedForSelect = true;
+                        // remove (process selecting first, then deselecting the node)
+                        if( SelectedNodes.Contains( node ) ) tIsMarkedForDeselect = true;
                     }
-                    else if( tFirstClick == FirstClickType.Body ) {
-                        tIsNodeClicked = true;
+                    // single-selecting new node
+                    else     // don't check if node is alrady selected here
+                    {
+                        SnappingNode = node;
+                        if( !SelectedNodes.Contains( node ) ) tIsReqqingClearSelect = true;
+                        tIsMarkedForSelect = true;
                     }
                 }
 
                 // determine node drag
                 if( !NodeBeingDragged
-                    && FirstClickInDrag == FirstClickType.Handle
+                    && FirstClickInDrag == FirstClickType.Node
                     && !pInputPayload.IsKeyCtrl
                     && !pInputPayload.IsKeyShift ) {
                     if( pInputPayload.LmbDragDelta != null ) {
@@ -215,8 +212,6 @@ namespace VfxEditor.Ui.NodeGraphViewer.Canvas {
                 IsNodeClicked = tIsNodeClicked,
                 FirstClick = tFirstClick,
                 CDFRes = tCDFRes,
-                IsWithin = tIsCursorWithin,
-                IsWithinHandle = tIsCursorWithinHandle,
                 IsMarkedForSelect = tIsMarkedForSelect,
                 IsMarkedForDeselect = tIsMarkedForDeselect,
                 IsReqqingClearSelect = tIsReqqingClearSelect,
@@ -281,6 +276,9 @@ namespace VfxEditor.Ui.NodeGraphViewer.Canvas {
             Vector2? tSnapDelta = null;
 
             ClearRemovedConnection();
+
+            var focusPercent = ( float )( ( DateTime.Now - FocusTimeStart ).TotalMilliseconds / FocusTimeMillis );
+            if( focusPercent > 1f ) FocusNode = null;
 
             // Get this canvas' origin' screenPos   (only scaling for zooming)
             if( Map.CheckNeedInitOfs() ) {
@@ -366,6 +364,11 @@ namespace VfxEditor.Ui.NodeGraphViewer.Canvas {
                 }
             }
 
+            // The whole node can be clicked, but only if there isn't another one on top of it
+            var tHoveredNode = NodeOrder.LastOrDefault( x =>
+                Map.GetNodeScreenPos( x, tCanvasOSP, Config.Scaling ) is Vector2 position &&
+                x.Style.CheckPosWithin( position, Config.Scaling, pInputPayload.MousePos ) );
+
             // Draw nodes
             Stack<LinkedListNode<T>> tNodeToFocus = new();
             Stack<T> tNodeToSelect = new();
@@ -389,12 +392,8 @@ namespace VfxEditor.Ui.NodeGraphViewer.Canvas {
                 // Then, we evaluate those recorded inputs in context of z-order, determining which one we need and which we don't.
                 if( !pCanvasDrawFlag.HasFlag( CanvasDrawFlags.NoInteract ) ) {
                     // Process input on node    (tIsNodeHandleClicked, pReadClicks, tIsNodeClicked, tFirstClick)
-                    var t = ProcessInputOnNode( node, nodePosition.Value, pInputPayload, tIsReadingClicksOnNode );
-                    if( t.FirstClick != FirstClickType.None ) {
-                        tFirstClickScanRes = ( t.FirstClick == FirstClickType.Body && SelectedNodes.Contains( node ) )
-                                                ? FirstClickType.BodySelected
-                                                : t.FirstClick;
-                    }
+                    var t = ProcessInputOnNode( node, node == tHoveredNode, pInputPayload, tIsReadingClicksOnNode );
+                    if( t.FirstClick != FirstClickType.None ) tFirstClickScanRes = t.FirstClick;
                     if( t.IsEscapingMultiselect ) tIsEscapingMultiselect = true;
                     if( t.IsNodeHandleClicked ) {
                         tIsAnyNodeHandleClicked = t.IsNodeHandleClicked;
@@ -404,13 +403,6 @@ namespace VfxEditor.Ui.NodeGraphViewer.Canvas {
                         if( znode != null ) {
                             tNodeToFocus.Push( znode );
                         }
-                    }
-                    else if( pInputPayload.IsMouseLmbDown && t.IsWithin && !t.IsWithinHandle ) {
-                        tNodeToFocus.Clear();
-                        tNodeToSelect.Clear();
-                        tFirstClickScanRes = tFirstClickScanRes == FirstClickType.BodySelected
-                                                ? FirstClickType.BodySelected
-                                                : FirstClickType.Body;
                     }
                     tIsReadingClicksOnNode = t.ReadClicks;
                     if( t.IsNodeClicked ) {
@@ -438,7 +430,7 @@ namespace VfxEditor.Ui.NodeGraphViewer.Canvas {
                     if( t.IsReqqingClearSelect ) tNodesReqqingClearSelect.Add( node );
 
                     // Select using selectArea
-                    if( tSelectScreenArea != null && !NodeBeingDragged && FirstClickInDrag != FirstClickType.Handle ) {
+                    if( tSelectScreenArea != null && !NodeBeingDragged && FirstClickInDrag != FirstClickType.Node ) {
                         if( node.Style.CheckAreaIntersect( nodePosition.Value, Config.Scaling, tSelectScreenArea ) ) {
                             if( SelectedNodes.Add( node ) && znode != null ) tNodeToFocus.Push( znode );
                         }
@@ -450,6 +442,7 @@ namespace VfxEditor.Ui.NodeGraphViewer.Canvas {
                     tSnapDelta != null && SelectedNodes.Contains( node ) ? nodePosition.Value + tSnapDelta.Value : nodePosition.Value,
                     Config.Scaling,
                     SelectedNodes.Contains( node ),
+                    FocusNode == node ? focusPercent : -1f,
                     PendingConnection,
                     out PendingConnection );
                 if( node.IsSlotPressed ) tIsAnySlotPressed = true;
@@ -458,8 +451,7 @@ namespace VfxEditor.Ui.NodeGraphViewer.Canvas {
                 if( PendingConnection?.Node == node ) {
                     var startPos = PendingConnection.GetSlotPosition( nodePosition.Value, Config.Scaling );
                     var endPos = pInputPayload.MousePos;
-                    var midPos = startPos + ( endPos - startPos ) / 2f;
-                    drawList.AddBezierCubic( startPos, new( midPos.X, startPos.Y ), new( midPos.X, endPos.Y ), endPos, ImGui.ColorConvertFloat4ToU32( NodeUtils.Colors.NodeFg ), 1f );
+                    NodeDrawing.DrawEdge( drawList, startPos, endPos, ImGui.ColorConvertFloat4ToU32( NodeUtils.Colors.NodeEdge ), 1f );
                 }
             }
 
@@ -475,6 +467,7 @@ namespace VfxEditor.Ui.NodeGraphViewer.Canvas {
                 tNodeToDeselect.Clear();
                 tIsEscapingMultiselect = false;
                 tFirstClickScanRes = FirstClickType.None;
+                SnappingNode = null;
             }
 
             // Node interaction z-order process (order of op: clearing > selecting > deselecting)
@@ -548,9 +541,8 @@ namespace VfxEditor.Ui.NodeGraphViewer.Canvas {
                 // Process input on canvas
                 if( !pCanvasDrawFlag.HasFlag( CanvasDrawFlags.NoCanvasInteraction )
                     && !pCanvasDrawFlag.HasFlag( CanvasDrawFlags.NoCanvasDrag )
-                    && ( !NodeBeingDragged || ( NodeBeingDragged && FirstClickInDrag != FirstClickType.Handle ) )
                     && !tIsAnyNodeClicked
-                    && ( FirstClickInDrag == FirstClickType.None || FirstClickInDrag == FirstClickType.Body )
+                    && FirstClickInDrag == FirstClickType.None
                     && SelectAreaPosition == null ) {
                     pCanvasDrawFlag |= ProcessInputOnCanvas( pInputPayload, pCanvasDrawFlag );
                 }
@@ -575,16 +567,12 @@ namespace VfxEditor.Ui.NodeGraphViewer.Canvas {
 
         public enum FirstClickType {
             None = 0,
-            Handle = 1,
-            Body = 2,
-            BodySelected = 3
+            Node = 1
         }
 
         public struct NodeInputProcessResult {
             public bool IsNodeHandleClicked = false;
             public bool IsNodeClicked = false;
-            public bool IsWithin = false;
-            public bool IsWithinHandle = false;
             public bool IsMarkedForSelect = false;
             public bool IsMarkedForDeselect = false;
             public bool IsReqqingClearSelect = false;

@@ -57,6 +57,8 @@ namespace VfxEditor.Utils {
 
         public static readonly string HIGH_PRECISION_FORMAT = "%.7f";
 
+        public static Vector4 RgbatoVec4( int r, int g, int b, int a ) => new( ( float )r / 255, ( float )g / 255, ( float )b / 255, ( float )a / 255 );
+
         public static string GetArticle( string input ) => "aeiouAEIOU".Contains( input[0] ) ? "an" : "a";
 
         public static bool EnumComboBox<T>( string label, T[] options, T currentValue, out T newValue ) =>

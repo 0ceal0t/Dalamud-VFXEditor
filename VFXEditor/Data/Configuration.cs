@@ -16,6 +16,7 @@ using VfxEditor.Formats.TextureFormat;
 using VfxEditor.Library;
 using VfxEditor.Select;
 using VfxEditor.Select.Favorite;
+using VfxEditor.Utils;
 using VfxEditor.Utils.Gltf;
 
 namespace VfxEditor.Data {
@@ -156,6 +157,15 @@ namespace VfxEditor.Data {
         public Vector4 LuaLiteralColor = new( 0.639f, 0.207f, 0.933f, 1f );
         public Vector4 LuaVariableColor = new( 0.125f, 0.67058f, 0.45098f, 1f );
 
+        public Vector4 NodeGraphGridColor = UiUtils.RgbatoVec4( 165, 165, 165, 80 );
+        public Vector4 NodeGraphNodeColor = UiUtils.RgbatoVec4( 49, 48, 49, 255 );
+        public Vector4 NodeGraphOutlineColor = UiUtils.RgbatoVec4( 148, 121, 74, 255 );
+        public Vector4 NodeGraphEdgeColor = UiUtils.RgbatoVec4( 148, 121, 74, 255 );
+        public Vector4 NodeGraphNodeEdgeHighlight = UiUtils.RgbatoVec4( 246, 132, 118, 255 );
+        public Vector4 NodeGraphSnapline = UiUtils.RgbatoVec4( 148, 121, 74, 255 );
+
+        public float NodeGraphEdgeThickness = 2;
+        public const float NodeGraphMinGrid = 5; // too many lines to draw if smaller than this
         public float NodeGraphUnitGridSmall = 10;
         public float NodeGraphUnitGridLarge = 50;
         public float NodeGraphGridSnapProximity = 3.5f;
@@ -298,6 +308,10 @@ namespace VfxEditor.Data {
                 DrawKeybinds();
                 ImGui.EndTabItem();
             }
+            if( ImGui.BeginTabItem( "Node Graph" ) ) {
+                DrawNodeGraph();
+                ImGui.EndTabItem();
+            }
             if( ImGui.BeginTabItem( "File Browser" ) ) {
                 DrawFileBrowser();
                 ImGui.EndTabItem();
@@ -386,6 +400,28 @@ namespace VfxEditor.Data {
             if( SpawnOnSelfKeybind.Draw( "Spawn on Self (Vfx only)" ) ) Save();
             if( SpawnOnGroundKeybind.Draw( "Spawn on Ground (Vfx only)" ) ) Save();
             if( SpawnOnTargetKeybind.Draw( "Spawn on Target (Vfx only)" ) ) Save();
+        }
+
+        private void DrawNodeGraph() {
+            using var child = ImRaii.Child( "NodeGraph" );
+
+            if( ImGui.ColorEdit4( "Node Background Color", ref NodeGraphNodeColor, ImGuiColorEditFlags.NoAlpha ) ) Save();
+            if( ImGui.ColorEdit4( "Node Outline Color", ref NodeGraphOutlineColor, ImGuiColorEditFlags.NoAlpha ) ) Save();
+            if( ImGui.ColorEdit4( "Edge Color", ref NodeGraphEdgeColor, ImGuiColorEditFlags.NoAlpha ) ) Save();
+            if( ImGui.ColorEdit4( "Edge Highlight Color", ref NodeGraphNodeEdgeHighlight, ImGuiColorEditFlags.NoAlpha ) ) Save();
+            if( ImGui.ColorEdit4( "Grid Color", ref NodeGraphGridColor, ImGuiColorEditFlags.NoAlpha ) ) Save();
+            if( ImGui.ColorEdit4( "Snap Line Color", ref NodeGraphSnapline, ImGuiColorEditFlags.NoAlpha ) ) Save();
+
+            if( DrawNodeGraphFloat( "Edge Thickness", ref NodeGraphEdgeThickness, 0.5f, 10f ) ) Save();
+            if( DrawNodeGraphFloat( "Small Grid Size", ref NodeGraphUnitGridSmall, NodeGraphMinGrid, 500f ) ) Save();
+            if( DrawNodeGraphFloat( "Large Grid Size", ref NodeGraphUnitGridLarge, NodeGraphMinGrid, 500f ) ) Save();
+            if( DrawNodeGraphFloat( "Grid Snap Distance", ref NodeGraphGridSnapProximity, 0f, 50f ) ) Save();
+        }
+
+        private static bool DrawNodeGraphFloat( string label, ref float value, float min, float max ) {
+            if( !ImGui.DragFloat( label, ref value, 0.1f, min, max, "%.1f" ) ) return false;
+            value = Math.Clamp( value, min, max ); // typed values can be out of range
+            return true;
         }
 
         private void DrawVfx() {

@@ -4,7 +4,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VfxEditor.Data;
 using VfxEditor.Ui.NodeGraphViewer.Canvas;
 using VfxEditor.Ui.NodeGraphViewer.Nodes;
 using VfxEditor.Ui.NodeGraphViewer.Utils;
@@ -99,68 +98,24 @@ namespace VfxEditor.Ui.NodeGraphViewer {
 
         private GridSnapData DrawGraphBg( Area pArea, Vector2 pOffset, float pCanvasScale ) {
             GridSnapData tGridSnap = new();
-            var tUGSmall = Plugin.Configuration.NodeGraphUnitGridSmall * pCanvasScale;
-            var tUGLarge = Plugin.Configuration.NodeGraphUnitGridLarge * pCanvasScale;
             ImGui.SetCursorScreenPos( pArea.Start );
-            var pDrawList = ImGui.GetWindowDrawList();
 
             // Grid only adjusts to half of viewer size change,
             // When the viewer's size change, its midpoint only moves a distance of half the size change.
             // The canvas is anchored/offseted to the midpoint of viewer. Hence the canvas also moves half of size change.
             // And the grid should move along with the canvas (grid displays canvas's plane afterall, not the viewer),
             // honestly good luck with this.
-            var tGridStart_S = pArea.Start + new Vector2(
-                         ( pOffset.X * pCanvasScale + ( pArea.Size.X * 0.5f ) ) % tUGSmall,
-                         ( pOffset.Y * pCanvasScale + ( pArea.Size.Y * 0.5f ) ) % tUGSmall
-                    );
-            var tGridStart_L = pArea.Start + new Vector2(
-                         ( pOffset.X * pCanvasScale + ( pArea.Size.X * 0.5f ) ) % tUGLarge,
-                         ( pOffset.Y * pCanvasScale + ( pArea.Size.Y * 0.5f ) ) % tUGLarge
-                    );
+            NodeDrawing.DrawGrid( ImGui.GetWindowDrawList(), pArea, pArea.Start + pOffset * pCanvasScale + pArea.Size * 0.5f, pCanvasScale, tGridSnap );
 
-            // backdrop
-            pDrawList.AddRectFilled( pArea.Start, pArea.End, ImGui.ColorConvertFloat4ToU32( NodeUtils.AdjustTransparency( NodeUtils.Colors.NormalBar_Grey, 0.13f ) ) );
-
-            // grid
-            var tGridColor = ImGui.ColorConvertFloat4ToU32( NodeUtils.AdjustTransparency( NodeUtils.Colors.NormalBar_Grey, 0.05f ) );
-            for( var i = 0; i < ( pArea.End.X - tGridStart_S.X ) / tUGSmall; i++ )        // vertical S
-            {
-                pDrawList.AddLine( new Vector2( tGridStart_S.X + i * tUGSmall, pArea.Start.Y ), new Vector2( tGridStart_S.X + i * tUGSmall, pArea.End.Y ), tGridColor, 1.0f );
-            }
-            for( var i = 0; i < ( pArea.End.Y - tGridStart_S.Y ) / tUGSmall; i++ )        // horizontal S
-            {
-                pDrawList.AddLine( new Vector2( pArea.Start.X, tGridStart_S.Y + i * tUGSmall ), new Vector2( pArea.End.X, tGridStart_S.Y + i * tUGSmall ), tGridColor, 1.0f );
-            }
-
-            var tTransMax = 0.2f;
-            for( var i = 0; i < ( pArea.End.X - tGridStart_L.X ) / tUGLarge; i++ )        // vertical L
-            {
-                pDrawList.AddLine( new Vector2( tGridStart_L.X + i * tUGLarge, pArea.Start.Y ), new Vector2( tGridStart_L.X + i * tUGLarge, pArea.End.Y ), tGridColor, 2.0f );
-                tGridSnap.X.Add( tGridStart_L.X + i * tUGLarge );
-                if( IsShowingRulerText ) {
-                    float tTrans = 1;
-                    if( RulerTextLastAppear.HasValue )
-                        tTrans = tTransMax - ( ( float )( DateTime.Now - RulerTextLastAppear.Value ).TotalMilliseconds / Plugin.Configuration.NodeGraphTimeForRulerTextFade ) * tTransMax;
-                    // fade check
-                    if( tTrans < 0.05f ) {
-                        RulerTextLastAppear = null;
-                        IsShowingRulerText = false;
-                    }
-                }
-            }
-            for( var i = 0; i < ( pArea.End.Y - tGridStart_L.Y ) / tUGLarge; i++ )        // horizontal L
-            {
-                pDrawList.AddLine( new Vector2( pArea.Start.X, tGridStart_L.Y + i * tUGLarge ), new Vector2( pArea.End.X, tGridStart_L.Y + i * tUGLarge ), tGridColor, 2.0f );
-                tGridSnap.Y.Add( tGridStart_L.Y + i * tUGLarge );
-                if( IsShowingRulerText ) {
-                    float tTrans = 1;
-                    if( RulerTextLastAppear.HasValue )
-                        tTrans = tTransMax - ( ( float )( DateTime.Now - RulerTextLastAppear.Value ).TotalMilliseconds / Plugin.Configuration.NodeGraphTimeForRulerTextFade ) * tTransMax;
-                    // fade check
-                    if( tTrans < 0.05f ) {
-                        RulerTextLastAppear = null;
-                        IsShowingRulerText = false;
-                    }
+            if( IsShowingRulerText ) {
+                var tTransMax = 0.2f;
+                float tTrans = 1;
+                if( RulerTextLastAppear.HasValue )
+                    tTrans = tTransMax - ( ( float )( DateTime.Now - RulerTextLastAppear.Value ).TotalMilliseconds / Plugin.Configuration.NodeGraphTimeForRulerTextFade ) * tTransMax;
+                // fade check
+                if( tTrans < 0.05f ) {
+                    RulerTextLastAppear = null;
+                    IsShowingRulerText = false;
                 }
             }
 
@@ -174,7 +129,7 @@ namespace VfxEditor.Ui.NodeGraphViewer {
                 pDrawList.AddLine(
                     new Vector2( pSnapData.LastClosestSnapX.Value, pGraphArea.Start.Y ),
                     new Vector2( pSnapData.LastClosestSnapX.Value, pGraphArea.End.Y ),
-                    ImGui.ColorConvertFloat4ToU32( NodeUtils.AdjustTransparency( NodeUtils.Colors.NodeGraphViewer_SnaplineGold, 0.5f ) ),
+                    ImGui.ColorConvertFloat4ToU32( NodeUtils.AdjustTransparency( NodeUtils.Colors.SnapLine, 0.5f ) ),
                     1.0f );
             }
             // Y
@@ -182,7 +137,7 @@ namespace VfxEditor.Ui.NodeGraphViewer {
                 pDrawList.AddLine(
                     new Vector2( pGraphArea.Start.X, pSnapData.LastClosestSnapY.Value ),
                     new Vector2( pGraphArea.End.X, pSnapData.LastClosestSnapY.Value ),
-                    ImGui.ColorConvertFloat4ToU32( NodeUtils.AdjustTransparency( NodeUtils.Colors.NodeGraphViewer_SnaplineGold, 0.5f ) ),
+                    ImGui.ColorConvertFloat4ToU32( NodeUtils.AdjustTransparency( NodeUtils.Colors.SnapLine, 0.5f ) ),
                     1.0f );
             }
         }

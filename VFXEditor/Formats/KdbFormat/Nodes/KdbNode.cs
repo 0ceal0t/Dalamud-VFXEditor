@@ -5,7 +5,7 @@ using VfxEditor.Parsing;
 using VfxEditor.Parsing.Int;
 using VfxEditor.Ui.NodeGraphViewer;
 using VfxEditor.Ui.NodeGraphViewer.Nodes;
-using VfxEditor.Ui.NodeGraphViewer.Utils;
+using VfxEditor.Utils;
 
 namespace VfxEditor.Formats.KdbFormat.Nodes {
     public enum KdbNodeType : byte {
@@ -43,7 +43,7 @@ namespace VfxEditor.Formats.KdbFormat.Nodes {
         public KdbNode() : base() { // TODO
             Name = $"{Type}";
             InitName();
-            Style.ColorUnique = NodeUtils.Colors.NormalBar_Grey; // TODO
+            Style.AccentColor = UiUtils.RgbatoVec4( 165, 165, 165, 80 ); // TODO
         }
 
         protected void ReaderHeader( BinaryReader reader ) {

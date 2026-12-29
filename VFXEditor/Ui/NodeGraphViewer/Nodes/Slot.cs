@@ -8,8 +8,9 @@ using VfxEditor.Ui.NodeGraphViewer.Utils;
 
 namespace VfxEditor.Ui.NodeGraphViewer.Nodes {
     public abstract class Slot {
-        private const float SlotRadius = 5f;
+        public const float SlotRadius = 5f;
         private const float InteractDistance = 50f;
+        private const float MinLabelScale = 0.25f; // too small to read when zoomed out further than this
 
         public readonly string Name;
 
@@ -50,6 +51,12 @@ namespace VfxEditor.Ui.NodeGraphViewer.Nodes {
             var hovered = false;
             if( Pressed || Vector2.Distance( ImGui.GetMousePos(), position ) < InteractDistance ) hovered = DrawButton( position, size, pending, ref _pending );
 
+            if( scaling >= MinLabelScale ) DrawLabel( drawList, position, scaling );
+
+            NodeDrawing.DrawSlot( drawList, position, Node.Style, selected, hovered, slotActive );
+        }
+
+        private void DrawLabel( ImDrawListPtr drawList, Vector2 position, float scaling ) {
             NodeUtils.PushFontScale( scaling );
             var label = GetLabel();
             var textSize = ImGui.CalcTextSize( label );
@@ -57,14 +64,6 @@ namespace VfxEditor.Ui.NodeGraphViewer.Nodes {
                 position + new Vector2( OnRight ? ( -10f - textSize.X ) : 10f, -textSize.Y / 2f ),
                 IsInput && IsUnconnected() ? ImGui.GetColorU32( ImGuiCol.TextDisabled ) : ImGui.GetColorU32( ImGuiCol.Text ), label );
             NodeUtils.PopFontScale();
-
-            drawList.AddCircleFilled(
-                position, size.X * ( ( hovered || slotActive ) ? 2f : 1 ),
-                ImGui.ColorConvertFloat4ToU32( NodeUtils.AdjustTransparency(
-                    NodeUtils.Colors.NodeFg,
-                    ( selected || hovered || slotActive ) ? 1f : 0.7f ) ) );
-            drawList.AddCircleFilled( position, ( size.X * 0.7f ) * ( ( hovered || slotActive ) ? 2.5f : 1 ), ImGui.ColorConvertFloat4ToU32( Node.Style.ColorBg ) );
-            drawList.AddCircleFilled( position, ( size.X * 0.5f ) * ( ( hovered || slotActive ) ? 2.5f : 1 ), ImGui.ColorConvertFloat4ToU32( NodeUtils.AdjustTransparency( Node.Style.ColorUnique, ( selected || slotActive ) ? Node.Style.SlotOpacity.Selected : Node.Style.SlotOpacity.Normal ) ) );
         }
 
         // Returns true if hovered

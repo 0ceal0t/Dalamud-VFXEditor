@@ -45,10 +45,6 @@ namespace VfxEditor.Ui.NodeGraphViewer.Utils {
             ImGui.SetCursorPosX( ImGui.GetWindowWidth() - pTargetItemWidth - tPadding );
         }
 
-        public static float GetGreaterVal( float v1, float v2 ) => v1 > v2 ? v1 : v2;
-
-        public static float GetSmallerVal( float v1, float v2 ) => v1 < v2 ? v1 : v2;
-
         public static bool IsLineIntersectRect( Vector2 a, Vector2 b, Area area ) {
             if( Math.Min( a.X, b.X ) > area.End.X ) return false;
             if( Math.Max( a.X, b.X ) < area.Start.X ) return false;
@@ -61,16 +57,14 @@ namespace VfxEditor.Ui.NodeGraphViewer.Utils {
 
         public static Vector4 AdjustTransparency( Vector4 pColor, float pTransparency ) => new( pColor.X, pColor.Y, pColor.Z, pTransparency );
 
-        public static Vector4 RgbatoVec4( int r, int g, int b, int a ) => new( ( float )r / 255, ( float )g / 255, ( float )b / 255, ( float )a / 255 );
-
         internal class Colors {
-            public static readonly Vector4 GenObj_BlueAction = new( 0.61f, 0.79f, 0.92f, 0.4f );
-            public static readonly Vector4 NormalBar_Grey = RgbatoVec4( 165, 165, 165, 80 );
-            public static readonly Vector4 NodeBg = RgbatoVec4( 49, 48, 49, 255 );
-            public static readonly Vector4 NodeFg = RgbatoVec4( 148, 121, 74, 255 );
-            public static readonly Vector4 NodeText = RgbatoVec4( 223, 211, 185, 255 );
-            public static readonly Vector4 NodeEdgeHighlightNeg = RgbatoVec4( 246, 132, 118, 255 );
-            public static readonly Vector4 NodeGraphViewer_SnaplineGold = RgbatoVec4( 148, 121, 74, 255 );
+            public static readonly Vector4 AccentColor = new( 0.61f, 0.79f, 0.92f, 0.4f );
+            public static Vector4 NodeBg => Plugin.Configuration.NodeGraphNodeColor;
+            public static Vector4 NodeFg => Plugin.Configuration.NodeGraphOutlineColor;
+            public static Vector4 Grid => Plugin.Configuration.NodeGraphGridColor;
+            public static Vector4 NodeEdge => Plugin.Configuration.NodeGraphEdgeColor;
+            public static Vector4 NodeEdgeHighlight => Plugin.Configuration.NodeGraphNodeEdgeHighlight;
+            public static Vector4 SnapLine => Plugin.Configuration.NodeGraphSnapline;
         }
     }
 }
