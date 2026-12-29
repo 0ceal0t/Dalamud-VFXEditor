@@ -67,16 +67,17 @@ namespace VfxEditor.Ui.NodeGraphViewer.Canvas {
         public Vector2 GetBaseOffset() => Map.GetBaseOffset();
 
         private void AddNode( T node, Vector2 position, bool record ) {
-            if( !Region.IsUpdatedOnce() ) Region.Update( Nodes, Map );
             var command = new NodeAddCommand<T, S>( this, node, position );
             if( record ) CommandManager.Add( command );
         }
 
         public void AddNodeWithinView( T node, Vector2 pViewerSize, bool record ) {
+            Region.Update( Nodes, Map ); // nodes may have been moved since the last add/remove
             var tOffset = Map.GetBaseOffset();
+            var tRelaViewerSize = pViewerSize / Config.Scaling;
             Area pRelaAreaToScanForAvailableRegion = new(
-                    -tOffset - pViewerSize * 0.5f,
-                    pViewerSize * 0.95f              // only get up until 0.8 of the screen to avoid the new node going out of viewer
+                    -tOffset - tRelaViewerSize * 0.5f,
+                    tRelaViewerSize * 0.95f              // only get up until 0.8 of the screen to avoid the new node going out of viewer
                 );
             AddNode( node, Region.GetAvailableRelaPos( pRelaAreaToScanForAvailableRegion ), record );
         }
@@ -90,11 +91,26 @@ namespace VfxEditor.Ui.NodeGraphViewer.Canvas {
             CommandManager.Add( new NodeRemoveCommand<T, S>( this, node ) );
         }
 
+        // Returns the previous position in the draw order, so that it can be restored later
+        public int RemoveFromOrder( T node ) {
+            var idx = NodeOrder.TakeWhile( x => x != node ).Count();
+            NodeOrder.Remove( node );
+            return idx;
+        }
+
+        public void InsertInOrder( T node, int idx ) {
+            var next = NodeOrder.First;
+            for( var i = 0; i < idx && next != null; i++ ) next = next.Next;
+            if( next == null ) NodeOrder.AddLast( node );
+            else NodeOrder.AddBefore( next, node );
+        }
+
         public void Organize() {
             if( Nodes.Count == 0 ) return;
 
             var stepCache = new Dictionary<Node, int>();
-            foreach( var node in Nodes ) GetStepsToRoot( node, stepCache );
+            var visiting = new HashSet<Node>();
+            foreach( var node in Nodes ) GetStepsToRoot( node, stepCache, visiting );
 
             var levels = stepCache.GroupBy( x => x.Value, y => y.Key ).ToDictionary( x => x.Key, x => x.ToList() );
 
@@ -109,11 +125,12 @@ namespace VfxEditor.Ui.NodeGraphViewer.Canvas {
             }
         }
 
-        private static int GetStepsToRoot( Node node, Dictionary<Node, int> cache ) {
+        private static int GetStepsToRoot( Node node, Dictionary<Node, int> cache, HashSet<Node> visiting ) {
             if( cache.TryGetValue( node, out var _value ) ) return _value;
+            if( !visiting.Add( node ) ) return -1; // part of a cycle, ignore this parent
 
             var parents = node.GetParents();
-            cache[node] = parents.Count == 0 ? 0 : parents.Select( x => GetStepsToRoot( x, cache ) ).Max() + 1;
+            cache[node] = parents.Count == 0 ? 0 : parents.Select( x => GetStepsToRoot( x, cache, visiting ) ).Max() + 1;
             return cache[node];
         }
 
@@ -134,8 +151,6 @@ namespace VfxEditor.Ui.NodeGraphViewer.Canvas {
             var tIsEscapingMultiselect = false;
             var tFirstClick = FirstClickType.None;
             var tCDFRes = CanvasDrawFlags.None;
-
-            var prevNodeBeingDragged = NodeBeingDragged;
 
             // Process node select (on lmb release)
             if( pReadClicks && !tIsNodeHandleClicked && pInputPayload.IsMouseLmb ) {
@@ -202,10 +217,6 @@ namespace VfxEditor.Ui.NodeGraphViewer.Canvas {
                     }
                 }
             }
-            else {
-                NodeBeingDragged = false;
-                SnappingNode = null;
-            }
 
             NodeInputProcessResult tRes = new() {
                 IsNodeHandleClicked = tIsNodeHandleClicked,
@@ -221,12 +232,19 @@ namespace VfxEditor.Ui.NodeGraphViewer.Canvas {
                 IsEscapingMultiselect = tIsEscapingMultiselect
             };
 
-            if( !NodeBeingDragged && prevNodeBeingDragged ) {
-                CommandManager.Add( new NodeMapDragCommand( Map, LastDragState ) );
-                LastDragState = null;
-            }
-
             return tRes;
+        }
+
+        // Record the drag once it has ended, no matter how (released, released outside of the viewer, lost focus)
+        private void CommitDrag() {
+            if( NodeBeingDragged || LastDragState == null ) return;
+            CommandManager.Add( new NodeMapDragCommand( Map, LastDragState ) );
+            LastDragState = null;
+        }
+
+        // The node may have been removed (or its creation undone) since the slot was clicked
+        private void ClearRemovedConnection() {
+            if( PendingConnection != null && Nodes.All( x => x != PendingConnection.Node ) ) PendingConnection = null;
         }
 
         public CanvasDrawFlags ProcessInputOnCanvas( InputPayload pInputPayload, CanvasDrawFlags pCanvasDrawFlagIn ) {
@@ -271,6 +289,8 @@ namespace VfxEditor.Ui.NodeGraphViewer.Canvas {
             Area tSelectScreenArea = null;
             Vector2? tSnapDelta = null;
 
+            ClearRemovedConnection();
+
             // Get this canvas' origin' screenPos   (only scaling for zooming)
             if( Map.CheckNeedInitOfs() ) {
                 Map.AddBaseOffset( pInitBaseOffset );
@@ -310,7 +330,7 @@ namespace VfxEditor.Ui.NodeGraphViewer.Canvas {
                     }
                 }
                 // Get snap delta
-                if( SnappingNode != null ) {
+                if( SnappingNode != null && NodeBeingDragged ) { // don't snap if the node was only clicked
                     var tNodeOSP = Map.GetNodeScreenPos( SnappingNode, tCanvasOSP, Config.Scaling );
                     Vector2? tSnapOSP = null;
                     if( tNodeOSP.HasValue )
@@ -458,6 +478,11 @@ namespace VfxEditor.Ui.NodeGraphViewer.Canvas {
                 }
             }
 
+            if( !pInputPayload.IsMouseLmbDown ) {
+                NodeBeingDragged = false;
+                SnappingNode = null;
+            }
+
             // Node interaction z-order process (order of op: clearing > selecting > deselecting)
             if( tNodeToSelect.Count != 0 ) pCanvasDrawFlag |= CanvasDrawFlags.NoCanvasDrag;
             if( tNodeToFocus.TryPeek( out var topF ) && tNodesReqqingClearSelect.Contains( topF.Value )
@@ -535,6 +560,8 @@ namespace VfxEditor.Ui.NodeGraphViewer.Canvas {
                     pCanvasDrawFlag |= ProcessInputOnCanvas( pInputPayload, pCanvasDrawFlag );
                 }
             }
+
+            CommitDrag(); // needs to happen after snapping
 
             if( SlotPopup.Item1 != null && SlotPopup.Item2 != null ) {
                 using var popup = ImRaii.Popup( "SlotPopup" );

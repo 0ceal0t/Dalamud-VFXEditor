@@ -4,11 +4,11 @@ using VfxEditor.Ui.NodeGraphViewer.Nodes;
 
 namespace VfxEditor.Ui.NodeGraphViewer.Commands {
     public class NodeSlotCommand : ICommand {
-        public readonly Slot Slot;
+        public readonly StoredSlot Slot;
         public readonly List<Slot> State;
         public readonly List<Slot> PrevState;
 
-        public NodeSlotCommand( Slot slot, Slot target, bool connect ) {
+        public NodeSlotCommand( StoredSlot slot, Slot target, bool connect ) {
             Slot = slot;
             PrevState = slot.GetConnections();
             if( connect ) Slot.Connect( target );

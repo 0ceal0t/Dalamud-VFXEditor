@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using VfxEditor.Data.Command;
-using VfxEditor.Ui.NodeGraphViewer.Commands;
 using VfxEditor.Ui.NodeGraphViewer.Utils;
 
 namespace VfxEditor.Ui.NodeGraphViewer.Nodes {
@@ -12,53 +11,26 @@ namespace VfxEditor.Ui.NodeGraphViewer.Nodes {
         private const float SlotRadius = 5f;
 
         public readonly string Name;
-        public readonly bool AcceptMultiple;
-
-        private Slot SingleConnection;
-        private readonly List<Slot> MultiConnections = [];
 
         public Node Node { get; protected set; }
         public int Index { get; protected set; }
         public bool IsInput { get; protected set; }
 
-        public Slot( string name, bool acceptMultiple ) {
+        public Slot( string name ) {
             Name = name;
-            AcceptMultiple = acceptMultiple;
         }
+
+        public abstract List<Slot> GetConnections();
+        public abstract ICommand GetConnectCommand( Slot target );
+        public abstract ICommand GetDisconnectCommand( Slot target );
+        public virtual bool CanConnect( Slot target ) => true;
+        public virtual bool IsValid => true;
+        public virtual string GetLabel() => Name;
 
         public void Setup( Node node, int index, bool isInput ) {
             Node = node;
             Index = index;
             IsInput = isInput;
-        }
-
-        public void Connect( Slot slot ) {
-            if( AcceptMultiple ) {
-                if( !MultiConnections.Contains( slot ) ) MultiConnections.Add( slot );
-                return;
-            }
-            SingleConnection = slot;
-        }
-
-        public void Unconnect( Slot slot ) {
-            if( AcceptMultiple ) MultiConnections.Remove( slot );
-            else if( SingleConnection == slot ) SingleConnection = null;
-        }
-
-        public void Unconnect( Node node ) {
-            if( AcceptMultiple ) MultiConnections.RemoveAll( x => x.Node == node );
-            else if( SingleConnection?.Node == node ) SingleConnection = null;
-        }
-
-        public List<Slot> GetConnections() => AcceptMultiple ? [.. MultiConnections] : ( SingleConnection == null ? [] : [SingleConnection] );
-
-        public void SetConnections( List<Slot> slots ) {
-            if( AcceptMultiple ) {
-                MultiConnections.Clear();
-                MultiConnections.AddRange( slots );
-                return;
-            }
-            SingleConnection = slots.Count == 0 ? null : slots[0];
         }
 
         public bool IsConnectedTo( Node node ) => GetConnections().Any( x => x.Node == node );
@@ -75,13 +47,9 @@ namespace VfxEditor.Ui.NodeGraphViewer.Nodes {
             var cursor = ImGui.GetCursorScreenPos();
             ImGui.SetCursorScreenPos( position - ( size * 3f ) / 2f );
             if( ImGui.InvisibleButton( "##Button", size * 3f ) ) {
-                if( pending == null ) _pending = this;
-                else {
-                    if( pending.Node != Node && pending.IsInput != IsInput ) { // TODO: check cycle
-                        if( IsInput ) CommandManager.Add( new NodeSlotCommand( this, pending, true ) );
-                        else CommandManager.Add( new NodeSlotCommand( pending, this, true ) );
-                    }
-                    _pending = null;
+                if( pending.Node != Node && pending.IsInput != IsInput ) {
+                    var (input, output) = IsInput ? (this, pending) : (pending, this);
+                    if( input.CanConnect( output ) ) CommandManager.Add( input.GetConnectCommand( output ) );
                 }
 
             }

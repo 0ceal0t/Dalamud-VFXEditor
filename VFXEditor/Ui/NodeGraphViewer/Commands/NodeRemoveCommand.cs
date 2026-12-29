@@ -9,6 +9,7 @@ namespace VfxEditor.Ui.NodeGraphViewer.Commands {
     public class NodeRemoveCommand<T, S> : ListRemoveCommand<T> where T : Node<S> where S : Slot {
         private readonly NodeCanvas<T, S> Canvas;
         private readonly Vector2 Position;
+        private int Order;
         private readonly List<(S, List<Slot>)> Slots;
 
         public NodeRemoveCommand( NodeCanvas<T, S> canvas, T node ) : base( canvas.Nodes, node ) {
@@ -18,7 +19,7 @@ namespace VfxEditor.Ui.NodeGraphViewer.Commands {
             // ==================
             Canvas.Map.RemoveNode( Item );
             Canvas.SelectedNodes.Remove( Item );
-            Canvas.NodeOrder.Remove( Item );
+            Order = Canvas.RemoveFromOrder( Item );
             Canvas.Region.Update( Canvas.Nodes, Canvas.Map );
             foreach( var (slot, _) in Slots ) slot.Unconnect( Item );
         }
@@ -26,7 +27,7 @@ namespace VfxEditor.Ui.NodeGraphViewer.Commands {
         public override void Undo() {
             base.Undo();
             Canvas.Map.AddNode( Item, Position );
-            Canvas.NodeOrder.AddLast( Item );
+            Canvas.InsertInOrder( Item, Order );
             Canvas.Region.Update( Canvas.Nodes, Canvas.Map );
             foreach( var (slot, connected) in Slots ) slot.SetConnections( connected );
         }
@@ -35,7 +36,7 @@ namespace VfxEditor.Ui.NodeGraphViewer.Commands {
             base.Redo();
             Canvas.Map.RemoveNode( Item );
             Canvas.SelectedNodes.Remove( Item );
-            Canvas.NodeOrder.Remove( Item );
+            Order = Canvas.RemoveFromOrder( Item );
             Canvas.Region.Update( Canvas.Nodes, Canvas.Map );
             foreach( var (slot, _) in Slots ) slot.Unconnect( Item );
         }

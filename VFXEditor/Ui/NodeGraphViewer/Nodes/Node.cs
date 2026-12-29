@@ -76,7 +76,7 @@ namespace VfxEditor.Ui.NodeGraphViewer.Nodes {
                     slotPopup = (source, target);
                     ImGui.OpenPopup( "SlotPopup" );
                 }
-                else if( ImGui.GetIO().MouseClicked[1] == true ) CommandManager.Add( new NodeSlotCommand( source, target, false ) ); // remove with right-click
+                else if( ImGui.GetIO().MouseClicked[1] == true ) CommandManager.Add( source.GetDisconnectCommand( target ) ); // remove with right-click
             }
             else {
                 anchorHovered = ImGui.IsItemHovered();
@@ -98,6 +98,25 @@ namespace VfxEditor.Ui.NodeGraphViewer.Nodes {
 
         public abstract int GetOutputCount();
         public abstract List<Node> GetParents();
+
+        public bool IsDescendantOf( Node node ) {
+            var visited = new HashSet<Node>();
+            var toVisit = new Stack<Node>( GetParents() );
+            while( toVisit.TryPop( out var parent ) ) {
+                if( parent == node ) return true;
+                if( !visited.Add( parent ) ) continue;
+                foreach( var next in parent.GetParents() ) toVisit.Push( next );
+            }
+            return false;
+        }
+
+        public bool HasAncestor( Node node ) => HasAncestor( node, [] );
+
+        private bool HasAncestor( Node node, HashSet<Node> visited ) {
+            if( this == node ) return true;
+            if( !visited.Add( this ) ) return false;
+            return GetParents().Any( x => x.HasAncestor( node, visited ) );
+        }
     }
 
     public abstract class Node<S> : Node where S : Slot {

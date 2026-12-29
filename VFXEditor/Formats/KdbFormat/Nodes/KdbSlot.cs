@@ -6,7 +6,7 @@ using VfxEditor.Parsing.Int;
 using VfxEditor.Ui.NodeGraphViewer.Nodes;
 
 namespace VfxEditor.Formats.KdbFormat.Nodes {
-    public class KdbSlot : Slot {
+    public class KdbSlot : StoredSlot {
         public readonly ConnectionType Type;
         public readonly Dictionary<Slot, KdbSlotData> Data = [];
 
