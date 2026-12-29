@@ -13,12 +13,7 @@ namespace VfxEditor.Parsing.Enums.Data {
             Item = item;
         }
 
-        public override void Update( T prevValue, T value ) {
-            CommandManager.Add( new ParsedDataEnumCommand<T, S>( new ParsedSimpleCommand<T>( this, prevValue, value ), Item ) );
-        }
-
-        public override void Update( T value ) {
-            CommandManager.Add( new ParsedDataEnumCommand<T, S>( new ParsedSimpleCommand<T>( this, value ), Item ) );
-        }
+        protected override ICommand GetUpdateCommand( T prevValue, T value ) =>
+            new ParsedDataEnumCommand<T, S>( new ParsedSimpleCommand<T>( this, prevValue, value ), Item );
     }
 }

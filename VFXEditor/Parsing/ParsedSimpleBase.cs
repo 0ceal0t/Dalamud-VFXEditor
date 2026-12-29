@@ -1,5 +1,6 @@
 using Dalamud.Interface.Utility.Raii;
 using System;
+using System.Collections.Generic;
 using VfxEditor.Data.Command;
 using VfxEditor.Data.Copy;
 
@@ -23,7 +24,9 @@ namespace VfxEditor.Parsing {
         protected bool CopyPaste() {
             CopyManager.TrySetValue( this, Name, Value );
             if( CopyManager.TryGetValue<T>( this, Name, out var val ) ) {
-                CommandManager.Paste( new ParsedSimpleCommand<T>( this, val, OnChangeAction ) );
+                // If it's the same, don't replace anything which depends on the value
+                var changed = !EqualityComparer<T>.Default.Equals( Value, val );
+                CommandManager.Paste( changed ? GetUpdateCommand( Value, val ) : new ParsedSimpleCommand<T>( this, val, OnChangeAction ) );
                 return true;
             }
             return false;
@@ -37,12 +40,11 @@ namespace VfxEditor.Parsing {
 
         protected abstract void DrawBody();
 
-        public virtual void Update( T prevValue, T value ) {
-            CommandManager.Add( new ParsedSimpleCommand<T>( this, prevValue, value, OnChangeAction ) );
-        }
+        // Used for both editing and pasting. Override this if something else needs to be updated along with the value
+        protected virtual ICommand GetUpdateCommand( T prevValue, T value ) => new ParsedSimpleCommand<T>( this, prevValue, value, OnChangeAction );
 
-        public virtual void Update( T value ) {
-            CommandManager.Add( new ParsedSimpleCommand<T>( this, value, OnChangeAction ) );
-        }
+        public void Update( T prevValue, T value ) => CommandManager.Add( GetUpdateCommand( prevValue, value ) );
+
+        public void Update( T value ) => Update( Value, value );
     }
 }

@@ -15,18 +15,9 @@ namespace VfxEditor.Parsing.Enums.Data {
             Items = items;
         }
 
-        public override void Update( T prevValue, T value ) {
-            CommandManager.Add( new CompoundCommand( [
-                new ParsedSimpleCommand<T>( this, prevValue, value ),
-                new ListSetCommand<S>( Items, [] )
-            ] ) );
-        }
-
-        public override void Update( T value ) {
-            CommandManager.Add( new CompoundCommand( [
-                new ParsedSimpleCommand<T>( this, value ),
-                new ListSetCommand<S>( Items, [] )
-            ] ) );
-        }
+        protected override ICommand GetUpdateCommand( T prevValue, T value ) => new CompoundCommand( [
+            new ParsedSimpleCommand<T>( this, prevValue, value ),
+            new ListSetCommand<S>( Items, [] )
+        ] );
     }
 }
