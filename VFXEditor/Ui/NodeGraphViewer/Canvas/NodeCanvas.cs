@@ -52,6 +52,12 @@ namespace VfxEditor.Ui.NodeGraphViewer.Canvas {
         }
 
         public void AddNodeWithinView( T node, Vector2 pViewerSize, bool record ) {
+            var existing = Map.GetNodeRelaPos( node ); // it was here before, or was already placed
+            if( existing != null ) {
+                AddNode( node, existing.Value, record );
+                return;
+            }
+
             var size = pViewerSize / Config.Scaling;
             var area = new Area( -Map.GetBaseOffset() - size * 0.5f, size * 0.95f ); // a bit smaller, to avoid the new node going out of view
             AddNode( node, OccupiedRegion.GetAvailablePosition( Nodes, Map, area ), record );
@@ -270,6 +276,7 @@ namespace VfxEditor.Ui.NodeGraphViewer.Canvas {
             var tIsReadingClicksOnNode = true;
             var tIsAnyNodeClicked = false;
             var tIsAnySelectedNodeInteracted = false;
+            var tIsAnySlotPressed = false;
             Area tSelectScreenArea = null;
             Vector2? tSnapDelta = null;
 
@@ -445,6 +452,7 @@ namespace VfxEditor.Ui.NodeGraphViewer.Canvas {
                     SelectedNodes.Contains( node ),
                     PendingConnection,
                     out PendingConnection );
+                if( node.IsSlotPressed ) tIsAnySlotPressed = true;
 
                 // Draw conn tether to cursor
                 if( PendingConnection?.Node == node ) {
@@ -458,6 +466,15 @@ namespace VfxEditor.Ui.NodeGraphViewer.Canvas {
             if( !pInputPayload.IsMouseLmbDown ) {
                 NodeBeingDragged = false;
                 SnappingNode = null;
+            }
+
+            // Using a slot shouldn't affect which nodes are selected, even if it's on top of another node
+            if( tIsAnySlotPressed ) {
+                tNodeToFocus.Clear();
+                tNodeToSelect.Clear();
+                tNodeToDeselect.Clear();
+                tIsEscapingMultiselect = false;
+                tFirstClickScanRes = FirstClickType.None;
             }
 
             // Node interaction z-order process (order of op: clearing > selecting > deselecting)
@@ -489,7 +506,8 @@ namespace VfxEditor.Ui.NodeGraphViewer.Canvas {
                 && pInputPayload.IsMouseLmb
                 && ( !tIsAnyNodeHandleClicked && ( pInputPayload.LmbDragDelta == null ) )
                 && !pInputPayload.IsALmbDragRelease
-                && !tIsAnySelectedNodeInteracted ) {
+                && !tIsAnySelectedNodeInteracted
+                && !tIsAnySlotPressed ) {
                 SelectedNodes.Clear();
             }
 

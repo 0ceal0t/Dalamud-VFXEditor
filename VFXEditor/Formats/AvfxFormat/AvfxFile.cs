@@ -20,6 +20,7 @@ using VfxEditor.Formats.AvfxFormat.Particle;
 using VfxEditor.Formats.AvfxFormat.Scheduler;
 using VfxEditor.Formats.AvfxFormat.Texture;
 using VfxEditor.Formats.AvfxFormat.Timeline;
+using VfxEditor.Formats.AvfxFormat.Views.Graph;
 using VfxEditor.Formats.AvfxFormat.Views.Nodes;
 using VfxEditor.Utils;
 
@@ -37,6 +38,7 @@ namespace VfxEditor.Formats.AvfxFormat {
         public readonly UiTimelineView TimelineView;
         public readonly UiScheduleView ScheduleView;
         public readonly UiBinderView BinderView;
+        public readonly AvfxGraphView GraphView;
 
         public readonly AvfxNodeGroupSet NodeGroupSet;
 
@@ -58,6 +60,8 @@ namespace VfxEditor.Formats.AvfxFormat {
             ModelView = new UiModelView( this, NodeGroupSet.Models );
             ScheduleView = new UiScheduleView( this, NodeGroupSet.Schedulers );
 
+            GraphView = new AvfxGraphView( this );
+
             NodeGroupSet.Initialize();
 
             ExportUi = new AvfxExport( this );
@@ -73,6 +77,11 @@ namespace VfxEditor.Formats.AvfxFormat {
 
             using var tabBar = ImRaii.TabBar( "Tabs", ImGuiTabBarFlags.NoCloseWithMiddleMouseButton );
             if( !tabBar ) return;
+
+            if( ImGui.BeginTabItem( "Graph" ) ) {
+                GraphView.Draw();
+                ImGui.EndTabItem();
+            }
 
             if( ImGui.BeginTabItem( "Parameters" ) ) {
                 Main.Draw();
@@ -111,6 +120,12 @@ namespace VfxEditor.Formats.AvfxFormat {
             if( item == null ) return;
             view.SetSelected( item );
             UiUtils.ForceOpenTabs.Add( typeof( T ) );
+        }
+
+        // As a single undo step. Schedulers can't be removed
+        public void RemoveNodes( IEnumerable<AvfxNode> nodes ) {
+            List<ICommand> commands = [.. nodes.Select( GetRemoveCommand ).Where( x => x != null )];
+            if( commands.Count > 0 ) Command.AddAndExecute( new CompoundCommand( commands ) );
         }
 
         // ====== CLEANUP UNUSED =======

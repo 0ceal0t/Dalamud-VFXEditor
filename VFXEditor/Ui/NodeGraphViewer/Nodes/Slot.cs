@@ -9,12 +9,15 @@ using VfxEditor.Ui.NodeGraphViewer.Utils;
 namespace VfxEditor.Ui.NodeGraphViewer.Nodes {
     public abstract class Slot {
         private const float SlotRadius = 5f;
+        private const float InteractDistance = 50f;
 
         public readonly string Name;
 
         public Node Node { get; protected set; }
         public int Index { get; protected set; }
         public bool IsInput { get; protected set; }
+
+        public bool Pressed { get; private set; } = false;
 
         private bool OnRight => IsInput == Node.InputsOnRight;
 
@@ -41,16 +44,42 @@ namespace VfxEditor.Ui.NodeGraphViewer.Nodes {
         public void Draw( ImDrawListPtr drawList, Vector2 position, float scaling, bool selected, Slot pending, out Slot _pending ) {
             var slotActive = pending == this;
             _pending = pending;
-            using var _ = ImRaii.PushId( IsInput ? $"Input{Index}" : $"Output{Index}" );
 
             Vector2 size = new( SlotRadius, SlotRadius );
+            // Every slot has its own window, and those are slow, so only add it when the mouse is close enough to use the slot (or is still holding it)
+            var hovered = false;
+            if( Pressed || Vector2.Distance( ImGui.GetMousePos(), position ) < InteractDistance ) hovered = DrawButton( position, size, pending, ref _pending );
+
+            NodeUtils.PushFontScale( scaling );
+            var label = GetLabel();
+            var textSize = ImGui.CalcTextSize( label );
+            drawList.AddText(
+                position + new Vector2( OnRight ? ( -10f - textSize.X ) : 10f, -textSize.Y / 2f ),
+                IsInput && IsUnconnected() ? ImGui.GetColorU32( ImGuiCol.TextDisabled ) : ImGui.GetColorU32( ImGuiCol.Text ), label );
+            NodeUtils.PopFontScale();
+
+            drawList.AddCircleFilled(
+                position, size.X * ( ( hovered || slotActive ) ? 2f : 1 ),
+                ImGui.ColorConvertFloat4ToU32( NodeUtils.AdjustTransparency(
+                    NodeUtils.Colors.NodeFg,
+                    ( selected || hovered || slotActive ) ? 1f : 0.7f ) ) );
+            drawList.AddCircleFilled( position, ( size.X * 0.7f ) * ( ( hovered || slotActive ) ? 2.5f : 1 ), ImGui.ColorConvertFloat4ToU32( Node.Style.ColorBg ) );
+            drawList.AddCircleFilled( position, ( size.X * 0.5f ) * ( ( hovered || slotActive ) ? 2.5f : 1 ), ImGui.ColorConvertFloat4ToU32( NodeUtils.AdjustTransparency( Node.Style.ColorUnique, ( selected || slotActive ) ? Node.Style.SlotOpacity.Selected : Node.Style.SlotOpacity.Normal ) ) );
+        }
+
+        // Returns true if hovered
+        private bool DrawButton( Vector2 position, Vector2 size, Slot pending, ref Slot _pending ) {
+            using var _ = ImRaii.PushId( IsInput ? $"Input{Index}" : $"Output{Index}" );
+
             var hovered = false;
             var cursor = ImGui.GetCursorScreenPos();
             ImGui.SetCursorScreenPos( position - ( size * 3f ) / 2f );
             // Needs its own window, otherwise the node's window blocks the half of the slot which overlaps it
             ImGui.BeginChild( "##Slot", size * 3f, false,
                 ImGuiWindowFlags.NoBackground | ImGuiWindowFlags.NoMove | ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse );
-            if( ImGui.InvisibleButton( "##Button", size * 3f ) ) {
+            var clicked = ImGui.InvisibleButton( "##Button", size * 3f );
+            Pressed = ImGui.IsItemActive() || ImGui.IsItemDeactivated();
+            if( clicked ) {
                 if( pending == null ) _pending = this;
                 else {
                     if( pending.Node != Node && pending.IsInput != IsInput ) {
@@ -68,22 +97,7 @@ namespace VfxEditor.Ui.NodeGraphViewer.Nodes {
             ImGui.EndChild();
 
             ImGui.SetCursorScreenPos( cursor );
-
-            NodeUtils.PushFontScale( scaling );
-            var label = GetLabel();
-            var textSize = ImGui.CalcTextSize( label );
-            drawList.AddText(
-                position + new Vector2( OnRight ? ( -10f - textSize.X ) : 10f, -textSize.Y / 2f ),
-                IsUnconnected() && IsInput ? ImGui.GetColorU32( ImGuiCol.TextDisabled ) : ImGui.GetColorU32( ImGuiCol.Text ), label );
-            NodeUtils.PopFontScale();
-
-            drawList.AddCircleFilled(
-                position, size.X * ( ( hovered || slotActive ) ? 2f : 1 ),
-                ImGui.ColorConvertFloat4ToU32( NodeUtils.AdjustTransparency(
-                    NodeUtils.Colors.NodeFg,
-                    ( selected || hovered || slotActive ) ? 1f : 0.7f ) ) );
-            drawList.AddCircleFilled( position, ( size.X * 0.7f ) * ( ( hovered || slotActive ) ? 2.5f : 1 ), ImGui.ColorConvertFloat4ToU32( Node.Style.ColorBg ) );
-            drawList.AddCircleFilled( position, ( size.X * 0.5f ) * ( ( hovered || slotActive ) ? 2.5f : 1 ), ImGui.ColorConvertFloat4ToU32( NodeUtils.AdjustTransparency( Node.Style.ColorUnique, ( selected || slotActive ) ? 0.55f : 0.25f ) ) );
+            return hovered;
         }
 
         // Removes every connection, as a single undo step

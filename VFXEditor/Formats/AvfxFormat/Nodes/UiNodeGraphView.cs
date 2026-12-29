@@ -32,6 +32,8 @@ namespace VfxEditor.Formats.AvfxFormat.Nodes {
         }
 
         public void Draw() {
+            if( File.GraphView.IsDrawingNode ) return;
+
             if( Node.Graph == null || Node.Graph.Outdated ) {
                 Node.Graph = new UiNodeGraph( Node );
             }

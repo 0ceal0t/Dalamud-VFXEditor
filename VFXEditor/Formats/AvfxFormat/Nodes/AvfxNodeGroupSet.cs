@@ -52,6 +52,17 @@ namespace VfxEditor.Formats.AvfxFormat.Nodes {
             ] );
         }
 
+        public List<AvfxNode> GetNodes() => [
+            .. Schedulers.Items,
+            .. Timelines.Items,
+            .. Emitters.Items,
+            .. Particles.Items,
+            .. Effectors.Items,
+            .. Binders.Items,
+            .. Textures.Items,
+            .. Models.Items
+        ];
+
         public void Initialize() => AllGroups.ForEach( group => group.Initialize() );
 
         public Dictionary<string, string> GetRenamingMap() {

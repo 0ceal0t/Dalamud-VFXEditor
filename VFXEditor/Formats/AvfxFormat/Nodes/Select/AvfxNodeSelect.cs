@@ -35,7 +35,6 @@ namespace VfxEditor.Formats.AvfxFormat.Nodes.Select {
         protected abstract void OnDetach();
 
         // For using the selector without knowing which type of node it selects, such as in a graph
-
         public abstract int Count { get; }
 
         // False if the selection isn't used, such as when the selector or its value is unassigned

@@ -51,7 +51,7 @@ namespace VfxEditor.Ui.NodeGraphViewer.Nodes {
             pDrawList.AddRectFilled(
                 pNodeOSP,
                 pNodeOSP + handleSize,
-                ImGui.ColorConvertFloat4ToU32( NodeUtils.AdjustTransparency( Style.ColorUnique, selected ? 0.45f : 0.15f ) ) );
+                ImGui.ColorConvertFloat4ToU32( NodeUtils.AdjustTransparency( Style.ColorUnique, selected ? Style.HandleOpacity.Selected : Style.HandleOpacity.Normal ) ) );
 
             ImGui.TextColored( NodeUtils.Colors.NodeText, Name );
         }
@@ -157,6 +157,8 @@ namespace VfxEditor.Ui.NodeGraphViewer.Nodes {
             foreach( var (slot, idx) in Inputs.WithIndex() ) slot.Setup( this, idx, true );
             Refresh();
         }
+
+        public bool IsSlotPressed => Inputs.Any( x => x.Pressed ) || Outputs.Any( x => x.Pressed );
 
         public bool ChildOf( Node node ) => Inputs.Any( x => x.IsConnectedTo( node ) );
 
