@@ -20,18 +20,14 @@ namespace VfxEditor.Formats.AvfxFormat.Timeline.Sequencer {
             View.UpdateIdx();
             View.ClearSelected();
 
-            Item.BinderSelect.Disable();
-            Item.EmitterSelect.Disable();
-            Item.EffectorSelect.Disable();
+            Item.SetSelectorsEnabled( false );
         }
 
         public void Undo() {
             View.Items.Insert( Idx, Item );
             View.UpdateIdx();
 
-            Item.BinderSelect.Enable();
-            Item.EmitterSelect.Enable();
-            Item.EffectorSelect.Enable();
+            Item.SetSelectorsEnabled( true );
         }
     }
 }

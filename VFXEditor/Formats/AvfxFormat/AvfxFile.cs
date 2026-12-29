@@ -145,8 +145,9 @@ namespace VfxEditor.Formats.AvfxFormat {
 
             if( !node.Parents.Select( x => x.Node ).Where( x => !removedNodes.Contains( x ) ).Any() ) {
                 removedNodes.Add( node );
+                var children = new List<AvfxNode>( node.ChildNodes ); // removing the node also unlinks its children
                 commands.Add( GetRemoveCommand( node ) );
-                foreach( var child in node.ChildNodes ) {
+                foreach( var child in children ) {
                     CleanupInternal( child, commands, removedNodes );
                 }
             }

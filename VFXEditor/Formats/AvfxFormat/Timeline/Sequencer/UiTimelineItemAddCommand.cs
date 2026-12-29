@@ -12,9 +12,6 @@ namespace VfxEditor.Formats.AvfxFormat.Timeline.Sequencer {
             Idx = View.Items.Count;
             Item = new AvfxTimelineItem( View.Timeline, true );
 
-            Item.BinderSelect.Select( null );
-            Item.EffectorSelect.Select( null );
-            Item.EmitterSelect.Select( null );
             Item.Enabled.Value = false;
             Item.EmitterIdx.Value = -1;
             Item.EffectorIdx.Value = -1;
@@ -30,9 +27,7 @@ namespace VfxEditor.Formats.AvfxFormat.Timeline.Sequencer {
         public void Redo() {
             View.Items.Insert( Idx, Item );
             View.UpdateIdx();
-            Item.BinderSelect.Enable();
-            Item.EmitterSelect.Enable();
-            Item.EffectorSelect.Enable();
+            Item.SetSelectorsEnabled( true );
         }
 
         public void Undo() {
@@ -40,9 +35,7 @@ namespace VfxEditor.Formats.AvfxFormat.Timeline.Sequencer {
             View.UpdateIdx();
             View.ClearSelected();
 
-            Item.BinderSelect.Disable();
-            Item.EmitterSelect.Disable();
-            Item.EffectorSelect.Disable();
+            Item.SetSelectorsEnabled( false );
         }
     }
 }

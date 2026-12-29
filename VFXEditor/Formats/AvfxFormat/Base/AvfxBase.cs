@@ -7,7 +7,6 @@ using System.IO;
 using VfxEditor.Data.Command;
 using VfxEditor.Data.Copy;
 using VfxEditor.Formats.AvfxFormat.Assign;
-using VfxEditor.Formats.AvfxFormat.Nodes.Select;
 using VfxEditor.Utils;
 
 namespace VfxEditor.Formats.AvfxFormat.Base {
@@ -24,10 +23,6 @@ namespace VfxEditor.Formats.AvfxFormat.Base {
         public virtual bool IsAssigned() => Assigned;
 
         protected abstract IEnumerable<AvfxBase> GetChildren();
-
-        public virtual IEnumerable<AvfxNodeSelect> GetNodeSelects() {
-            yield break;
-        }
 
         public virtual void SetAssigned( bool assigned, bool recurse = false ) {
             Assigned = assigned;

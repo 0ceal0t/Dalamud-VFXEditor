@@ -1,6 +1,4 @@
 using System.Collections.Generic;
-using System.IO;
-using VfxEditor.Formats.AvfxFormat.Base;
 using VfxEditor.Formats.AvfxFormat.Components.Bool;
 using VfxEditor.Formats.AvfxFormat.Components.Enums;
 using VfxEditor.Formats.AvfxFormat.Components.Int;
@@ -28,8 +26,6 @@ namespace VfxEditor.Formats.AvfxFormat.Particle.Texture {
         public readonly AvfxIntList MaskTextureIdx = new( "Mask Index", "TLst", value: -1 );
         public readonly AvfxCurve1Axis TexN = new( "TexN", "TxN" );
         public readonly AvfxCurve1Axis TexNRandom = new( "TexN Random", "TxNR" );
-
-        private readonly List<AvfxBase> Parsed;
 
         public AvfxParticleTextureColor1( AvfxParticle particle ) : base( "TC1", particle ) {
             InitNodeSelects();
@@ -65,29 +61,13 @@ namespace VfxEditor.Formats.AvfxFormat.Particle.Texture {
             Display.Add( TextureCalculateAlpha );
             Display.Add( TextureIdx );
             Display.Add( UOS );
-            Display.Add( MaskTextureIdx );
             DisplayTabs.Add( TexN );
             DisplayTabs.Add( TexNRandom );
         }
 
-        public override void ReadContents( BinaryReader reader, int size ) {
-            ReadNested( reader, Parsed, size );
-            EnableAllSelectors();
-        }
-
-        public override void WriteContents( BinaryWriter writer ) => WriteNested( writer, Parsed );
-
-        protected override IEnumerable<AvfxBase> GetChildren() {
-            foreach( var item in Parsed ) yield return item;
-        }
-
-        public override void DrawBody() {
-            DrawNamedItems( DisplayTabs );
-        }
-
         public override string GetDefaultText() => "Texture Color 1";
 
-        public override List<AvfxNodeSelect> GetNodeSelects() => [
+        protected override List<AvfxNodeSelect> CreateNodeSelects() => [
             new AvfxNodeSelectList<AvfxTexture>( Particle, "Mask Texture", Particle.NodeGroups.Textures, MaskTextureIdx, 256 )
         ];
     }

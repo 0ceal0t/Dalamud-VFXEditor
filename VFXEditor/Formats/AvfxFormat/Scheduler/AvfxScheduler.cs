@@ -36,10 +36,7 @@ namespace VfxEditor.Formats.AvfxFormat.Scheduler {
             ];
 
             ItemTable = new( "ItEm", true, true, Items, Columns, () => new( this, "Item", true ),
-            ( item, add ) => {
-                if( add ) item.TimelineSelect.Enable();
-                else item.TimelineSelect.Disable();
-            } );
+            ( item, add ) => item.TimelineSelect.SetEnabled( add ) );
 
             TriggerTable = new( "Trgr", false, true, Triggers, Columns, () => new( this, "Trgr", true ), null );
         }

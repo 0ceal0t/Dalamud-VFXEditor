@@ -87,49 +87,49 @@
       },
       "NAudio": {
         "type": "Direct",
-        "requested": "[3.4.0-preview.1, )",
-        "resolved": "3.4.0-preview.1",
-        "contentHash": "PF1rEUZllzKptx8TimoUu0wudp86J5N05x8FrHjUm5RM9sDc6U5H5EAuPKNrCTkuyUAgtVoJ/WalL5CtQLALtQ==",
+        "requested": "[3.5.0-preview.1, )",
+        "resolved": "3.5.0-preview.1",
+        "contentHash": "WBtxX8rmSlJu95ecWkEy6D7puufCauR0hSRmWd6NJUa9ab9nNM1v5m1CTFuYq40JiRu4HRdIRn+fQySbJQ26aA==",
         "dependencies": {
-          "NAudio.Core": "3.4.0-preview.1",
-          "NAudio.Midi": "3.4.0-preview.1",
-          "NAudio.Wasapi": "3.4.0-preview.1",
-          "NAudio.WinMM": "3.4.0-preview.1"
+          "NAudio.Core": "3.5.0-preview.1",
+          "NAudio.Midi": "3.5.0-preview.1",
+          "NAudio.Wasapi": "3.5.0-preview.1",
+          "NAudio.WinMM": "3.5.0-preview.1"
         }
       },
       "NAudio.SoundFile": {
         "type": "Direct",
-        "requested": "[3.4.0-preview.1, )",
-        "resolved": "3.4.0-preview.1",
-        "contentHash": "1PvatsKGctEGmCOYHpU5OkL6DSW6N8ISlqjzYHu+39cXk1N4k5Sr+OR3xZ5oAydfQEl+jSxe1eNt1x/mjhBxLw==",
+        "requested": "[3.5.0-preview.1, )",
+        "resolved": "3.5.0-preview.1",
+        "contentHash": "DgFRLe0PSZubRGbU8F39DieDrXGJrpeqDE1i8+VfbUshuC/ThpsE+tmp/PmpU7y2sU703z2+v4uIJEQcbrwSgA==",
         "dependencies": {
-          "NAudio.Core": "3.4.0-preview.1"
+          "NAudio.Core": "3.5.0-preview.1"
         }
       },
       "NAudio.Wasapi": {
         "type": "Direct",
-        "requested": "[3.4.0-preview.1, )",
-        "resolved": "3.4.0-preview.1",
-        "contentHash": "AqUUx3eYZ5iMLlGE97jEf3zfyb88Sou3IeHb7AZqc2KSj0z1k3Eq6fau4mQHQeESfCsnPNJSmOk2XI7yRpvMKA==",
+        "requested": "[3.5.0-preview.1, )",
+        "resolved": "3.5.0-preview.1",
+        "contentHash": "piow8RC4i4Mhx3h2Juf+1Tnb24QEKertRUPbGuQqW7V39B86JBOP8MH4wky6XD4vqysZ0mdPo98s0kRXzgKu+w==",
         "dependencies": {
-          "NAudio.Core": "3.4.0-preview.1"
+          "NAudio.Core": "3.5.0-preview.1"
         }
       },
       "NAudio.WinMM": {
         "type": "Direct",
-        "requested": "[3.4.0-preview.1, )",
-        "resolved": "3.4.0-preview.1",
-        "contentHash": "Q5jJYchy/JfI/rRUW70QgDSfmlNPRpkD+rb2g3VnSzQ58nZEs9sQiACrWU2kyWr05PfSwLQX1ArJzrWISE7Yzg==",
+        "requested": "[3.5.0-preview.1, )",
+        "resolved": "3.5.0-preview.1",
+        "contentHash": "eS2xw1S1sGR2p4q+kL6+Zs0iPbIvaKrFbswJDTHw4X59HQ8FaBJAFZmWHhRY8T8vfXER0y9TVJalreCEfO53+w==",
         "dependencies": {
-          "NAudio.Core": "3.4.0-preview.1",
-          "NAudio.Midi": "3.4.0-preview.1"
+          "NAudio.Core": "3.5.0-preview.1",
+          "NAudio.Midi": "3.5.0-preview.1"
         }
       },
       "NVorbis": {
         "type": "Direct",
-        "requested": "[1.0.0-rc.2, )",
-        "resolved": "1.0.0-rc.2",
-        "contentHash": "/X+5SlKt4bhzaCeADCs5BIiffvJisvWoaLdcneRHoAA2CE7c+HIVHT9JCAMiH0EIotd7JQ0luna+2/7A5gFwAQ=="
+        "requested": "[1.0.0-rc.3, )",
+        "resolved": "1.0.0-rc.3",
+        "contentHash": "SBwfBlQ3GdroMvTzTH6lqlnMqpYfy30mfZR5VXxbvmssvke/GoMsphV6TCw8gwHanHko+RYSrGA5Vk9zNCQ5VQ=="
       },
       "Penumbra.Api": {
         "type": "Direct",
@@ -267,18 +267,18 @@
       },
       "NAudio.Core": {
         "type": "Transitive",
-        "resolved": "3.4.0-preview.1",
-        "contentHash": "sbHh1yz3fBfaLNL9J9O6sD2ymTvudib2uiJbW0hDf/TFTrgvV3JfRJf09A4P3/9f6qllXNB44dSsB8vFad7OIg==",
+        "resolved": "3.5.0-preview.1",
+        "contentHash": "SMQwtnhOTeRpq3fClXO73yaZwKEH6KFood29G2KiSmVkrhzohk1GRfp82/YnYr6ptTjiR1st6OnuXvBtdNOHDA==",
         "dependencies": {
           "System.Numerics.Tensors": "9.0.0"
         }
       },
       "NAudio.Midi": {
         "type": "Transitive",
-        "resolved": "3.4.0-preview.1",
-        "contentHash": "0AsBGcK28NshN4upngzNDJ8wUr9OVgWAvICisIicXs9lmOH1ehi8gtC7tyKSEzeb/KGIHwYGh69GIdVbXvDtYQ==",
+        "resolved": "3.5.0-preview.1",
+        "contentHash": "qpY6g1s2x8NjijJFh94YvfZFn12OoqXGZvDTMZjfD5zdsaM791wEOs+59ltk6vNFb4GR7BSIHYNWALtgSgIwaA==",
         "dependencies": {
-          "NAudio.Core": "3.4.0-preview.1"
+          "NAudio.Core": "3.5.0-preview.1"
         }
       },
       "NETStandard.Library": {

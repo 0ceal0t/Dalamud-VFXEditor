@@ -1,6 +1,4 @@
 using System.Collections.Generic;
-using System.IO;
-using VfxEditor.Formats.AvfxFormat.Base;
 using VfxEditor.Formats.AvfxFormat.Components.Bool;
 using VfxEditor.Formats.AvfxFormat.Components.Float;
 using VfxEditor.Formats.AvfxFormat.Components.Int;
@@ -78,8 +76,6 @@ namespace VfxEditor.Formats.AvfxFormat.Particle.Simple {
 
         public readonly AvfxSimpleColors Colors = new();
         public readonly AvfxSimpleFrames Frames = new();
-
-        private readonly List<AvfxBase> Parsed;
 
         private readonly UiDisplayList AnimationDisplay;
         private readonly UiDisplayList TextureDisplay;
@@ -212,24 +208,9 @@ namespace VfxEditor.Formats.AvfxFormat.Particle.Simple {
             ColorDisplay.Add( new UiSimpleColor( Frames.Frame4, Colors.Color4 ) );
         }
 
-        public override void ReadContents( BinaryReader reader, int size ) {
-            ReadNested( reader, Parsed, size );
-            EnableAllSelectors();
-        }
-
-        public override void WriteContents( BinaryWriter writer ) => WriteNested( writer, Parsed );
-
-        protected override IEnumerable<AvfxBase> GetChildren() {
-            foreach( var item in Parsed ) yield return item;
-        }
-
-        public override void DrawBody() {
-            DrawNamedItems( DisplayTabs );
-        }
-
         public override string GetDefaultText() => "Simple Animation";
 
-        public override List<AvfxNodeSelect> GetNodeSelects() => [
+        protected override List<AvfxNodeSelect> CreateNodeSelects() => [
             new AvfxNodeSelect<AvfxModel>( Particle, "Injection Model", Particle.NodeGroups.Models, InjectionModelIdx ),
             new AvfxNodeSelect<AvfxModel>( Particle, "Injection Vertex Bind Model", Particle.NodeGroups.Models, InjectionVertexBindModelIdx )
         ];

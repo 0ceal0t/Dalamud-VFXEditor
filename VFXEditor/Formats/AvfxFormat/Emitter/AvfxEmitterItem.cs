@@ -45,13 +45,14 @@ namespace VfxEditor.Formats.AvfxFormat.Emitter {
         public readonly AvfxRadians ByInjectionAngleX = new( "By Injection Angle X", "BIAX", value: 0 );
         public readonly AvfxRadians ByInjectionAngleY = new( "By Injection Angle Y", "BIAY", value: 0 );
         public readonly AvfxRadians ByInjectionAngleZ = new( "By Injection Angle Z", "BIAZ", value: 0 );
-        public readonly AvfxInt GenerateDelay = new( "Generate Delay", "GenD", 0 );
+        public readonly AvfxInt GenerateDelay = new( "Generate Delay", "GenD", value: 0 );
         public readonly AvfxBool GenerateDelayByOne = new( "Generate Delay By One", "bGD", value: false );
 
         private readonly List<AvfxBase> Parsed;
 
         public AvfxNodeSelect<AvfxParticle> ParticleSelect;
         public AvfxNodeSelect<AvfxEmitter> EmitterSelect;
+        public AvfxNodeSelect TargetSelect => IsParticle ? ParticleSelect : EmitterSelect;
 
         private readonly List<IUiItem> Display;
         private readonly List<IUiItem> CoordOptionsDisplay;
@@ -139,8 +140,7 @@ namespace VfxEditor.Formats.AvfxFormat.Emitter {
             using var _ = ImRaii.PushId( "Item" );
             DrawRename();
 
-            if( IsParticle ) ParticleSelect.Draw();
-            else EmitterSelect.Draw();
+            TargetSelect.Draw();
 
             AvfxBase.DrawItems( Display );
 

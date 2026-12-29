@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace VfxEditor.Data.Command.ListCommands {
     public class ListRemoveCommand<T> : ICommand where T : class {
-        protected readonly Action<T, bool> OnChangeAction;
+        protected readonly Action<T, bool> OnChangeAction; // (item, added), same as ListAddCommand
         protected readonly List<T> Items;
         protected readonly T Item;
         protected readonly int Idx;
@@ -15,17 +15,17 @@ namespace VfxEditor.Data.Command.ListCommands {
             Idx = Items.IndexOf( Item );
 
             Items.Remove( Item );
-            OnChangeAction?.Invoke( Item, true );
+            OnChangeAction?.Invoke( Item, false );
         }
 
         public virtual void Redo() {
             Items.Remove( Item );
-            OnChangeAction?.Invoke( Item, true );
+            OnChangeAction?.Invoke( Item, false );
         }
 
         public virtual void Undo() {
             Items.Insert( Idx, Item );
-            OnChangeAction?.Invoke( Item, false );
+            OnChangeAction?.Invoke( Item, true );
         }
     }
 }

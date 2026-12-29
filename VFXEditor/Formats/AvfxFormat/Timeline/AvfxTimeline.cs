@@ -18,7 +18,7 @@ namespace VfxEditor.Formats.AvfxFormat.Timeline {
 
         public readonly AvfxInt LoopStart = new( "Loop Start", "LpSt" );
         public readonly AvfxInt LoopEnd = new( "Loop End", "LpEd" );
-        public readonly AvfxInt BinderIdx = new( "Binder Index", "BnNo" );
+        public readonly AvfxInt BinderIdx = new( "Binder Index", "BnNo", value: -1 );
         public readonly AvfxInt TimelineCount = new( "Item Count", "TICn" );
         public readonly AvfxInt ClipCount = new( "Clip Count", "CpCn" );
 

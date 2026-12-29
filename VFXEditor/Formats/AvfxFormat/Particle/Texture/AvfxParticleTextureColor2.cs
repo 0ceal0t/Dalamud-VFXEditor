@@ -1,6 +1,4 @@
 using System.Collections.Generic;
-using System.IO;
-using VfxEditor.Formats.AvfxFormat.Base;
 using VfxEditor.Formats.AvfxFormat.Components.Bool;
 using VfxEditor.Formats.AvfxFormat.Components.Enums;
 using VfxEditor.Formats.AvfxFormat.Components.Int;
@@ -24,8 +22,6 @@ namespace VfxEditor.Formats.AvfxFormat.Particle.Texture {
         public readonly AvfxEnum<TextureCalculateAlpha> TextureCalculateAlpha = new( "Calculate Alpha", "TCAT" );
         public readonly AvfxInt TextureIdx = new( "Texture Index", "TxNo", value: -1 );
         public readonly AvfxBool UOS = new( "Use Chara Portrait", "bUOS" );
-
-        private readonly List<AvfxBase> Parsed;
 
         public AvfxParticleTextureColor2( string name, string avfxName, AvfxParticle particle ) : base( avfxName, particle, locked: avfxName == "TC2" ) {
             Name = name;
@@ -57,28 +53,12 @@ namespace VfxEditor.Formats.AvfxFormat.Particle.Texture {
             Display.Add( TextureBorderV );
             Display.Add( TextureCalculateColor );
             Display.Add( TextureCalculateAlpha );
-            Display.Add( TextureIdx );
             Display.Add( UOS );
-        }
-
-        public override void ReadContents( BinaryReader reader, int size ) {
-            ReadNested( reader, Parsed, size );
-            EnableAllSelectors();
-        }
-
-        public override void WriteContents( BinaryWriter writer ) => WriteNested( writer, Parsed );
-
-        protected override IEnumerable<AvfxBase> GetChildren() {
-            foreach( var item in Parsed ) yield return item;
-        }
-
-        public override void DrawBody() {
-            DrawNamedItems( DisplayTabs );
         }
 
         public override string GetDefaultText() => Name;
 
-        public override List<AvfxNodeSelect> GetNodeSelects() => [
+        protected override List<AvfxNodeSelect> CreateNodeSelects() => [
             new AvfxNodeSelect<AvfxTexture>( Particle, "Texture", Particle.NodeGroups.Textures, TextureIdx )
         ];
     }

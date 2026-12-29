@@ -1,6 +1,4 @@
 using System.Collections.Generic;
-using System.IO;
-using VfxEditor.Formats.AvfxFormat.Base;
 using VfxEditor.Formats.AvfxFormat.Components.Bool;
 using VfxEditor.Formats.AvfxFormat.Components.Enums;
 using VfxEditor.Formats.AvfxFormat.Components.Int;
@@ -18,8 +16,6 @@ namespace VfxEditor.Formats.AvfxFormat.Particle.Texture {
         public readonly AvfxEnum<TextureBorderType> TextureBorderV = new( "Texture Border V", "TBVT" );
         public readonly AvfxInt TextureIdx = new( "Texture Index", "TxNo", value: -1 );
         public readonly AvfxCurve1Axis NPow = new( "Power", "NPow" );
-
-        private readonly List<AvfxBase> Parsed;
 
         public AvfxParticleTextureNormal( AvfxParticle particle ) : base( "TN", particle, locked: true ) {
             InitNodeSelects();
@@ -44,24 +40,9 @@ namespace VfxEditor.Formats.AvfxFormat.Particle.Texture {
             DisplayTabs.Add( NPow );
         }
 
-        public override void ReadContents( BinaryReader reader, int size ) {
-            ReadNested( reader, Parsed, size );
-            EnableAllSelectors();
-        }
-
-        public override void WriteContents( BinaryWriter writer ) => WriteNested( writer, Parsed );
-
-        protected override IEnumerable<AvfxBase> GetChildren() {
-            foreach( var item in Parsed ) yield return item;
-        }
-
-        public override void DrawBody() {
-            DrawNamedItems( DisplayTabs );
-        }
-
         public override string GetDefaultText() => "Texture Normal";
 
-        public override List<AvfxNodeSelect> GetNodeSelects() => [
+        protected override List<AvfxNodeSelect> CreateNodeSelects() => [
             new AvfxNodeSelect<AvfxTexture>( Particle, "Texture", Particle.NodeGroups.Textures, TextureIdx )
         ];
     }

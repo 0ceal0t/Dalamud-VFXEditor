@@ -45,7 +45,7 @@ namespace VfxEditor.Formats.AvfxFormat.Components.IntList {
         public void RemoveItem( int idx ) {
             SetAssigned( true );
             Size--;
-            Items.Remove( idx );
+            Items.RemoveAt( idx );
         }
 
         public override void ReadContents( BinaryReader reader, int size ) {

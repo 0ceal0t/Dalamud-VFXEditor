@@ -50,7 +50,7 @@ namespace VfxEditor.Ui.NodeGraphViewer.Nodes {
             else if( SingleConnection?.Node == node ) SingleConnection = null;
         }
 
-        public List<Slot> GetConnections() => AcceptMultiple ? MultiConnections : ( SingleConnection == null ? [] : [SingleConnection] );
+        public List<Slot> GetConnections() => AcceptMultiple ? [.. MultiConnections] : ( SingleConnection == null ? [] : [SingleConnection] );
 
         public void SetConnections( List<Slot> slots ) {
             if( AcceptMultiple ) {

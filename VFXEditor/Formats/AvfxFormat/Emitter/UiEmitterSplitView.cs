@@ -14,15 +14,9 @@ namespace VfxEditor.Formats.AvfxFormat.Emitter {
             IsParticle = isParticle;
         }
 
-        public override void Disable( AvfxEmitterItem item ) {
-            if( IsParticle ) item.ParticleSelect.Disable();
-            else item.EmitterSelect.Disable();
-        }
+        public override void Disable( AvfxEmitterItem item ) => item.TargetSelect.Disable();
 
-        public override void Enable( AvfxEmitterItem item ) {
-            if( IsParticle ) item.ParticleSelect.Enable();
-            else item.EmitterSelect.Enable();
-        }
+        public override void Enable( AvfxEmitterItem item ) => item.TargetSelect.Enable();
 
         protected override bool DrawLeftItem( AvfxEmitterItem item, int idx ) {
             using var _ = ImRaii.PushId( idx );

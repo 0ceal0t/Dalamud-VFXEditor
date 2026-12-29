@@ -72,6 +72,12 @@ namespace VfxEditor.Formats.AvfxFormat.Timeline.Items {
             EffectorSelect = new AvfxNodeSelect<AvfxEffector>( Timeline, "Target Effector", Timeline.NodeGroups.Effectors, EffectorIdx );
         }
 
+        public void SetSelectorsEnabled( bool enabled ) {
+            BinderSelect.SetEnabled( enabled );
+            EmitterSelect.SetEnabled( enabled );
+            EffectorSelect.SetEnabled( enabled );
+        }
+
         public void Write( BinaryWriter writer ) => AvfxBase.WriteNested( writer, Parsed );
 
         public override void Draw() {
