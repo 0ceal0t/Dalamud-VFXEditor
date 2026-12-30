@@ -12,6 +12,8 @@ namespace VfxEditor.Ui.NodeGraphViewer {
     public class NodeGraphViewer<T, S> where T : Node<S> where S : Slot {
         public readonly NodeCanvas<T, S> Canvas = new();
 
+        private const float UtilsBarHeight = 30f;
+
         private bool IsMouseHoldingViewer = false;
         private bool IsShowingRulerText = false;
         private DateTime? RulerTextLastAppear = null;
@@ -23,10 +25,15 @@ namespace VfxEditor.Ui.NodeGraphViewer {
         public void Draw( HashSet<ImGuiKey> pExtraKeyboardInputs = null ) => Draw( ImGui.GetCursorScreenPos(), pExtraKeyboardInputs: pExtraKeyboardInputs );
 
         public void Draw( Vector2 pScreenPos, Vector2? pSize = null, HashSet<ImGuiKey> pExtraKeyboardInputs = null ) {
+            var barSize = new Vector2( 0, UtilsBarHeight );
+            var size = pSize ?? ImGui.GetContentRegionAvail();
+            // Before PreDraw, since that can move the canvas based on the new size
+            if( SizeLastKnown != null && SizeLastKnown != size ) Canvas.Resize( SizeLastKnown.Value - barSize, size - barSize );
+            SizeLastKnown = size;
+
             PreDraw();
 
-            SizeLastKnown = pSize ?? ImGui.GetContentRegionAvail();
-            Area tGraphArea = new( pScreenPos + new Vector2( 0, 30 ), ( SizeLastKnown ?? ImGui.GetContentRegionAvail() ) + new Vector2( 0, -30 ) );
+            Area tGraphArea = new( pScreenPos + barSize, size - barSize );
             var tDrawList = ImGui.GetWindowDrawList();
 
             DrawUtilsBar();
@@ -59,6 +66,9 @@ namespace VfxEditor.Ui.NodeGraphViewer {
 
             var tSnapData = DrawGraphBg( pGraphArea, Canvas.GetBaseOffset(), Canvas.GetScaling() );
             DrawGraphNodes( pGraphArea, tSnapData, pDrawList, pExtraKeyboardInputs: pExtraKeyboardInputs );
+            // Clicking a node focuses its window, which goes away once the mouse moves far enough from it.
+            // Focus the graph instead, or it would lose focus and ignore the next click
+            if( !ImGui.IsWindowFocused() && ImGui.IsWindowFocused( ImGuiFocusedFlags.ChildWindows | ImGuiFocusedFlags.NoPopupHierarchy ) ) ImGui.SetWindowFocus();
             ImGui.EndChild();
             pDrawList.PopClipRect();
         }
@@ -93,7 +103,7 @@ namespace VfxEditor.Ui.NodeGraphViewer {
                 RulerTextLastAppear = DateTime.Now;
             }
             // Snap lines
-            if( !tRes.HasFlag( CanvasDrawFlags.NoNodeSnap ) ) DrawSnapLine( pGraphArea, pSnapData );
+            DrawSnapLine( pGraphArea, pSnapData );
         }
 
         private GridSnapData DrawGraphBg( Area pArea, Vector2 pOffset, float pCanvasScale ) {

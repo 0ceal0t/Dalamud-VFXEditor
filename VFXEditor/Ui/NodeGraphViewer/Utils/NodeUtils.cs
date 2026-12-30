@@ -9,14 +9,8 @@ namespace VfxEditor.Ui.NodeGraphViewer.Utils {
     public enum CanvasDrawFlags {
         None = 0,
         NoInteract = 1,
-        NoCanvasInteraction = 2,
-        NoNodeInteraction = 4,
-        NoNodeDrag = 8,
-        NoNodeSnap = 16,
-        StateNodeDrag = 32,
-        StateCanvasDrag = 64,
-        NoCanvasDrag = 128,
-        NoCanvasZooming = 256
+        StateNodeDrag = 2,
+        StateCanvasDrag = 4
     }
 
     public class NodeUtils {
