@@ -1,12 +1,15 @@
 using System.Collections.Generic;
+using System.Numerics;
 using VfxEditor.Formats.AvfxFormat.Nodes.Select;
 using VfxEditor.Formats.AvfxFormat.Workspace;
+using VfxEditor.Ui.Interfaces;
 
 namespace VfxEditor.Formats.AvfxFormat.Nodes {
-    public abstract class AvfxNode : AvfxWorkspaceItem {
+    public abstract class AvfxNode : AvfxWorkspaceItem, IWorkspacePositionItem {
         public readonly AvfxFile File;
         public uint GraphColor;
         public UiNodeGraph Graph = null;
+        private Vector2? SavedPosition = null; // from the workspace, until the node is added to the graph
 
         // One entry per link, so the same node can appear more than once
         public readonly List<AvfxNode> ChildNodes = [];
@@ -65,5 +68,9 @@ namespace VfxEditor.Formats.AvfxFormat.Nodes {
             Graph?.NowOutdated();
             ChildNodes.ForEach( x => x.GraphOutdated( visited ) );
         }
+
+        public Vector2? GetPosition() => File.GraphView.Graph.GetPosition( this ) ?? SavedPosition;
+
+        public void SetPosition( Vector2? position ) => SavedPosition = position;
     }
 }

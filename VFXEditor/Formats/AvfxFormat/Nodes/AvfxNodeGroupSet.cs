@@ -65,16 +65,6 @@ namespace VfxEditor.Formats.AvfxFormat.Nodes {
 
         public void Initialize() => AllGroups.ForEach( group => group.Initialize() );
 
-        public Dictionary<string, string> GetRenamingMap() {
-            Dictionary<string, string> ret = [];
-            AllGroups.ForEach( group => group.GetRenamingMap( ret ) );
-            return ret;
-        }
-
-        public void ReadRenamingMap( Dictionary<string, string> renamingMap ) {
-            AllGroups.ForEach( group => group.ReadRenamingMap( renamingMap ) );
-        }
-
         public void PreImport( bool hasDependencies ) => AllGroups.ForEach( group => group.PreImport( hasDependencies ) );
 
         public void PostImport() => AllGroups.ForEach( group => group.PostImport() );

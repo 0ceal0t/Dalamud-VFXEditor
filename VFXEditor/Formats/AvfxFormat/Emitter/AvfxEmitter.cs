@@ -306,14 +306,6 @@ namespace VfxEditor.Formats.AvfxFormat.Emitter {
 
         public override string GetWorkspaceId() => $"Emit{GetIdx()}";
 
-        public override void GetChildrenRename( Dictionary<string, string> renameDict ) {
-            Emitters.ForEach( item => IWorkspaceUiItem.GetRenamingMap( item, renameDict ) );
-            Particles.ForEach( item => IWorkspaceUiItem.GetRenamingMap( item, renameDict ) );
-        }
-
-        public override void SetChildrenRename( Dictionary<string, string> renameDict ) {
-            Emitters.ForEach( item => IWorkspaceUiItem.ReadRenamingMap( item, renameDict ) );
-            Particles.ForEach( item => IWorkspaceUiItem.ReadRenamingMap( item, renameDict ) );
-        }
+        public override IEnumerable<IWorkspaceUiItem> GetWorkspaceChildren() => [.. Emitters, .. Particles];
     }
 }

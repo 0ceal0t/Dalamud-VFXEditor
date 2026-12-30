@@ -2,11 +2,12 @@ using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using System.Collections.Generic;
 using System.IO;
+using System.IO.Compression;
 using System.Numerics;
 using VfxEditor.Select;
 
 namespace VfxEditor.Utils {
-    public struct WorkspaceMetaRenamed {
+    public struct WorkspaceMetaAdvanced {
         public string Name;
         public SelectResult Source;
         public SelectResult Replace;
@@ -14,6 +15,7 @@ namespace VfxEditor.Utils {
         public Dictionary<string, string> Renaming;
         public string RelativeLocation;
         public int? WindowIndex;
+        public Dictionary<string, Vector2> Position;
     }
 
     public struct WorkspaceMetaTex {
@@ -55,6 +57,19 @@ namespace VfxEditor.Utils {
         public static WorkspaceWindow[]? GetWindowData( JObject meta, string key ) {
             if( !meta.ContainsKey( "windows" ) ) return null;
             return JsonConvert.DeserializeObject<WorkspaceWindowMeta>( meta["windows"].ToString() ).Windows?.GetValueOrDefault( key );
+        }
+
+        // Only replaces the existing file once the new one is complete
+        public static void WriteZip( string directory, string path ) {
+            var tempPath = $"{path}.tmp";
+            try {
+                File.Delete( tempPath );
+                ZipFile.CreateFromDirectory( directory, tempPath );
+                File.Move( tempPath, path, true );
+            }
+            finally {
+                File.Delete( tempPath );
+            }
         }
 
         public static void WriteToMeta<T>( Dictionary<string, string> meta, T[] items, string key ) {

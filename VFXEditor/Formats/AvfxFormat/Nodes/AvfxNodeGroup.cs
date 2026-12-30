@@ -8,8 +8,6 @@ namespace VfxEditor.Formats.AvfxFormat.Nodes {
         public abstract void PreImport( bool hasDependencies );
         public abstract void PostImport();
         public abstract void Dispose();
-        public abstract void GetRenamingMap( Dictionary<string, string> meta );
-        public abstract void ReadRenamingMap( Dictionary<string, string> meta );
     }
 
     public class NodeGroup<T> : AvfxNodeGroup where T : IWorkspaceUiItem {
@@ -50,13 +48,6 @@ namespace VfxEditor.Formats.AvfxFormat.Nodes {
             OnImportFinish?.Invoke();
             ImportInProgress = false;
             OnImportFinish = null;
-        }
-
-        public override void GetRenamingMap( Dictionary<string, string> meta ) {
-            Items.ForEach( item => IWorkspaceUiItem.GetRenamingMap( item, meta ) );
-        }
-        public override void ReadRenamingMap( Dictionary<string, string> meta ) {
-            Items.ForEach( item => IWorkspaceUiItem.ReadRenamingMap( item, meta ) );
         }
 
         public void AddAndUpdate( T item ) {

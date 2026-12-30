@@ -22,10 +22,11 @@ using VfxEditor.Formats.AvfxFormat.Texture;
 using VfxEditor.Formats.AvfxFormat.Timeline;
 using VfxEditor.Formats.AvfxFormat.Views.Graph;
 using VfxEditor.Formats.AvfxFormat.Views.Nodes;
+using VfxEditor.Ui.Interfaces;
 using VfxEditor.Utils;
 
 namespace VfxEditor.Formats.AvfxFormat {
-    public partial class AvfxFile : FileManagerFile, IRenamableFile {
+    public partial class AvfxFile : FileManagerFile, IMetaFile {
         public readonly AvfxMain Main;
         public readonly GradientInstance GradientInstance = new();
         public readonly ModelInstance ModelInstance = new();
@@ -192,9 +193,7 @@ namespace VfxEditor.Formats.AvfxFormat {
 
         // ========== WORKSPACE ==========
 
-        public Dictionary<string, string> GetRenamingMap() => NodeGroupSet.GetRenamingMap();
-
-        public void ReadRenamingMap( Dictionary<string, string> renamingMap ) => NodeGroupSet.ReadRenamingMap( renamingMap );
+        public IEnumerable<IWorkspaceUiItem> GetWorkspaceItems() => NodeGroupSet.GetNodes();
 
         // =======================
 

@@ -18,7 +18,7 @@ using VfxEditor.Ui.Interfaces;
 using VfxEditor.Utils;
 
 namespace VfxEditor.Formats.UldFormat {
-    public class UldFile : FileManagerFile, IRenamableFile {
+    public class UldFile : FileManagerFile, IMetaFile {
         private readonly UldMainHeader Header;
         private readonly UldAtkHeader OffsetsHeader;
         private readonly UldAtkHeader2 OffsetsHeader2;
@@ -190,22 +190,6 @@ namespace VfxEditor.Formats.UldFormat {
 
         // ========== WORKSPACE ==========
 
-        public Dictionary<string, string> GetRenamingMap() {
-            Dictionary<string, string> ret = [];
-            Textures.ForEach( x => IWorkspaceUiItem.GetRenamingMap( x, ret ) );
-            Parts.ForEach( x => IWorkspaceUiItem.GetRenamingMap( x, ret ) );
-            Components.ForEach( x => IWorkspaceUiItem.GetRenamingMap( x, ret ) );
-            Timelines.ForEach( x => IWorkspaceUiItem.GetRenamingMap( x, ret ) );
-            Widgets.ForEach( x => IWorkspaceUiItem.GetRenamingMap( x, ret ) );
-            return ret;
-        }
-
-        public void ReadRenamingMap( Dictionary<string, string> renamingMap ) {
-            Textures.ForEach( x => IWorkspaceUiItem.ReadRenamingMap( x, renamingMap ) );
-            Parts.ForEach( x => IWorkspaceUiItem.ReadRenamingMap( x, renamingMap ) );
-            Components.ForEach( x => IWorkspaceUiItem.ReadRenamingMap( x, renamingMap ) );
-            Timelines.ForEach( x => IWorkspaceUiItem.ReadRenamingMap( x, renamingMap ) );
-            Widgets.ForEach( x => IWorkspaceUiItem.ReadRenamingMap( x, renamingMap ) );
-        }
+        public IEnumerable<IWorkspaceUiItem> GetWorkspaceItems() => [.. Textures, .. Parts, .. Components, .. Timelines, .. Widgets];
     }
 }

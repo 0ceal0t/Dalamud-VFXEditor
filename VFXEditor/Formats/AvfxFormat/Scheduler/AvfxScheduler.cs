@@ -108,10 +108,6 @@ namespace VfxEditor.Formats.AvfxFormat.Scheduler {
             }
         }
 
-        public override void GetChildrenRename( Dictionary<string, string> renameDict ) { }
-
-        public override void SetChildrenRename( Dictionary<string, string> renameDict ) { }
-
         public override string GetDefaultText() => $"Scheduler {GetIdx()}";
 
         public override string GetWorkspaceId() => $"Sched{GetIdx()}";

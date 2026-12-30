@@ -10,7 +10,7 @@ using VfxEditor.Select.Formats;
 using VfxEditor.Utils;
 
 namespace VfxEditor.Formats.AvfxFormat {
-    public class AvfxManager : FileManager<AvfxDocument, AvfxFile, WorkspaceMetaRenamed> {
+    public class AvfxManager : FileManager<AvfxDocument, AvfxFile, WorkspaceMetaAdvanced> {
         public AvfxManager( AvfxManagerGroup group ) : base( group ) {
             SourceSelect = new VfxSelectDialog( "File Select [LOADED]", this, true );
             ReplaceSelect = new VfxSelectDialog( "File Select [REPLACED]", this, false );
@@ -18,7 +18,7 @@ namespace VfxEditor.Formats.AvfxFormat {
 
         protected override AvfxDocument GetNewDocument() => new( this, NewWriteLocation );
 
-        protected override AvfxDocument GetWorkspaceDocument( WorkspaceMetaRenamed data, string localPath ) => new( this, NewWriteLocation, localPath, data );
+        protected override AvfxDocument GetWorkspaceDocument( WorkspaceMetaAdvanced data, string localPath ) => new( this, NewWriteLocation, localPath, data );
 
         protected override void DrawEditMenuItems() {
             if( ImGui.BeginMenu( "Templates" ) ) {

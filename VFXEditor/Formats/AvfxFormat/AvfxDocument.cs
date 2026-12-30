@@ -12,7 +12,7 @@ using VfxEditor.Spawn;
 using VfxEditor.Utils;
 
 namespace VfxEditor.Formats.AvfxFormat {
-    public class AvfxDocument : FileManagerRenamedDocument<AvfxFile> {
+    public class AvfxDocument : FileManagerMetaDocument<AvfxFile> {
         public override string Id => "Vfx";
         public override string Extension => "avfx";
 
@@ -21,7 +21,7 @@ namespace VfxEditor.Formats.AvfxFormat {
 
         public AvfxDocument( AvfxManager manager, string writeLocation ) : base( manager, writeLocation ) { }
 
-        public AvfxDocument( AvfxManager manager, string writeLocation, string localPath, WorkspaceMetaRenamed data ) : base( manager, writeLocation, localPath, data ) { }
+        public AvfxDocument( AvfxManager manager, string writeLocation, string localPath, WorkspaceMetaAdvanced data ) : base( manager, writeLocation, localPath, data ) { }
 
         public override void CheckKeybinds() {
             base.CheckKeybinds();

@@ -72,7 +72,7 @@ namespace VfxEditor.FileManager {
             foreach( var item in items ) {
                 var windowIdx = item switch {
                     WorkspaceMetaBasic basic => basic.WindowIndex,
-                    WorkspaceMetaRenamed renamed => renamed.WindowIndex,
+                    WorkspaceMetaAdvanced renamed => renamed.WindowIndex,
                     _ => null
                 } ?? 0;
                 while( windowIdx >= Managers.Count ) NewWindow();
@@ -84,7 +84,8 @@ namespace VfxEditor.FileManager {
 
             foreach( var (manager, idx) in Managers.WithIndex() ) {
                 manager.Show();
-                manager.SetMeta( windows?[idx] );
+                // There can be more windows than were saved, if the workspace was added to one which was already open
+                manager.SetMeta( idx < windows?.Length ? windows[idx] : null );
             }
         }
 

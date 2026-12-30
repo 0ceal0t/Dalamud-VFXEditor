@@ -284,6 +284,7 @@ namespace VfxEditor {
                     var workspaceLocation = string.IsNullOrEmpty( location ) ? CurrentWorkspaceLocation : location;
 
                     var saveLocation = Path.Combine( Path.GetDirectoryName( workspaceLocation ), "VFX_WORKSPACE_OUT" );
+                    if( Directory.Exists( saveLocation ) ) Directory.Delete( saveLocation, true ); // left over from a failed save
                     Directory.CreateDirectory( saveLocation );
 
                     var meta = new Dictionary<string, string>();
@@ -299,8 +300,7 @@ namespace VfxEditor {
                     var metaString = JsonConvert.SerializeObject( meta );
                     File.WriteAllText( metaPath, metaString );
 
-                    if( File.Exists( workspaceLocation ) ) File.Delete( workspaceLocation );
-                    ZipFile.CreateFromDirectory( saveLocation, workspaceLocation );
+                    WorkspaceUtils.WriteZip( saveLocation, workspaceLocation );
                     Dalamud.Log( $"Saved to {workspaceLocation}" );
                     Directory.Delete( saveLocation, true );
 

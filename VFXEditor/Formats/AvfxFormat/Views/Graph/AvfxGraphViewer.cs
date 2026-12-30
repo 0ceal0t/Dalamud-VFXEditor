@@ -20,7 +20,7 @@ namespace VfxEditor.Formats.AvfxFormat.Views.Graph {
         private readonly Dictionary<AvfxNode, AvfxGraphNode> GraphNodes = [];
 
         private bool ShowEmpty = true;
-        private bool Organized = false;
+        private bool Initialized = false;
         private bool OrganizeRequested = false;
 
         public AvfxGraphViewer( AvfxFile file ) {
@@ -29,6 +29,9 @@ namespace VfxEditor.Formats.AvfxFormat.Views.Graph {
 
         public AvfxGraphNode GetGraphNode( AvfxNode item ) => item == null ? null : GraphNodes.GetValueOrDefault( item );
 
+        // Null if the node hasn't been added to the graph yet
+        public Vector2? GetPosition( AvfxNode item ) => GetGraphNode( item ) is AvfxGraphNode node ? Canvas.Map.GetNodeRelaPos( node ) : null;
+
         protected override void PreDraw() {
             var items = File.NodeGroupSet.GetNodes();
 
@@ -36,6 +39,8 @@ namespace VfxEditor.Formats.AvfxFormat.Views.Graph {
             foreach( var node in Canvas.Nodes.Where( x => !existing.Contains( x.Item ) ).ToList() ) Canvas.DetachNode( node );
 
             var displayed = Canvas.Nodes.ToHashSet();
+            List<AvfxGraphNode> placed = []; // saved in the workspace, or was in the graph before
+            List<AvfxGraphNode> unplaced = [];
             foreach( var item in items ) {
                 if( !GraphNodes.TryGetValue( item, out var node ) ) {
                     node = new( this, item );
@@ -44,25 +49,41 @@ namespace VfxEditor.Formats.AvfxFormat.Views.Graph {
                 node.Update( ShowEmpty );
                 if( displayed.Contains( node ) ) continue;
 
-                if( !Organized ) Canvas.Map.SetNodePosition( node, Vector2.Zero ); // about to be moved anyway
-                AddToCanvas( node, false );
+                var position = item.GetPosition();
+                if( position != null ) Canvas.Map.SetNodePosition( node, position.Value );
+                ( position == null ? unplaced : placed ).Add( node );
+            }
+
+            // Add these first, so that the rest can be placed around them
+            foreach( var node in placed ) AddNode( node );
+            if( !Initialized && placed.Count > 0 ) FocusTopLeft();
+
+            var organizeNew = !Initialized && placed.Count == 0;
+            foreach( var node in unplaced ) {
+                if( organizeNew ) Canvas.Map.SetNodePosition( node, Vector2.Zero ); // about to be moved anyway
+                AddNode( node );
             }
 
             if( Canvas.Nodes.Count == 0 ) return;
-            if( !Organized ) Organize();
+            if( organizeNew ) Organize();
             else if( OrganizeRequested ) {
                 var prevState = Canvas.Map.GetState();
                 Organize();
                 CommandManager.Add( new NodeMapDragCommand( Canvas.Map, prevState ) );
             }
-            Organized = true;
+            Initialized = true;
             OrganizeRequested = false;
         }
 
+        private void AddNode( AvfxGraphNode node ) => Canvas.AddNodeWithinView( node, ImGui.GetContentRegionAvail(), false );
+
         private void Organize() {
             Canvas.Organize();
+            FocusTopLeft();
+        }
 
-            // Move the top left node to the top left of the view
+        // Move the top left node to the top left of the view
+        private void FocusTopLeft() {
             var first = Canvas.Nodes.OrderBy( x => Canvas.Map.GetNodeRelaPos( x ).Value.X ).ThenBy( x => Canvas.Map.GetNodeRelaPos( x ).Value.Y ).First();
             Canvas.MarkUnneedInitOfs();
             Canvas.Map.FocusOnNode( first, ( ImGui.GetContentRegionAvail() * -0.5f + OrganizePadding ) / Canvas.GetScaling() );

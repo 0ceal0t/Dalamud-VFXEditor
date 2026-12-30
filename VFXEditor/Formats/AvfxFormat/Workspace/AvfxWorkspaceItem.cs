@@ -13,11 +13,10 @@ namespace VfxEditor.Formats.AvfxFormat.Workspace {
         public abstract string GetWorkspaceId();
 
         public string GetRenamed() => Renamed;
+
         public void SetRenamed( string renamed ) => Renamed = renamed;
 
-        public virtual void GetChildrenRename( Dictionary<string, string> renameDict ) { }
-
-        public virtual void SetChildrenRename( Dictionary<string, string> renameDict ) { }
+        public virtual IEnumerable<IWorkspaceUiItem> GetWorkspaceChildren() => [];
 
         public void DrawRename( string label = "Name##Rename" ) => IWorkspaceUiItem.DrawRenameInput( this, label, ref Renamed );
     }

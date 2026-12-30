@@ -130,15 +130,7 @@ namespace VfxEditor.Formats.AvfxFormat.Timeline {
             DrawItems( Display );
         }
 
-        public override void GetChildrenRename( Dictionary<string, string> renameDict ) {
-            Items.ForEach( item => IWorkspaceUiItem.GetRenamingMap( item, renameDict ) );
-            Clips.ForEach( item => IWorkspaceUiItem.GetRenamingMap( item, renameDict ) );
-        }
-
-        public override void SetChildrenRename( Dictionary<string, string> renameDict ) {
-            Items.ForEach( item => IWorkspaceUiItem.ReadRenamingMap( item, renameDict ) );
-            Clips.ForEach( item => IWorkspaceUiItem.ReadRenamingMap( item, renameDict ) );
-        }
+        public override IEnumerable<IWorkspaceUiItem> GetWorkspaceChildren() => [.. Items, .. Clips];
 
         public override string GetDefaultText() => $"Timeline {GetIdx()}";
 
