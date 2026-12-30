@@ -153,7 +153,7 @@ namespace VfxEditor.Formats.UldFormat.Component {
         public UldGenericData GetData() => Data;
 
         public override void Draw() {
-            DrawRename();
+            this.DrawRename();
             Id.Draw();
             Type.Draw();
             ImGui.TextDisabled( $"Nodes referencing this component: {NumNodesReferencing}" );

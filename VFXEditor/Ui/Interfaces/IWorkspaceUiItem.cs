@@ -2,17 +2,21 @@ using Dalamud.Bindings.ImGui;
 using System.Collections.Generic;
 
 namespace VfxEditor.Ui.Interfaces {
-    public interface IWorkspaceUiItem : IIndexUiItem {
+    public interface IWorkspaceUiItem : IIndexedUiItem {
+        string Renamed { get; set; } // empty if it hasn't been renamed
+
         string GetWorkspaceId();
 
-        string GetRenamed();
-
-        void SetRenamed( string renamed );
-
-        void DrawRename( string label );
-
         IEnumerable<IWorkspaceUiItem> GetWorkspaceChildren();
+    }
 
-        static void DrawRenameInput( IWorkspaceUiItem item, string label, ref string renamed ) => ImGui.InputTextWithHint( label, item.GetDefaultText(), ref renamed, 255 );
+    public static class WorkspaceUiItemExtensions {
+        public static string GetRenamedText( this IWorkspaceUiItem item ) => string.IsNullOrEmpty( item.Renamed ) ? item.GetDefaultText() : item.Renamed;
+
+        public static void DrawRename( this IWorkspaceUiItem item ) {
+            var renamed = item.Renamed ?? "";
+            ImGui.InputTextWithHint( "Name##Rename", item.GetDefaultText(), ref renamed, 255 );
+            item.Renamed = renamed;
+        }
     }
 }

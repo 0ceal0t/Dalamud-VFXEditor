@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.IO;
 using VfxEditor.Data.Command;
 using VfxEditor.Data.Command.ListCommands;
+using VfxEditor.Ui.Interfaces;
 using VfxEditor.Utils;
 
 namespace VfxEditor.Formats.UldFormat.PartList {
@@ -35,7 +36,7 @@ namespace VfxEditor.Formats.UldFormat.PartList {
         }
 
         public override void Draw() {
-            DrawRename();
+            this.DrawRename();
             Id.Draw();
 
             for( var idx = 0; idx < Parts.Count; idx++ ) {

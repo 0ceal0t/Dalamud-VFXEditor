@@ -11,6 +11,7 @@ using VfxEditor.Parsing;
 using VfxEditor.Parsing.Enums;
 using VfxEditor.Parsing.Float;
 using VfxEditor.Parsing.Int;
+using VfxEditor.Ui.Interfaces;
 
 namespace VfxEditor.Formats.AvfxFormat.Timeline.Clips {
     public enum ClipType {
@@ -53,7 +54,7 @@ namespace VfxEditor.Formats.AvfxFormat.Timeline.Clips {
 
         public override void Draw() {
             using var _ = ImRaii.PushId( "Clip" );
-            DrawRename();
+            this.DrawRename();
 
             Type.Draw();
 

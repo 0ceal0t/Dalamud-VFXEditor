@@ -9,7 +9,7 @@ using VfxEditor.Ui.Interfaces;
 using VfxEditor.Utils;
 
 namespace VfxEditor.Formats.AvfxFormat.Views.Sequencer {
-    public abstract class ImGuiSequencer<T> : IUiItem where T : class, IIndexUiItem {
+    public abstract class ImGuiSequencer<T> : IUiItem where T : class, IIndexedUiItem {
         private enum MovingType : int {
             LeftHandle = 1,
             RightHandle = 2,

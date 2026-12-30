@@ -11,6 +11,7 @@ using VfxEditor.Formats.AvfxFormat.Components.Int;
 using VfxEditor.Formats.AvfxFormat.Components.UiComponents;
 using VfxEditor.Formats.AvfxFormat.Nodes;
 using VfxEditor.Formats.AvfxFormat.Views;
+using VfxEditor.Ui.Interfaces;
 using static VfxEditor.Formats.AvfxFormat.Base.Enums;
 
 namespace VfxEditor.Formats.AvfxFormat.Binder {
@@ -128,7 +129,7 @@ namespace VfxEditor.Formats.AvfxFormat.Binder {
 
         public override void Draw() {
             using var _ = ImRaii.PushId( "Binder" );
-            DrawRename();
+            this.DrawRename();
             Type.Draw();
             ImGui.SetCursorPosY( ImGui.GetCursorPosY() + 5 );
 

@@ -10,7 +10,7 @@ using VfxEditor.Ui.Interfaces;
 using VfxEditor.Utils;
 
 namespace VfxEditor.Formats.AvfxFormat.Views.Nodes {
-    public interface IUiNodeView<T> : IUiItem where T : AvfxNode {
+    public interface IAvfxNodeView<T> : IUiItem where T : AvfxNode {
         public NodeGroup<T> GetGroup();
         public string GetDefaultPath();
 
@@ -23,7 +23,7 @@ namespace VfxEditor.Formats.AvfxFormat.Views.Nodes {
         public void ClearSelected();
         public void SetSelected( T selected );
 
-        public static void DrawControls( IUiNodeView<T> view, AvfxFile file ) {
+        public static void DrawControls( IAvfxNodeView<T> view, AvfxFile file ) {
             var allowNew = view.IsAllowedNew();
             var allowDelete = view.IsAllowedDelete();
             var selected = view.GetSelected();

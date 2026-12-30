@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.IO;
 using VfxEditor.Formats.UldFormat.Timeline.Frames;
 using VfxEditor.Ui.Components.SplitViews;
+using VfxEditor.Ui.Interfaces;
 
 namespace VfxEditor.Formats.UldFormat.Timeline {
     public class UldTimeline : UldWorkspaceItem {
@@ -52,7 +53,7 @@ namespace VfxEditor.Formats.UldFormat.Timeline {
         }
 
         public override void Draw() {
-            DrawRename();
+            this.DrawRename();
             Id.Draw();
             ImGui.SetCursorPosY( ImGui.GetCursorPosY() + 5 );
 

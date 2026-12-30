@@ -14,7 +14,7 @@ using VfxEditor.Ui.Interfaces;
 using static VfxEditor.Formats.AvfxFormat.Base.Enums;
 
 namespace VfxEditor.Formats.AvfxFormat.Emitter {
-    public class AvfxEmitterItem : GenericWorkspaceItem {
+    public class AvfxEmitterItem : AvfxWorkspaceSubItem {
         private int? SavedCreateProbability = null;
         private int? SavedCreateCount = null;
 
@@ -141,7 +141,7 @@ namespace VfxEditor.Formats.AvfxFormat.Emitter {
 
         public override void Draw() {
             using var _ = ImRaii.PushId( "Item" );
-            DrawRename();
+            this.DrawRename();
 
             TargetSelect.Draw();
 

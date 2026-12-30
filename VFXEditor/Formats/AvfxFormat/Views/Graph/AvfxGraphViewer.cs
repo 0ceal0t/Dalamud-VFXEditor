@@ -121,7 +121,7 @@ namespace VfxEditor.Formats.AvfxFormat.Views.Graph {
             ImGui.Checkbox( "Show Empty Inputs", ref ShowEmpty );
         }
 
-        private void DrawNew<T>( IUiNodeView<T> view, string name ) where T : AvfxNode {
+        private void DrawNew<T>( IAvfxNodeView<T> view, string name ) where T : AvfxNode {
             if( ImGui.Selectable( name ) ) File.Import( view.GetDefaultPath() );
         }
     }

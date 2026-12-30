@@ -3,11 +3,11 @@ using VfxEditor.Formats.AvfxFormat.Nodes;
 namespace VfxEditor.Formats.AvfxFormat.Views.Nodes {
     public class AvfxNodeRemover<T> where T : AvfxNode {
         private readonly NodeGroup<T> Group;
-        private readonly IUiNodeView<T> View;
+        private readonly IAvfxNodeView<T> View;
         private readonly T Item;
         private readonly int Idx;
 
-        public AvfxNodeRemover( IUiNodeView<T> view, NodeGroup<T> group, T item ) {
+        public AvfxNodeRemover( IAvfxNodeView<T> view, NodeGroup<T> group, T item ) {
             View = view;
             Group = group;
             Item = item;

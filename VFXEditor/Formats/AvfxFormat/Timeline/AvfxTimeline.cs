@@ -104,7 +104,7 @@ namespace VfxEditor.Formats.AvfxFormat.Timeline {
 
         public override void Draw() {
             using var _ = ImRaii.PushId( "Timeline" );
-            DrawRename();
+            this.DrawRename();
             ImGui.SetCursorPosY( ImGui.GetCursorPosY() + 5 );
 
             using var tabBar = ImRaii.TabBar( "Tabs", ImGuiTabBarFlags.NoCloseWithMiddleMouseButton );

@@ -5,7 +5,7 @@ namespace VfxEditor.Formats.AvfxFormat.Views.Nodes {
     public class AvfxNodeViewRemoveCommand<T> : ICommand where T : AvfxNode {
         private readonly AvfxNodeRemover<T> Remover;
 
-        public AvfxNodeViewRemoveCommand( IUiNodeView<T> view, NodeGroup<T> group, T item ) {
+        public AvfxNodeViewRemoveCommand( IAvfxNodeView<T> view, NodeGroup<T> group, T item ) {
             Remover = new( view, group, item );
             Remover.Remove();
         }

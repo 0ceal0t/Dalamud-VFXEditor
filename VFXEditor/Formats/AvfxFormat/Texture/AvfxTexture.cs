@@ -10,6 +10,7 @@ using VfxEditor.Formats.AvfxFormat.Nodes;
 using VfxEditor.Formats.TextureFormat.Textures;
 using VfxEditor.Library.Texture;
 using VfxEditor.Parsing;
+using VfxEditor.Ui.Interfaces;
 
 namespace VfxEditor.Formats.AvfxFormat.Texture {
     public class AvfxTexture : AvfxNode {
@@ -35,7 +36,7 @@ namespace VfxEditor.Formats.AvfxFormat.Texture {
         public override void Draw() {
             using var _ = ImRaii.PushId( "Texture" );
             NodeView.Draw();
-            DrawRename();
+            this.DrawRename();
 
             var preCombo = ImGui.GetCursorPosX();
 

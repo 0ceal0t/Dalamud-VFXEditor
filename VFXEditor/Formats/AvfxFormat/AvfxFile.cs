@@ -26,7 +26,7 @@ using VfxEditor.Ui.Interfaces;
 using VfxEditor.Utils;
 
 namespace VfxEditor.Formats.AvfxFormat {
-    public partial class AvfxFile : FileManagerFile, IMetaFile {
+    public partial class AvfxFile : FileManagerFile, IWorkspaceItemFile {
         public readonly AvfxMain Main;
         public readonly GradientInstance GradientInstance = new();
         public readonly ModelInstance ModelInstance = new();
@@ -99,7 +99,7 @@ namespace VfxEditor.Formats.AvfxFormat {
             DrawView( ModelView, "Models" );
         }
 
-        private static unsafe void DrawView<T>( IUiNodeView<T> view, string label ) where T : AvfxNode {
+        private static unsafe void DrawView<T>( IAvfxNodeView<T> view, string label ) where T : AvfxNode {
             if( UiUtils.BeginTabItem<T>( label ) ) {
                 view.Draw();
                 ImGui.EndTabItem();
@@ -117,7 +117,7 @@ namespace VfxEditor.Formats.AvfxFormat {
             else if( item is AvfxModel model ) SelectItem( ModelView, model );
         }
 
-        public static void SelectItem<T>( IUiNodeView<T> view, T item ) where T : AvfxNode {
+        public static void SelectItem<T>( IAvfxNodeView<T> view, T item ) where T : AvfxNode {
             if( item == null ) return;
             view.SetSelected( item );
             UiUtils.ForceOpenTabs.Add( typeof( T ) );
@@ -150,7 +150,7 @@ namespace VfxEditor.Formats.AvfxFormat {
             Command.AddAndExecute( new CompoundCommand( commands ) );
         }
 
-        private void CleanupInternalView<T>( IUiNodeView<T> view, List<ICommand> commands, List<AvfxNode> removedNodes ) where T : AvfxNode {
+        private void CleanupInternalView<T>( IAvfxNodeView<T> view, List<ICommand> commands, List<AvfxNode> removedNodes ) where T : AvfxNode {
             foreach( var node in new List<T>( view.GetGroup().Items ) ) {
                 CleanupInternal( node, commands, removedNodes );
             }

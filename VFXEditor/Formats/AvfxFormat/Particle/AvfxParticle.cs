@@ -16,6 +16,7 @@ using VfxEditor.Formats.AvfxFormat.Particle.Simple;
 using VfxEditor.Formats.AvfxFormat.Particle.Texture;
 using VfxEditor.Formats.AvfxFormat.Particle.UvSet;
 using VfxEditor.Formats.AvfxFormat.Views;
+using VfxEditor.Ui.Interfaces;
 using static VfxEditor.Formats.AvfxFormat.Base.Enums;
 
 namespace VfxEditor.Formats.AvfxFormat.Particle {
@@ -323,7 +324,7 @@ namespace VfxEditor.Formats.AvfxFormat.Particle {
 
         public override void Draw() {
             using var _ = ImRaii.PushId( "Particle" );
-            DrawRename();
+            this.DrawRename();
             Type.Draw();
             Data?.DrawEnableCheckbox();
             ImGui.SetCursorPosY( ImGui.GetCursorPosY() + 5 );

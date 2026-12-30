@@ -252,7 +252,7 @@ namespace VfxEditor.Formats.AvfxFormat.Emitter {
 
         public override void Draw() {
             using var _ = ImRaii.PushId( "Emitter" );
-            DrawRename();
+            this.DrawRename();
             Type.Draw();
             ImGui.SetCursorPosY( ImGui.GetCursorPosY() + 5 );
 

@@ -1,14 +1,14 @@
 using System.Numerics;
 using VfxEditor.Formats.TmbFormat.Utils;
 using VfxEditor.Parsing;
-using VfxEditor.Parsing.Float;
+using VfxEditor.Parsing.Angles;
 using VfxEditor.Parsing.Utils;
 
 namespace VfxEditor.Formats.TmbFormat.Components {
-    public class TmbOffsetFloat3 : ParsedFloat3 {
-        public TmbOffsetFloat3( string name, Vector3 defaultValue ) : base( name, defaultValue ) { }
+    public class TmbOffsetAngle3 : ParsedRadians3 {
+        public TmbOffsetAngle3( string name, Vector3 defaultValue ) : base( name, defaultValue ) { }
 
-        public TmbOffsetFloat3( string name ) : base( name ) { }
+        public TmbOffsetAngle3( string name ) : base( name ) { }
 
         public override void Read( ParsingReader reader ) {
             if( reader is TmbReader tmbReader ) {

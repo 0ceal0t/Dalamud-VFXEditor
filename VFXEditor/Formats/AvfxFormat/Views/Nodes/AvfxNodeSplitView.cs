@@ -6,7 +6,7 @@ using VfxEditor.Ui.Components.SplitViews;
 using VfxEditor.Utils;
 
 namespace VfxEditor.Formats.AvfxFormat.Views.Nodes {
-    public abstract class AvfxNodeSplitView<T> : ItemSplitView<T>, IUiNodeView<T> where T : AvfxNode {
+    public abstract class AvfxNodeSplitView<T> : ItemSplitView<T>, IAvfxNodeView<T> where T : AvfxNode {
         public readonly AvfxFile File;
         public readonly NodeGroup<T> Group;
         public readonly string DefaultPath;
@@ -28,7 +28,7 @@ namespace VfxEditor.Formats.AvfxFormat.Views.Nodes {
 
         protected virtual bool IsDanger( T item ) => false;
 
-        protected override void DrawControls() => IUiNodeView<T>.DrawControls( this, File );
+        protected override void DrawControls() => IAvfxNodeView<T>.DrawControls( this, File );
 
         protected override bool DrawLeftItem( T item, int idx ) {
             using var _ = ImRaii.PushId( idx );

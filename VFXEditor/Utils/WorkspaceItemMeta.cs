@@ -18,7 +18,7 @@ namespace VfxEditor.Utils {
         private void Read( IEnumerable<IWorkspaceUiItem> items ) {
             foreach( var item in items ) {
                 var id = item.GetWorkspaceId();
-                if( !string.IsNullOrEmpty( item.GetRenamed() ) ) Renaming[id] = item.GetRenamed();
+                if( !string.IsNullOrEmpty( item.Renamed ) ) Renaming[id] = item.Renamed;
                 if( item is IWorkspacePositionItem positionItem && positionItem.GetPosition() is Vector2 position ) Position[id] = position;
                 Read( item.GetWorkspaceChildren() );
             }
@@ -27,7 +27,7 @@ namespace VfxEditor.Utils {
         public void ApplyTo( IEnumerable<IWorkspaceUiItem> items ) {
             foreach( var item in items ) {
                 var id = item.GetWorkspaceId();
-                if( Renaming.TryGetValue( id, out var renamed ) ) item.SetRenamed( renamed );
+                if( Renaming.TryGetValue( id, out var renamed ) ) item.Renamed = renamed;
                 if( item is IWorkspacePositionItem positionItem && Position.TryGetValue( id, out var position ) ) positionItem.SetPosition( position );
                 ApplyTo( item.GetWorkspaceChildren() );
             }

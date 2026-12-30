@@ -14,6 +14,7 @@ using VfxEditor.Formats.AvfxFormat.Base;
 using VfxEditor.Formats.AvfxFormat.Model.Emit;
 using VfxEditor.Formats.AvfxFormat.Nodes;
 using VfxEditor.Ui.Components.Tables;
+using VfxEditor.Ui.Interfaces;
 using VfxEditor.Utils;
 using VfxEditor.Utils.Gltf;
 using static VfxEditor.DirectX.Model.ModelPreview;
@@ -114,7 +115,7 @@ namespace VfxEditor.Formats.AvfxFormat.Model {
         public override void Draw() {
             using var _ = ImRaii.PushId( "Model" );
             NodeView.Draw();
-            DrawRename();
+            this.DrawRename();
 
             ImGui.TextDisabled( $"Vertices: {Vertexes.Vertexes.Count} Indexes: {Indexes.Indexes.Count}" );
 

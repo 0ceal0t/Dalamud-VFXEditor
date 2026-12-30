@@ -15,7 +15,7 @@ using VfxEditor.Formats.AvfxFormat.Workspace;
 using VfxEditor.Ui.Interfaces;
 
 namespace VfxEditor.Formats.AvfxFormat.Timeline.Items {
-    public class AvfxTimelineItem : GenericWorkspaceItem {
+    public class AvfxTimelineItem : AvfxWorkspaceSubItem {
         public readonly AvfxTimeline Timeline;
 
         public readonly AvfxBool Enabled = new( "Enabled", "bEna" );
@@ -85,7 +85,7 @@ namespace VfxEditor.Formats.AvfxFormat.Timeline.Items {
 
         public override void Draw() {
             using var _ = ImRaii.PushId( "Item" );
-            DrawRename();
+            this.DrawRename();
 
             BinderSelect.Draw();
             EmitterSelect.Draw();

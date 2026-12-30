@@ -115,7 +115,7 @@ namespace VfxEditor.Formats.AvfxFormat {
             }
         }
 
-        private static void ImportGroup<T>( List<NodePosition> positions, BinaryReader reader, IUiNodeView<T> view, NodeGroup<T> group, List<ICommand> commands ) where T : AvfxNode {
+        private static void ImportGroup<T>( List<NodePosition> positions, BinaryReader reader, IAvfxNodeView<T> view, NodeGroup<T> group, List<ICommand> commands ) where T : AvfxNode {
             foreach( var pos in positions ) {
                 reader.BaseStream.Position = pos.Position;
                 var item = view.Read( reader, pos.Size );

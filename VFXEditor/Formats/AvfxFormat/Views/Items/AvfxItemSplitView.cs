@@ -8,7 +8,7 @@ using VfxEditor.Ui.Interfaces;
 using VfxEditor.Utils;
 
 namespace VfxEditor.Formats.AvfxFormat.Views.Items {
-    public abstract class AvfxItemSplitView<T> : ItemSplitView<T> where T : class, IIndexUiItem {
+    public abstract class AvfxItemSplitView<T> : ItemSplitView<T> where T : class, IIndexedUiItem {
         protected bool AllowNew = true;
         protected bool AllowDelete = true;
 

@@ -80,7 +80,7 @@ namespace VfxEditor.Formats.UldFormat.Widget {
         }
 
         public override void Draw() {
-            DrawRename();
+            this.DrawRename();
             Id.Draw();
             ImGui.SetCursorPosY( ImGui.GetCursorPosY() + 5 );
 

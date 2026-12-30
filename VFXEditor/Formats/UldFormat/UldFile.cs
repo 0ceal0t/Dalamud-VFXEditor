@@ -18,7 +18,7 @@ using VfxEditor.Ui.Interfaces;
 using VfxEditor.Utils;
 
 namespace VfxEditor.Formats.UldFormat {
-    public class UldFile : FileManagerFile, IMetaFile {
+    public class UldFile : FileManagerFile, IWorkspaceItemFile {
         private readonly UldMainHeader Header;
         private readonly UldAtkHeader OffsetsHeader;
         private readonly UldAtkHeader2 OffsetsHeader2;

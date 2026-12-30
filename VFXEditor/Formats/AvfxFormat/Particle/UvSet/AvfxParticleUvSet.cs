@@ -10,7 +10,7 @@ using VfxEditor.Ui.Interfaces;
 using static VfxEditor.Formats.AvfxFormat.Base.Enums;
 
 namespace VfxEditor.Formats.AvfxFormat.Particle.UvSet {
-    public class AvfxParticleUvSet : AvfxSelectableItem {
+    public class AvfxParticleUvSet : AvfxIndexedItem {
         public readonly AvfxEnum<TextureCalculateUV> CalculateUVType = new( "Calculate UV", "CUvT" );
         public readonly AvfxCurve2Axis Scale = new( "Scale", "Scl" );
         public readonly AvfxCurve2Axis Scroll = new( "Scroll", "Scr" );

@@ -6,7 +6,7 @@ using VfxEditor.Ui.Interfaces;
 namespace VfxEditor.Formats.UldFormat {
     public abstract class UldWorkspaceItem : IWorkspaceUiItem {
         public readonly ParsedUInt Id = new( "Id", 1, size: 4 );
-        public string Renamed = "";
+        public string Renamed { get; set; } = "";
 
         public UldWorkspaceItem( uint id ) {
             Id.Value = id;
@@ -18,19 +18,13 @@ namespace VfxEditor.Formats.UldFormat {
 
         public abstract void Draw();
 
-        public string GetText() => string.IsNullOrEmpty( Renamed ) ? GetDefaultText() : Renamed;
+        public string GetText() => this.GetRenamedText();
 
         public abstract string GetDefaultText();
 
         public abstract string GetWorkspaceId();
 
-        public string GetRenamed() => Renamed;
-
-        public void SetRenamed( string renamed ) => Renamed = renamed ?? "";
-
         public virtual IEnumerable<IWorkspaceUiItem> GetWorkspaceChildren() => [];
-
-        public void DrawRename( string label = "Name##Rename" ) => IWorkspaceUiItem.DrawRenameInput( this, label, ref Renamed );
 
         public static uint GetNextId<T>( List<T> items, uint defaultId = 1 ) where T : UldWorkspaceItem {
             if( items.Count == 0 ) return defaultId;

@@ -4,6 +4,7 @@ using VfxEditor.Parsing;
 using VfxEditor.Parsing.Flag;
 using VfxEditor.Parsing.Int;
 using VfxEditor.Parsing.String;
+using VfxEditor.Ui.Interfaces;
 
 namespace VfxEditor.Formats.UldFormat.Texture {
     internal enum ThemeFlags {
@@ -37,7 +38,7 @@ namespace VfxEditor.Formats.UldFormat.Texture {
         }
 
         public override void Draw() {
-            DrawRename();
+            this.DrawRename();
             Id.Draw();
 
             Path.Draw();

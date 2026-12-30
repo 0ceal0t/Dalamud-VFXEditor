@@ -2,7 +2,7 @@ using VfxEditor.FileManager.Interfaces;
 using VfxEditor.Utils;
 
 namespace VfxEditor.FileManager {
-    public abstract class FileManagerMetaDocument<R> : FileManagerDocument<R, WorkspaceMetaAdvanced> where R : FileManagerFile, IMetaFile {
+    public abstract class FileManagerMetaDocument<R> : FileManagerDocument<R, WorkspaceMetaAdvanced> where R : FileManagerFile, IWorkspaceItemFile {
         protected FileManagerMetaDocument( FileManagerBase manager, string writeLocation ) : base( manager, writeLocation ) { }
 
         protected FileManagerMetaDocument( FileManagerBase manager, string writeLocation, string localPath, WorkspaceMetaAdvanced data ) : this( manager, writeLocation ) {

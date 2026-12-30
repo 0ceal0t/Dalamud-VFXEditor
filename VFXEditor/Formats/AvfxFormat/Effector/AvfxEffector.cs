@@ -9,6 +9,7 @@ using VfxEditor.Formats.AvfxFormat.Components.Int;
 using VfxEditor.Formats.AvfxFormat.Components.UiComponents;
 using VfxEditor.Formats.AvfxFormat.Effector.Data;
 using VfxEditor.Formats.AvfxFormat.Nodes;
+using VfxEditor.Ui.Interfaces;
 using static VfxEditor.Formats.AvfxFormat.Base.Enums;
 
 namespace VfxEditor.Formats.AvfxFormat.Effector {
@@ -86,7 +87,7 @@ namespace VfxEditor.Formats.AvfxFormat.Effector {
 
         public override void Draw() {
             using var _ = ImRaii.PushId( "Effector" );
-            DrawRename();
+            this.DrawRename();
             Type.Draw();
             ImGui.SetCursorPosY( ImGui.GetCursorPosY() + 5 );
 

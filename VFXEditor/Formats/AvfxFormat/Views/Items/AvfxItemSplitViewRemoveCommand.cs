@@ -3,7 +3,7 @@ using VfxEditor.Data.Command;
 using VfxEditor.Ui.Interfaces;
 
 namespace VfxEditor.Formats.AvfxFormat.Views.Items {
-    public class AvfxItemSplitViewRemoveCommand<T> : ICommand where T : class, IIndexUiItem {
+    public class AvfxItemSplitViewRemoveCommand<T> : ICommand where T : class, IIndexedUiItem {
         private readonly AvfxItemSplitView<T> View;
         private readonly List<T> Group;
         private readonly T Item;

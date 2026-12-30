@@ -8,7 +8,7 @@ using VfxEditor.Ui.Interfaces;
 using VfxEditor.Utils;
 
 namespace VfxEditor.Formats.AvfxFormat.Views.Nodes {
-    public abstract class AvfxNodeDropdownView<T> : IUiItem, IUiNodeView<T> where T : AvfxNode {
+    public abstract class AvfxNodeDropdownView<T> : IUiItem, IAvfxNodeView<T> where T : AvfxNode {
         public readonly AvfxFile File;
         public readonly NodeGroup<T> Group;
 
@@ -42,7 +42,7 @@ namespace VfxEditor.Formats.AvfxFormat.Views.Nodes {
             ViewSelect();
 
             if( AllowNew ) ImGui.SameLine();
-            IUiNodeView<T>.DrawControls( this, File );
+            IAvfxNodeView<T>.DrawControls( this, File );
 
             ImGui.SetCursorPosY( ImGui.GetCursorPosY() + 5 );
             ImGui.Separator();

@@ -16,6 +16,7 @@ using VfxEditor.Parsing.Flag;
 using VfxEditor.Parsing.Float;
 using VfxEditor.Parsing.Int;
 using VfxEditor.Ui.Components.Base;
+using VfxEditor.Ui.Interfaces;
 using VfxEditor.Utils;
 
 namespace VfxEditor.Formats.UldFormat.Component.Node {
@@ -253,7 +254,7 @@ namespace VfxEditor.Formats.UldFormat.Component.Node {
         public UldGenericData GetData() => Data;
 
         public override void Draw() {
-            DrawRename();
+            this.DrawRename();
             Id.Draw();
 
             if( ImGui.Checkbox( "Is Component Node", ref IsComponentNode ) ) CommandManager.Add( new UldNodeDataCommand( this, true ) );
