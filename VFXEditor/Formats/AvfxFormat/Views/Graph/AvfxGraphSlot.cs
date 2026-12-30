@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Numerics;
 using VfxEditor.Data.Command;
 using VfxEditor.Formats.AvfxFormat.Nodes.Select;
 using VfxEditor.Ui.NodeGraphViewer.Nodes;
@@ -22,6 +23,8 @@ namespace VfxEditor.Formats.AvfxFormat.Views.Graph {
         }
 
         public override string GetLabel() => Label;
+
+        protected override Vector4? GetColor() => Select?.GetColor();
 
         public bool UpdateLabel() {
             var label = Select.GetLabel( SelectIdx );

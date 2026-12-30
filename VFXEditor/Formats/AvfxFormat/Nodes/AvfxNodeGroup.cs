@@ -1,5 +1,7 @@
+using Dalamud.Bindings.ImGui;
 using System;
 using System.Collections.Generic;
+using System.Numerics;
 using VfxEditor.Ui.Interfaces;
 
 namespace VfxEditor.Formats.AvfxFormat.Nodes {
@@ -12,6 +14,7 @@ namespace VfxEditor.Formats.AvfxFormat.Nodes {
 
     public class NodeGroup<T> : AvfxNodeGroup where T : IWorkspaceUiItem {
         public readonly List<T> Items;
+        public readonly Vector4 GraphColor;
 
         public Action OnInit;
         public Action OnChange;
@@ -21,8 +24,9 @@ namespace VfxEditor.Formats.AvfxFormat.Nodes {
         public int PreImportSize { get; private set; } = 0;
         public bool ImportInProgress { get; private set; } = false;
 
-        public NodeGroup( List<T> items ) {
+        public NodeGroup( List<T> items, uint graphColor ) {
             Items = items;
+            GraphColor = ImGui.ColorConvertU32ToFloat4( graphColor );
         }
 
         public override void Initialize() {

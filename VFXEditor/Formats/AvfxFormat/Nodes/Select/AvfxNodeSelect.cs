@@ -2,6 +2,7 @@ using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Utility.Raii;
 using System;
 using System.Collections.Generic;
+using System.Numerics;
 using VfxEditor.Data.Command;
 using VfxEditor.Formats.AvfxFormat.Components.Int;
 using VfxEditor.Ui.Interfaces;
@@ -25,6 +26,8 @@ namespace VfxEditor.Formats.AvfxFormat.Nodes.Select {
             Name = name;
             OwnerLabel = ownerLabel;
         }
+
+        public abstract Vector4 GetColor();
 
         public abstract void UpdateLiteral();
 

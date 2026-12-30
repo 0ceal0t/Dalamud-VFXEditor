@@ -4,6 +4,7 @@ using Dalamud.Interface.Utility.Raii;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Numerics;
 using VfxEditor.Data.Command;
 using VfxEditor.Data.Copy;
 using VfxEditor.Formats.AvfxFormat.Base;
@@ -86,6 +87,8 @@ namespace VfxEditor.Formats.AvfxFormat.Nodes.Select {
         public override ICommand GetSelectCommand( AvfxNode node, int idx ) => SelectCommand( ( T )node, idx );
 
         public string GetText( int idx ) => GetSelected( idx )?.GetText() ?? "[NONE]";
+
+        public override Vector4 GetColor() => Group.GraphColor;
 
         // Including any deleted nodes, for undo/redo
         public List<T> GetState() => [.. SelectedNodes];

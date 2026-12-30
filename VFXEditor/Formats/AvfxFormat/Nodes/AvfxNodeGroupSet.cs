@@ -31,14 +31,14 @@ namespace VfxEditor.Formats.AvfxFormat.Nodes {
         private readonly List<AvfxNodeGroup> AllGroups = [];
 
         public AvfxNodeGroupSet( AvfxMain main ) {
-            Effectors = new NodeGroup<AvfxEffector>( main.Effectors );
-            Emitters = new NodeGroup<AvfxEmitter>( main.Emitters );
-            Textures = new NodeGroup<AvfxTexture>( main.Textures );
-            Models = new NodeGroup<AvfxModel>( main.Models );
-            Particles = new NodeGroup<AvfxParticle>( main.Particles );
-            Binders = new NodeGroup<AvfxBinder>( main.Binders );
-            Timelines = new NodeGroup<AvfxTimeline>( main.Timelines );
-            Schedulers = new NodeGroup<AvfxScheduler>( main.Schedulers );
+            Effectors = new NodeGroup<AvfxEffector>( main.Effectors, EffectorColor );
+            Emitters = new NodeGroup<AvfxEmitter>( main.Emitters, EmitterColor );
+            Textures = new NodeGroup<AvfxTexture>( main.Textures, TextureColor );
+            Models = new NodeGroup<AvfxModel>( main.Models, ModelColor );
+            Particles = new NodeGroup<AvfxParticle>( main.Particles, ParticleColor );
+            Binders = new NodeGroup<AvfxBinder>( main.Binders, BinderColor );
+            Timelines = new NodeGroup<AvfxTimeline>( main.Timelines, TimelineColor );
+            Schedulers = new NodeGroup<AvfxScheduler>( main.Schedulers, SchedColor );
 
             AllGroups.AddRange( [
                 Schedulers,

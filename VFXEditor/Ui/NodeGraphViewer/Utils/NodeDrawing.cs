@@ -50,12 +50,12 @@ namespace VfxEditor.Ui.NodeGraphViewer.Utils {
         public static void DrawHandle( ImDrawListPtr drawList, Vector2 start, Vector2 end, NodeStyle style, bool selected ) =>
             drawList.AddRectFilled( start, end, GetColor( style.AccentColor, selected ? style.HandleOpacity.Selected : style.HandleOpacity.Normal ) );
 
-        public static void DrawSlot( ImDrawListPtr drawList, Vector2 position, NodeStyle style, bool selected, bool hovered = false, bool active = false ) {
+        public static void DrawSlot( ImDrawListPtr drawList, Vector2 position, Vector4 color, NodeStyle style, bool selected, bool hovered = false, bool active = false ) {
             var enlarged = hovered || active;
             var innerRadius = Slot.SlotRadius * ( enlarged ? 2.5f : 1 );
             drawList.AddCircleFilled( position, Slot.SlotRadius * ( enlarged ? 2f : 1 ), GetColor( style.ColorFg, ( selected || enlarged ) ? 1f : 0.7f ) );
             drawList.AddCircleFilled( position, innerRadius * 0.7f, ImGui.ColorConvertFloat4ToU32( style.ColorBg ) );
-            drawList.AddCircleFilled( position, innerRadius * 0.5f, GetColor( style.AccentColor, ( selected || active ) ? style.SlotOpacity.Selected : style.SlotOpacity.Normal ) );
+            drawList.AddCircleFilled( position, innerRadius * 0.5f, GetColor( color, ( selected || active ) ? style.SlotOpacity.Selected : style.SlotOpacity.Normal ) );
         }
 
         public static void DrawEdge( ImDrawListPtr drawList, Vector2 start, Vector2 end, uint color, float thickness ) {

@@ -93,8 +93,8 @@ namespace VfxEditor.Formats.AvfxFormat.Nodes {
                     File.SelectItem( node ); // navigate to node
                 }
 
-                if( item.Level > 0 ) NodeDrawing.DrawSlot( drawList, pos + InputOffset, Style, current );
-                if( item.Next.Count > 0 ) NodeDrawing.DrawSlot( drawList, pos + OutputOffset, Style, current );
+                if( item.Level > 0 ) NodeDrawing.DrawSlot( drawList, pos + InputOffset, Style.AccentColor, Style, current );
+                if( item.Next.Count > 0 ) NodeDrawing.DrawSlot( drawList, pos + OutputOffset, Style.AccentColor, Style, current );
             }
 
             // HOW ABOUT DRAGGING THE VIEW?
