@@ -55,14 +55,14 @@ namespace VfxEditor.Ui.NodeGraphViewer.Canvas {
             if( record ) CommandManager.Add( command );
         }
 
-        public void AddNodeWithinView( T node, Vector2 pViewerSize, bool record ) {
+        public void AddNodeWithinView( T node, Vector2 viewerSize, bool record ) {
             var existing = Map.GetNodeRelaPos( node ); // it was here before, or was already placed
             if( existing != null ) {
                 AddNode( node, existing.Value, record );
                 return;
             }
 
-            var size = pViewerSize / Config.Scaling;
+            var size = viewerSize / Config.Scaling;
             var area = new Area( -Map.GetBaseOffset() - size * 0.5f, size * 0.95f ); // a bit smaller, to avoid the new node going out of view
             AddNode( node, OccupiedRegion.GetAvailablePosition( Nodes, Map, area ), record );
         }
@@ -141,65 +141,65 @@ namespace VfxEditor.Ui.NodeGraphViewer.Canvas {
 
         public void MarkUnneedInitOfs() => Map.MarkUnneedInitOfs();
 
-        public NodeInputProcessResult ProcessInputOnNode( T node, bool pIsCursorWithin, InputPayload pInputPayload, bool pReadClicks ) {
-            var tIsNodeHandleClicked = false;
-            var tIsNodeClicked = false;
-            var tIsMarkedForSelect = false;
-            var tIsMarkedForDeselect = false;
-            var tIsReqqingClearSelect = false;
-            var tIsEscapingMultiselect = false;
-            var tFirstClick = FirstClickType.None;
-            var tCDFRes = CanvasDrawFlags.None;
+        public NodeInputProcessResult ProcessInputOnNode( T node, bool isCursorWithin, InputPayload inputPayload, bool readClicks ) {
+            var isNodeHandleClicked = false;
+            var isNodeClicked = false;
+            var isMarkedForSelect = false;
+            var isMarkedForDeselect = false;
+            var isReqqingClearSelect = false;
+            var isEscapingMultiselect = false;
+            var firstClick = FirstClickType.None;
+            var canvasDrawFlags = CanvasDrawFlags.None;
 
             // Process node select (on lmb release)
-            if( pReadClicks && !tIsNodeHandleClicked && pInputPayload.IsMouseLmb ) {
-                if( pIsCursorWithin ) {
-                    tIsNodeClicked = true;
-                    tIsNodeHandleClicked = true;
+            if( readClicks && !isNodeHandleClicked && inputPayload.IsMouseLmb ) {
+                if( isCursorWithin ) {
+                    isNodeClicked = true;
+                    isNodeHandleClicked = true;
                     // single-selecting a node and deselect other node (while in multiselecting)
-                    if( !pInputPayload.IsKeyCtrl && !pInputPayload.IsALmbDragRelease && SelectedNodes.Count > 1 ) {
-                        tIsEscapingMultiselect = true;
+                    if( !inputPayload.IsKeyCtrl && !inputPayload.IsALmbDragRelease && SelectedNodes.Count > 1 ) {
+                        isEscapingMultiselect = true;
                         //pReadClicks = false;
-                        tIsReqqingClearSelect = true;
-                        tIsMarkedForSelect = true;
+                        isReqqingClearSelect = true;
+                        isMarkedForSelect = true;
                     }
                 }
             }
             // Process node holding and dragging, except for when multiselecting
-            if( pInputPayload.IsMouseLmbDown )          // if mouse is hold, and the holding's first pos is within a selected node
+            if( inputPayload.IsMouseLmbDown )          // if mouse is hold, and the holding's first pos is within a selected node
             {                                           // then mark state as being dragged
                                                         // as long as the mouse is hold, even if mouse then moving out of node zone
                                                         // First click in drag
                 if( !NodeBeingDragged && IsFirstFrameAfterLmbDown ) {
-                    if( pIsCursorWithin && !pInputPayload.IsKeyShift ) tFirstClick = FirstClickType.Node; // shift = selecting an area
+                    if( isCursorWithin && !inputPayload.IsKeyShift ) firstClick = FirstClickType.Node; // shift = selecting an area
                 }
 
                 if( !NodeBeingDragged
-                    && tFirstClick != FirstClickType.None
-                    && !tIsNodeHandleClicked ) {
-                    tIsNodeHandleClicked = true;
+                    && firstClick != FirstClickType.None
+                    && !isNodeHandleClicked ) {
+                    isNodeHandleClicked = true;
                     // multi-selecting
-                    if( pInputPayload.IsKeyCtrl ) {
+                    if( inputPayload.IsKeyCtrl ) {
                         // select (should be true, regardless of node's select status)
-                        tIsMarkedForSelect = true;
+                        isMarkedForSelect = true;
                         // remove (process selecting first, then deselecting the node)
-                        if( SelectedNodes.Contains( node ) ) tIsMarkedForDeselect = true;
+                        if( SelectedNodes.Contains( node ) ) isMarkedForDeselect = true;
                     }
                     // single-selecting new node
                     else     // don't check if node is alrady selected here
                     {
                         SnappingNode = node;
-                        if( !SelectedNodes.Contains( node ) ) tIsReqqingClearSelect = true;
-                        tIsMarkedForSelect = true;
+                        if( !SelectedNodes.Contains( node ) ) isReqqingClearSelect = true;
+                        isMarkedForSelect = true;
                     }
                 }
 
                 // determine node drag
                 if( !NodeBeingDragged
                     && FirstClickInDrag == FirstClickType.Node
-                    && !pInputPayload.IsKeyCtrl
-                    && !pInputPayload.IsKeyShift ) {
-                    if( pInputPayload.LmbDragDelta != null ) {
+                    && !inputPayload.IsKeyCtrl
+                    && !inputPayload.IsKeyShift ) {
+                    if( inputPayload.LmbDragDelta != null ) {
                         NodeBeingDragged = true;
                         LastDragState = Map.GetState();
                     }
@@ -207,15 +207,15 @@ namespace VfxEditor.Ui.NodeGraphViewer.Canvas {
             }
 
             NodeInputProcessResult tRes = new() {
-                IsNodeHandleClicked = tIsNodeHandleClicked,
-                ReadClicks = pReadClicks,
-                IsNodeClicked = tIsNodeClicked,
-                FirstClick = tFirstClick,
-                CDFRes = tCDFRes,
-                IsMarkedForSelect = tIsMarkedForSelect,
-                IsMarkedForDeselect = tIsMarkedForDeselect,
-                IsReqqingClearSelect = tIsReqqingClearSelect,
-                IsEscapingMultiselect = tIsEscapingMultiselect
+                IsNodeHandleClicked = isNodeHandleClicked,
+                ReadClicks = readClicks,
+                IsNodeClicked = isNodeClicked,
+                FirstClick = firstClick,
+                DrawFlags = canvasDrawFlags,
+                IsMarkedForSelect = isMarkedForSelect,
+                IsMarkedForDeselect = isMarkedForDeselect,
+                IsReqqingClearSelect = isReqqingClearSelect,
+                IsEscapingMultiselect = isEscapingMultiselect
             };
 
             return tRes;
@@ -239,41 +239,41 @@ namespace VfxEditor.Ui.NodeGraphViewer.Canvas {
             if( source != null && ( !IsOnCanvas( source ) || !source.GetConnections().Contains( target ) ) ) SlotPopup = (null, null);
         }
 
-        public CanvasDrawFlags ProcessInputOnCanvas( InputPayload pInputPayload, CanvasDrawFlags pCanvasDrawFlagIn ) {
-            var pCanvasDrawFlags = CanvasDrawFlags.None;
+        public CanvasDrawFlags ProcessInputOnCanvas( InputPayload inputPayload, CanvasDrawFlags canvasDrawFlagIn ) {
+            var canvasDrawFlags = CanvasDrawFlags.None;
             // Mouse drag
-            if( pInputPayload.LmbDragDelta.HasValue ) {
-                Map.AddBaseOffset( pInputPayload.LmbDragDelta.Value / Config.Scaling );
-                pCanvasDrawFlags |= CanvasDrawFlags.StateCanvasDrag;
+            if( inputPayload.LmbDragDelta.HasValue ) {
+                Map.AddBaseOffset( inputPayload.LmbDragDelta.Value / Config.Scaling );
+                canvasDrawFlags |= CanvasDrawFlags.StateCanvasDrag;
             }
             // Mouse wheel zooming
-            if( !pCanvasDrawFlagIn.HasFlag( CanvasDrawFlags.NoCanvasZooming ) ) {
-                if( pInputPayload.MouseWheelValue != 0 ) { // can be more than 1 when scrolling quickly
-                    Config.Scaling += NodeCanvas.StepScale * pInputPayload.MouseWheelValue;
-                    pCanvasDrawFlags |= CanvasDrawFlags.StateCanvasDrag;
+            if( !canvasDrawFlagIn.HasFlag( CanvasDrawFlags.NoCanvasZooming ) ) {
+                if( inputPayload.MouseWheelValue != 0 ) { // can be more than 1 when scrolling quickly
+                    Config.Scaling += NodeCanvas.StepScale * inputPayload.MouseWheelValue;
+                    canvasDrawFlags |= CanvasDrawFlags.StateCanvasDrag;
                 }
             }
-            return pCanvasDrawFlags;
+            return canvasDrawFlags;
         }
 
         public CanvasDrawFlags Draw(
-            Vector2 pBaseOSP,
-            Vector2 pViewerOSP,
-            Vector2 pViewerSize,
-            Vector2 pInitBaseOffset,
-            float pGridSnapProximity,
-            InputPayload pInputPayload,
+            Vector2 baseOffset,
+            Vector2 viewerOffset,
+            Vector2 viewerSize,
+            Vector2 initBaseoffset,
+            float gridSnapProximity,
+            InputPayload inputPayload,
             ImDrawListPtr drawList,
-            GridSnapData pSnapData = null,
-            CanvasDrawFlags pCanvasDrawFlag = CanvasDrawFlags.None ) {
+            GridSnapData snapData = null,
+            CanvasDrawFlags canvasDrawFlag = CanvasDrawFlags.None ) {
 
-            var tIsAnyNodeHandleClicked = false;
-            var tIsReadingClicksOnNode = true;
-            var tIsAnyNodeClicked = false;
-            var tIsAnySelectedNodeInteracted = false;
-            var tIsAnySlotPressed = false;
-            Area tSelectScreenArea = null;
-            Vector2? tSnapDelta = null;
+            var isAnyNodeHandleClicked = false;
+            var isReadingClicksOnNode = true;
+            var isAnyNodeClicked = false;
+            var isAnySelectedNodeInteracted = false;
+            var isAnySlotPressed = false;
+            Area selectScreenArea = null;
+            Vector2? snapDelta = null;
 
             ClearRemovedConnection();
 
@@ -282,12 +282,12 @@ namespace VfxEditor.Ui.NodeGraphViewer.Canvas {
 
             // Get this canvas' origin' screenPos   (only scaling for zooming)
             if( Map.CheckNeedInitOfs() ) {
-                Map.AddBaseOffset( pInitBaseOffset );
+                Map.AddBaseOffset( initBaseoffset );
                 Map.MarkUnneedInitOfs();
             }
-            var tCanvasOSP = pBaseOSP + Map.GetBaseOffset() * Config.Scaling;
+            var tCanvasOSP = baseOffset + Map.GetBaseOffset() * Config.Scaling;
 
-            if( pCanvasDrawFlag.HasFlag( CanvasDrawFlags.NoInteract ) )     // clean up stuff in case viewer is involuntarily lose focus, to avoid potential accidents.
+            if( canvasDrawFlag.HasFlag( CanvasDrawFlags.NoInteract ) )     // clean up stuff in case viewer is involuntarily lose focus, to avoid potential accidents.
             {
                 LastSnapDelta = null;
                 SnappingNode = null;
@@ -295,27 +295,27 @@ namespace VfxEditor.Ui.NodeGraphViewer.Canvas {
             }
 
             // Capture selectArea
-            if( !pCanvasDrawFlag.HasFlag( CanvasDrawFlags.NoInteract ) ) {
+            if( !canvasDrawFlag.HasFlag( CanvasDrawFlags.NoInteract ) ) {
                 // Capture selectAreaOSP
-                if( !NodeBeingDragged && pInputPayload.IsKeyShift && pInputPayload.IsMouseLmbDown ) {
-                    if( !SelectAreaPosition.HasValue ) SelectAreaPosition = pInputPayload.MousePos;
+                if( !NodeBeingDragged && inputPayload.IsKeyShift && inputPayload.IsMouseLmbDown ) {
+                    if( !SelectAreaPosition.HasValue ) SelectAreaPosition = inputPayload.MousePos;
                 }
                 else SelectAreaPosition = null;
 
                 // Capture selectArea
                 if( SelectAreaPosition != null ) {
-                    tSelectScreenArea = new( SelectAreaPosition.Value, pInputPayload.MousePos, true );
+                    selectScreenArea = new( SelectAreaPosition.Value, inputPayload.MousePos, true );
                 }
             }
 
             // Populate snap data
-            if( !pCanvasDrawFlag.HasFlag( CanvasDrawFlags.NoInteract ) ) {
+            if( !canvasDrawFlag.HasFlag( CanvasDrawFlags.NoInteract ) ) {
                 foreach( var node in Nodes ) {
                     var tNodeOSP = Map.GetNodeScreenPos( node, tCanvasOSP, Config.Scaling );
                     if( tNodeOSP == null ) continue;
                     if( SnappingNode != null && node != SnappingNode && !SelectedNodes.Contains( node ) )  // avoid snapping itself & selected nodess
                     {
-                        pSnapData?.AddUsingPos( tNodeOSP.Value );
+                        snapData?.AddUsingPos( tNodeOSP.Value );
                     }
                 }
                 // Get snap delta
@@ -323,14 +323,14 @@ namespace VfxEditor.Ui.NodeGraphViewer.Canvas {
                     var tNodeOSP = Map.GetNodeScreenPos( SnappingNode, tCanvasOSP, Config.Scaling );
                     Vector2? tSnapOSP = null;
                     if( tNodeOSP.HasValue )
-                        tSnapOSP = pSnapData?.GetClosestSnapPos( tNodeOSP.Value, pGridSnapProximity );
+                        tSnapOSP = snapData?.GetClosestSnapPos( tNodeOSP.Value, gridSnapProximity );
                     if( tSnapOSP.HasValue )
-                        tSnapDelta = tSnapOSP.Value - tNodeOSP;
-                    LastSnapDelta = tSnapDelta;
+                        snapDelta = tSnapOSP.Value - tNodeOSP;
+                    LastSnapDelta = snapDelta;
                 }
             }
 
-            var tFirstClickScanRes = FirstClickType.None;
+            var firstClickScanRes = FirstClickType.None;
 
             // Draw edges
             foreach( var node in Nodes ) {
@@ -348,7 +348,7 @@ namespace VfxEditor.Ui.NodeGraphViewer.Canvas {
                         var startPos = slot.GetSlotPosition( nodePosition.Value, Config.Scaling );
                         var endPos = connection.GetSlotPosition( parentPosition.Value, Config.Scaling );
 
-                        if( !NodeUtils.IsLineIntersectRect( startPos, endPos, new( pViewerOSP, pViewerSize ) ) ) continue;
+                        if( !NodeUtils.IsLineIntersectRect( startPos, endPos, new( viewerOffset, viewerSize ) ) ) continue;
 
                         node.DrawEdge(
                             drawList,
@@ -365,16 +365,16 @@ namespace VfxEditor.Ui.NodeGraphViewer.Canvas {
             }
 
             // The whole node can be clicked, but only if there isn't another one on top of it
-            var tHoveredNode = NodeOrder.LastOrDefault( x =>
+            var hoveredNode = NodeOrder.LastOrDefault( x =>
                 Map.GetNodeScreenPos( x, tCanvasOSP, Config.Scaling ) is Vector2 position &&
-                x.Style.CheckPosWithin( position, Config.Scaling, pInputPayload.MousePos ) );
+                x.Style.CheckPosWithin( position, Config.Scaling, inputPayload.MousePos ) );
 
             // Draw nodes
-            Stack<LinkedListNode<T>> tNodeToFocus = new();
-            Stack<T> tNodeToSelect = new();
-            List<T> tNodeToDeselect = [];
-            HashSet<T> tNodesReqqingClearSelect = [];
-            var tIsEscapingMultiselect = false;
+            Stack<LinkedListNode<T>> nodeToFocus = new();
+            Stack<T> nodeToSelect = new();
+            List<T> nodeToDeselect = [];
+            HashSet<T> nodesReqqingClearSelect = [];
+            var isEscapingMultiselect = false;
             for( var znode = NodeOrder.First; znode != null; znode = znode?.Next ) {
                 if( znode == null ) break;
                 var node = znode.Value;
@@ -382,153 +382,153 @@ namespace VfxEditor.Ui.NodeGraphViewer.Canvas {
                 if( nodePosition == null ) continue;
 
                 // Skip rendering if node is out of view
-                if( ( ( nodePosition.Value.X + node.Style.GetSizeScaled( GetScaling() ).X ) < pViewerOSP.X || nodePosition.Value.X > pViewerOSP.X + pViewerSize.X )
-                    || ( ( nodePosition.Value.Y + node.Style.GetSizeScaled( GetScaling() ).Y ) < pViewerOSP.Y || nodePosition.Value.Y > pViewerOSP.Y + pViewerSize.Y ) ) {
+                if( ( ( nodePosition.Value.X + node.Style.GetSizeScaled( GetScaling() ).X ) < viewerOffset.X || nodePosition.Value.X > viewerOffset.X + viewerSize.X )
+                    || ( ( nodePosition.Value.Y + node.Style.GetSizeScaled( GetScaling() ).Y ) < viewerOffset.Y || nodePosition.Value.Y > viewerOffset.Y + viewerSize.Y ) ) {
                     continue;
                 }
 
                 // Process input on node
                 // We record the inputs of each individual node.
                 // Then, we evaluate those recorded inputs in context of z-order, determining which one we need and which we don't.
-                if( !pCanvasDrawFlag.HasFlag( CanvasDrawFlags.NoInteract ) ) {
+                if( !canvasDrawFlag.HasFlag( CanvasDrawFlags.NoInteract ) ) {
                     // Process input on node    (tIsNodeHandleClicked, pReadClicks, tIsNodeClicked, tFirstClick)
-                    var t = ProcessInputOnNode( node, node == tHoveredNode, pInputPayload, tIsReadingClicksOnNode );
-                    if( t.FirstClick != FirstClickType.None ) tFirstClickScanRes = t.FirstClick;
-                    if( t.IsEscapingMultiselect ) tIsEscapingMultiselect = true;
+                    var t = ProcessInputOnNode( node, node == hoveredNode, inputPayload, isReadingClicksOnNode );
+                    if( t.FirstClick != FirstClickType.None ) firstClickScanRes = t.FirstClick;
+                    if( t.IsEscapingMultiselect ) isEscapingMultiselect = true;
                     if( t.IsNodeHandleClicked ) {
-                        tIsAnyNodeHandleClicked = t.IsNodeHandleClicked;
+                        isAnyNodeHandleClicked = t.IsNodeHandleClicked;
                     }
-                    if( t.IsNodeHandleClicked && pInputPayload.IsMouseLmbDown ) {
+                    if( t.IsNodeHandleClicked && inputPayload.IsMouseLmbDown ) {
                         // Queue the focus nodes
                         if( znode != null ) {
-                            tNodeToFocus.Push( znode );
+                            nodeToFocus.Push( znode );
                         }
                     }
-                    tIsReadingClicksOnNode = t.ReadClicks;
+                    isReadingClicksOnNode = t.ReadClicks;
                     if( t.IsNodeClicked ) {
-                        tIsAnyNodeClicked = true;
-                        if( SelectedNodes.Contains( node ) ) tIsAnySelectedNodeInteracted = true;
+                        isAnyNodeClicked = true;
+                        if( SelectedNodes.Contains( node ) ) isAnySelectedNodeInteracted = true;
                     }
-                    pCanvasDrawFlag |= t.CDFRes;
+                    canvasDrawFlag |= t.DrawFlags;
 
                     if( t.IsMarkedForSelect ) {
-                        if( pInputPayload.IsMouseLmbDown ) {
-                            if( pInputPayload.IsKeyCtrl || tNodeToSelect.Count == 0 ) tNodeToSelect.Push( node );
-                            else if( tNodeToSelect.Count != 0 ) {
-                                tNodeToSelect.Pop();
-                                tNodeToSelect.Push( node );
+                        if( inputPayload.IsMouseLmbDown ) {
+                            if( inputPayload.IsKeyCtrl || nodeToSelect.Count == 0 ) nodeToSelect.Push( node );
+                            else if( nodeToSelect.Count != 0 ) {
+                                nodeToSelect.Pop();
+                                nodeToSelect.Push( node );
                             }
                         }
-                        else if( pInputPayload.IsMouseLmb && t.IsEscapingMultiselect ) {
-                            tNodeToSelect.TryPop( out var _ );
-                            tNodeToSelect.Push( node );
+                        else if( inputPayload.IsMouseLmb && t.IsEscapingMultiselect ) {
+                            nodeToSelect.TryPop( out var _ );
+                            nodeToSelect.Push( node );
                         }
                     }
                     if( t.IsMarkedForDeselect ) {
-                        tNodeToDeselect.Add( node );
+                        nodeToDeselect.Add( node );
                     }
-                    if( t.IsReqqingClearSelect ) tNodesReqqingClearSelect.Add( node );
+                    if( t.IsReqqingClearSelect ) nodesReqqingClearSelect.Add( node );
 
                     // Select using selectArea
-                    if( tSelectScreenArea != null && !NodeBeingDragged && FirstClickInDrag != FirstClickType.Node ) {
-                        if( node.Style.CheckAreaIntersect( nodePosition.Value, Config.Scaling, tSelectScreenArea ) ) {
-                            if( SelectedNodes.Add( node ) && znode != null ) tNodeToFocus.Push( znode );
+                    if( selectScreenArea != null && !NodeBeingDragged && FirstClickInDrag != FirstClickType.Node ) {
+                        if( node.Style.CheckAreaIntersect( nodePosition.Value, Config.Scaling, selectScreenArea ) ) {
+                            if( SelectedNodes.Add( node ) && znode != null ) nodeToFocus.Push( znode );
                         }
                     }
                 }
 
                 // Draw using NodeOSP
                 node.Draw(
-                    tSnapDelta != null && SelectedNodes.Contains( node ) ? nodePosition.Value + tSnapDelta.Value : nodePosition.Value,
+                    snapDelta != null && SelectedNodes.Contains( node ) ? nodePosition.Value + snapDelta.Value : nodePosition.Value,
                     Config.Scaling,
                     SelectedNodes.Contains( node ),
                     FocusNode == node ? focusPercent : -1f,
                     PendingConnection,
                     out PendingConnection );
-                if( node.IsSlotPressed ) tIsAnySlotPressed = true;
+                if( node.IsSlotPressed ) isAnySlotPressed = true;
 
                 // Draw conn tether to cursor
                 if( PendingConnection?.Node == node ) {
                     var startPos = PendingConnection.GetSlotPosition( nodePosition.Value, Config.Scaling );
-                    var endPos = pInputPayload.MousePos;
+                    var endPos = inputPayload.MousePos;
                     NodeDrawing.DrawEdge( drawList, startPos, endPos, ImGui.ColorConvertFloat4ToU32( NodeUtils.Colors.NodeEdge ), 1f );
                 }
             }
 
-            if( !pInputPayload.IsMouseLmbDown ) {
+            if( !inputPayload.IsMouseLmbDown ) {
                 NodeBeingDragged = false;
                 SnappingNode = null;
             }
 
             // Using a slot shouldn't affect which nodes are selected, even if it's on top of another node
-            if( tIsAnySlotPressed ) {
-                tNodeToFocus.Clear();
-                tNodeToSelect.Clear();
-                tNodeToDeselect.Clear();
-                tIsEscapingMultiselect = false;
-                tFirstClickScanRes = FirstClickType.None;
+            if( isAnySlotPressed ) {
+                nodeToFocus.Clear();
+                nodeToSelect.Clear();
+                nodeToDeselect.Clear();
+                isEscapingMultiselect = false;
+                firstClickScanRes = FirstClickType.None;
                 SnappingNode = null;
             }
 
             // Node interaction z-order process (order of op: clearing > selecting > deselecting)
-            if( tNodeToSelect.Count != 0 ) pCanvasDrawFlag |= CanvasDrawFlags.NoCanvasDrag;
-            if( tNodeToFocus.TryPeek( out var topF ) && tNodesReqqingClearSelect.Contains( topF.Value )
-                || tIsEscapingMultiselect )      // only accept a clear-select-req from a node that is on top of the focus queue
+            if( nodeToSelect.Count != 0 ) canvasDrawFlag |= CanvasDrawFlags.NoCanvasDrag;
+            if( nodeToFocus.TryPeek( out var topF ) && nodesReqqingClearSelect.Contains( topF.Value )
+                || isEscapingMultiselect )      // only accept a clear-select-req from a node that is on top of the focus queue
             {
                 SelectedNodes.Clear();
             }
-            foreach( var tId in tNodeToSelect ) SelectedNodes.Add( tId );
-            foreach( var tId in tNodeToDeselect ) SelectedNodes.Remove( tId );
+            foreach( var tId in nodeToSelect ) SelectedNodes.Add( tId );
+            foreach( var tId in nodeToDeselect ) SelectedNodes.Remove( tId );
 
             // Bring to focus (only get the top node)
-            if( tNodeToFocus.Count != 0 ) {
-                var zFocusNode = tNodeToFocus.Pop();
+            if( nodeToFocus.Count != 0 ) {
+                var zFocusNode = nodeToFocus.Pop();
                 if( zFocusNode != null ) {
                     NodeOrder.Remove( zFocusNode );
                     NodeOrder.AddLast( zFocusNode );
                 }
             }
-            if( pInputPayload.IsMouseRmb ) PendingConnection = null;
+            if( inputPayload.IsMouseRmb ) PendingConnection = null;
 
             // Capture drag's first click. State Body or Handle can only be accessed from state None.
-            if( pInputPayload.IsMouseLmb ) FirstClickInDrag = FirstClickType.None;
-            else if( pInputPayload.IsMouseLmbDown && FirstClickInDrag == FirstClickType.None && tFirstClickScanRes != FirstClickType.None )
-                FirstClickInDrag = tFirstClickScanRes;
+            if( inputPayload.IsMouseLmb ) FirstClickInDrag = FirstClickType.None;
+            else if( inputPayload.IsMouseLmbDown && FirstClickInDrag == FirstClickType.None && firstClickScanRes != FirstClickType.None )
+                FirstClickInDrag = firstClickScanRes;
 
-            if( !pCanvasDrawFlag.HasFlag( CanvasDrawFlags.NoInteract )
-                && pInputPayload.IsMouseLmb
-                && ( !tIsAnyNodeHandleClicked && ( pInputPayload.LmbDragDelta == null ) )
-                && !pInputPayload.IsALmbDragRelease
-                && !tIsAnySelectedNodeInteracted
-                && !tIsAnySlotPressed ) {
+            if( !canvasDrawFlag.HasFlag( CanvasDrawFlags.NoInteract )
+                && inputPayload.IsMouseLmb
+                && ( !isAnyNodeHandleClicked && ( inputPayload.LmbDragDelta == null ) )
+                && !inputPayload.IsALmbDragRelease
+                && !isAnySelectedNodeInteracted
+                && !isAnySlotPressed ) {
                 SelectedNodes.Clear();
             }
 
 
             // Draw selectArea
-            if( !pCanvasDrawFlag.HasFlag( CanvasDrawFlags.NoInteract ) && tSelectScreenArea != null ) {
+            if( !canvasDrawFlag.HasFlag( CanvasDrawFlags.NoInteract ) && selectScreenArea != null ) {
                 ImGui.GetForegroundDrawList().AddRectFilled(
-                    tSelectScreenArea.Start, tSelectScreenArea.End,
+                    selectScreenArea.Start, selectScreenArea.End,
                     ImGui.ColorConvertFloat4ToU32( NodeUtils.AdjustTransparency( NodeUtils.Colors.NodeFg, 0.5f ) ) );
             }
 
-            if( !pCanvasDrawFlag.HasFlag( CanvasDrawFlags.NoInteract ) ) {
+            if( !canvasDrawFlag.HasFlag( CanvasDrawFlags.NoInteract ) ) {
                 // Drag selected node
                 if( NodeBeingDragged
-                    && pInputPayload.LmbDragDelta.HasValue
-                    && !pCanvasDrawFlag.HasFlag( CanvasDrawFlags.NoNodeDrag ) ) {
+                    && inputPayload.LmbDragDelta.HasValue
+                    && !canvasDrawFlag.HasFlag( CanvasDrawFlags.NoNodeDrag ) ) {
                     foreach( var id in SelectedNodes ) {
                         Map.MoveNodeRelaPos(
                             id,
-                            pInputPayload.LmbDragDelta.Value,
+                            inputPayload.LmbDragDelta.Value,
                             Config.Scaling );
                     }
-                    pCanvasDrawFlag |= CanvasDrawFlags.StateNodeDrag;
+                    canvasDrawFlag |= CanvasDrawFlags.StateNodeDrag;
                 }
                 // Snap if available
                 else if( !NodeBeingDragged
                          && LastSnapDelta != null
-                         && ( !pCanvasDrawFlag.HasFlag( CanvasDrawFlags.NoNodeDrag ) || !pCanvasDrawFlag.HasFlag( CanvasDrawFlags.NoNodeSnap ) ) ) {
+                         && ( !canvasDrawFlag.HasFlag( CanvasDrawFlags.NoNodeDrag ) || !canvasDrawFlag.HasFlag( CanvasDrawFlags.NoNodeSnap ) ) ) {
                     foreach( var id in SelectedNodes ) {
                         Map.MoveNodeRelaPos(
                             id,
@@ -536,15 +536,15 @@ namespace VfxEditor.Ui.NodeGraphViewer.Canvas {
                             Config.Scaling );
                     }
                     LastSnapDelta = null;
-                    pCanvasDrawFlag |= CanvasDrawFlags.StateNodeDrag;
+                    canvasDrawFlag |= CanvasDrawFlags.StateNodeDrag;
                 }
                 // Process input on canvas
-                if( !pCanvasDrawFlag.HasFlag( CanvasDrawFlags.NoCanvasInteraction )
-                    && !pCanvasDrawFlag.HasFlag( CanvasDrawFlags.NoCanvasDrag )
-                    && !tIsAnyNodeClicked
+                if( !canvasDrawFlag.HasFlag( CanvasDrawFlags.NoCanvasInteraction )
+                    && !canvasDrawFlag.HasFlag( CanvasDrawFlags.NoCanvasDrag )
+                    && !isAnyNodeClicked
                     && FirstClickInDrag == FirstClickType.None
                     && SelectAreaPosition == null ) {
-                    pCanvasDrawFlag |= ProcessInputOnCanvas( pInputPayload, pCanvasDrawFlag );
+                    canvasDrawFlag |= ProcessInputOnCanvas( inputPayload, canvasDrawFlag );
                 }
             }
 
@@ -559,10 +559,10 @@ namespace VfxEditor.Ui.NodeGraphViewer.Canvas {
             }
 
             // First frame after lmb down. Leave this at the bottom (end of frame drawing).
-            if( pInputPayload.IsMouseLmb ) IsFirstFrameAfterLmbDown = true;
-            else if( pInputPayload.IsMouseLmbDown ) IsFirstFrameAfterLmbDown = false;
+            if( inputPayload.IsMouseLmb ) IsFirstFrameAfterLmbDown = true;
+            else if( inputPayload.IsMouseLmbDown ) IsFirstFrameAfterLmbDown = false;
 
-            return pCanvasDrawFlag;
+            return canvasDrawFlag;
         }
 
         public enum FirstClickType {
@@ -578,7 +578,7 @@ namespace VfxEditor.Ui.NodeGraphViewer.Canvas {
             public bool IsReqqingClearSelect = false;
             public bool IsEscapingMultiselect = false;
             public FirstClickType FirstClick = FirstClickType.None;
-            public CanvasDrawFlags CDFRes = CanvasDrawFlags.None;
+            public CanvasDrawFlags DrawFlags = CanvasDrawFlags.None;
             public bool ReadClicks = false;
             public NodeInputProcessResult() { }
         }

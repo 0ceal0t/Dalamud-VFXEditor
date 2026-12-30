@@ -83,8 +83,8 @@ namespace VfxEditor.Ui.NodeGraphViewer {
                                     Plugin.Configuration.NodeGraphGridSnapProximity,
                                     tInputPayload,
                                     pDrawList,
-                                    pSnapData: pSnapData,
-                                    pCanvasDrawFlag: ( ImGui.IsWindowFocused( ImGuiFocusedFlags.ChildWindows ) && ( IsMouseHoldingViewer || tIsWithinViewer ) )
+                                    snapData: pSnapData,
+                                    canvasDrawFlag: ( ImGui.IsWindowFocused( ImGuiFocusedFlags.ChildWindows ) && ( IsMouseHoldingViewer || tIsWithinViewer ) )
                                                      ? CanvasDrawFlags.None
                                                      : CanvasDrawFlags.NoInteract
                                     );

@@ -15,20 +15,20 @@ namespace VfxEditor.Ui.NodeGraphViewer.Canvas {
             Y.Add( pos.Y );
         }
         public Vector2 GetClosestSnapPos( Vector2 currPos, float proximity ) {
-            var tXClosest = NodeUtils.GetClosestItem( currPos.X, X );
-            var tYClosest = NodeUtils.GetClosestItem( currPos.Y, Y );
-            var x = tXClosest ?? currPos.X;
+            var xClosest = NodeUtils.GetClosestItem( currPos.X, X );
+            var yClosest = NodeUtils.GetClosestItem( currPos.Y, Y );
+            var x = xClosest ?? currPos.X;
             if( Math.Abs( x - currPos.X ) > proximity ) {
                 x = currPos.X;
                 LastClosestSnapX = null;
             }
-            else if( tXClosest.HasValue ) LastClosestSnapX = x;
-            var y = tYClosest ?? currPos.Y;
+            else if( xClosest.HasValue ) LastClosestSnapX = x;
+            var y = yClosest ?? currPos.Y;
             if( Math.Abs( y - currPos.Y ) > proximity ) {
                 y = currPos.Y;
                 LastClosestSnapY = null;
             }
-            else if( tYClosest.HasValue ) LastClosestSnapY = y;
+            else if( yClosest.HasValue ) LastClosestSnapY = y;
             return new( x, y );
         }
     }

@@ -73,21 +73,21 @@ namespace VfxEditor.Ui.NodeGraphViewer.Nodes {
         }
 
         public bool CheckPosWithin( Vector2 nodeOSP, float canvasScaling, Vector2 screenPos ) {
-            var tNodeSize = GetSizeScaled( canvasScaling );
-            Area tArea = new( nodeOSP, tNodeSize );
-            return tArea.CheckPosIsWithin( screenPos );
+            var nodeSize = GetSizeScaled( canvasScaling );
+            Area area = new( nodeOSP, nodeSize );
+            return area.CheckPosIsWithin( screenPos );
         }
 
         public bool CheckWithinHandle( Vector2 nodePosition, float canvasScaling, Vector2 screenPos ) {
-            var tNodeSize = GetHandleSize() * canvasScaling;
-            Area tArea = new( nodePosition, tNodeSize );
-            return tArea.CheckPosIsWithin( screenPos );
+            var nodeSize = GetHandleSize() * canvasScaling;
+            Area area = new( nodePosition, nodeSize );
+            return area.CheckPosIsWithin( screenPos );
         }
 
         public bool CheckAreaIntersect( Vector2 nodeOSP, float canvasScaling, Area screenArea ) {
-            var tNodeSize = GetSizeScaled( canvasScaling );
-            Area tArea = new( nodeOSP, tNodeSize );
-            return tArea.CheckAreaIntersect( screenArea );
+            var nodeSize = GetSizeScaled( canvasScaling );
+            Area area = new( nodeOSP, nodeSize );
+            return area.CheckAreaIntersect( screenArea );
         }
     }
 }
