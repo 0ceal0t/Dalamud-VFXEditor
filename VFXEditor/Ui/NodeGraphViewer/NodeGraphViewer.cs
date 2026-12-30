@@ -14,6 +14,7 @@ namespace VfxEditor.Ui.NodeGraphViewer {
 
         private const float UtilsBarHeight = 30f;
 
+        private readonly MouseDragState DragState = new();
         private bool IsMouseHoldingViewer = false;
         private bool IsShowingRulerText = false;
         private DateTime? RulerTextLastAppear = null;
@@ -57,11 +58,13 @@ namespace VfxEditor.Ui.NodeGraphViewer {
         }
 
         private void DrawGraph( Area pGraphArea, ImDrawListPtr pDrawList, HashSet<ImGuiKey> pExtraKeyboardInputs = null ) {
-            ImGui.BeginChild(
-                "nodegraphviewer",
-                pGraphArea.Size,
-                border: true,
-                ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse | ImGuiWindowFlags.NoMove );
+            using( var padding = ImRaii.PushStyle( ImGuiStyleVar.WindowPadding, Vector2.Zero ) ) {
+                ImGui.BeginChild(
+                    "nodegraphviewer",
+                    pGraphArea.Size,
+                    border: true,
+                    ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse | ImGuiWindowFlags.NoMove );
+            }
             pDrawList.PushClipRect( pGraphArea.Start, pGraphArea.End, true );
 
             var tSnapData = DrawGraphBg( pGraphArea, Canvas.GetBaseOffset(), Canvas.GetScaling() );
@@ -77,7 +80,7 @@ namespace VfxEditor.Ui.NodeGraphViewer {
             ImGui.SetCursorScreenPos( pGraphArea.Start );
 
             // check if mouse within viewer, and if mouse is holding on viewer.
-            InputPayload tInputPayload = new();
+            InputPayload tInputPayload = new( DragState );
             tInputPayload.CaptureInput( pExtraKeyboardInputs: pExtraKeyboardInputs );
             var tIsWithinViewer = pGraphArea.CheckPosIsWithin( tInputPayload.MousePos );
             IsMouseHoldingViewer = tInputPayload.IsMouseLmbDown && ( tIsWithinViewer || IsMouseHoldingViewer );
