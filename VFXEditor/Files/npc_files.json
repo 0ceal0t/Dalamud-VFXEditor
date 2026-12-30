@@ -7281,6 +7281,7 @@
             "chara/demihuman/d1072/animation/a0104/bt_common/resident/event.pap",
             "chara/demihuman/d1072/animation/a0104/bt_common/resident/idle.pap",
             "chara/demihuman/d1072/animation/f0000/nonresident/angry_cl.pap",
+            "chara/demihuman/d1072/animation/f0000/nonresident/bad.pap",
             "chara/demihuman/d1072/animation/f0000/nonresident/bizsmile.pap",
             "chara/demihuman/d1072/animation/f0000/nonresident/complain.pap",
             "chara/demihuman/d1072/animation/f0000/nonresident/cry.pap",
@@ -9125,6 +9126,8 @@
             "vfx/monster/m0012/eff/m012sp_20c0d1.avfx",
             "vfx/monster/m0012/eff/m012sp_35c0b2.avfx",
             "vfx/monster/m0012/eff/m012sp_36c0b2.avfx",
+            "vfx/monster/m0012/eff/m012sp_37c0b2.avfx",
+            "vfx/monster/m0012/eff/m012sp_37t0b2.avfx",
             "vfx/monster/m0012/eff/m012sp_38c0b2.avfx",
             "vfx/monster/m0012/eff/m012sp_38t0b2.avfx"
         ]
@@ -9781,6 +9784,7 @@
             "chara/monster/m0025/animation/a0001/bt_common/mon_sp/m0025/mon_sp006.pap",
             "chara/monster/m0025/animation/a0001/bt_common/mon_sp/m0025/mon_sp007.pap",
             "chara/monster/m0025/animation/a0001/bt_common/mon_sp/m0025/mon_sp008.pap",
+            "chara/monster/m0025/animation/a0001/bt_common/mon_sp/m0025/mon_sp009.pap",
             "chara/monster/m0025/animation/a0001/bt_common/mon_sp/m0025/mon_sp012.pap",
             "chara/monster/m0025/animation/a0001/bt_common/mon_sp/m0025/mon_sp014.pap",
             "chara/monster/m0025/animation/a0001/bt_common/mon_sp/m0025/mon_sp015.pap",
@@ -25337,7 +25341,8 @@
             "vfx/monster/m0237/eff/m0237sp_03t0s.avfx",
             "vfx/monster/m0237/eff/m0237sp_03t1s.avfx",
             "vfx/monster/m0237/eff/m0237sp_04c0s.avfx",
-            "vfx/monster/m0237/eff/m0237sp_04t0s.avfx"
+            "vfx/monster/m0237/eff/m0237sp_04t0s.avfx",
+            "vfx/monster/m0237/eff/m0237sp_11c0r1.avfx"
         ]
     },
     "m0238": {
@@ -45344,8 +45349,16 @@
             "chara/monster/m0678/animation/a0001/bt_common/mon_sp/m0678/mon_sp005.pap",
             "chara/monster/m0678/animation/a0001/bt_common/mon_sp/m0678/mon_sp006.pap",
             "chara/monster/m0678/animation/a0001/bt_common/mon_sp/m0678/mon_sp007.pap",
+            "chara/monster/m0678/animation/a0001/bt_common/mon_sp/m0678/mon_sp008.pap",
             "chara/monster/m0678/animation/a0001/bt_common/mon_sp/m0678/mon_sp010.pap",
+            "chara/monster/m0678/animation/a0001/bt_common/mon_sp/m0678/mon_sp011.pap",
+            "chara/monster/m0678/animation/a0001/bt_common/mon_sp/m0678/mon_sp014.pap",
+            "chara/monster/m0678/animation/a0001/bt_common/mon_sp/m0678/mon_sp015.pap",
             "chara/monster/m0678/animation/a0001/bt_common/mon_sp/m0678/mon_sp016.pap",
+            "chara/monster/m0678/animation/a0001/bt_common/mon_sp/m0678/mon_sp017.pap",
+            "chara/monster/m0678/animation/a0001/bt_common/mon_sp/m0678/mon_sp018.pap",
+            "chara/monster/m0678/animation/a0001/bt_common/mon_sp/m0678/mon_sp019.pap",
+            "chara/monster/m0678/animation/a0001/bt_common/mon_sp/m0678/mon_sp020.pap",
             "chara/monster/m0678/animation/a0001/bt_common/mon_sp/m0678/show/mon_sp001.pap",
             "chara/monster/m0678/animation/a0001/bt_common/resident/monster.pap",
             "chara/monster/m0678/animation/a0001/bt_common/warp/warp_end.pap",
@@ -45377,6 +45390,7 @@
             "chara/action/mon_sp/m0678/mon_sp008.tmb",
             "chara/action/mon_sp/m0678/mon_sp009.tmb",
             "chara/action/mon_sp/m0678/mon_sp010.tmb",
+            "chara/action/mon_sp/m0678/mon_sp011.tmb",
             "chara/action/mon_sp/m0678/mon_sp012.tmb",
             "chara/action/mon_sp/m0678/mon_sp013.tmb",
             "chara/action/mon_sp/m0678/mon_sp014.tmb",
@@ -48757,6 +48771,9 @@
             "vfx/monster/m0771/eff/m0771sp_004c0c.avfx",
             "vfx/monster/m0771/eff/m0771sp_004c1c.avfx",
             "vfx/monster/m0771/eff/m0771sp_004c2c.avfx",
+            "vfx/monster/m0771/eff/m0771sp_004t0c.avfx",
+            "vfx/monster/m0771/eff/m0771sp_004t1c.avfx",
+            "vfx/monster/m0771/eff/m0771sp_004t2c.avfx",
             "vfx/monster/m0771/eff/m0771sp_005c0c.avfx",
             "vfx/monster/m0771/eff/m0771sp_006c0c.avfx",
             "vfx/monster/m0771/eff/m0771sp_008c0c.avfx",
@@ -52199,6 +52216,7 @@
             "chara/monster/m0856/animation/a0001/bt_common/mon_sp/m0856/mon_sp020.pap",
             "chara/monster/m0856/animation/a0001/bt_common/resident/monster.pap",
             "chara/monster/m0856/animation/f0000/nonresident/bossy.pap",
+            "chara/monster/m0856/animation/f0000/nonresident/laugh_cl.pap",
             "chara/monster/m0856/animation/f0000/nonresident/praise.pap",
             "chara/monster/m0856/animation/f0000/nonresident/smile.pap",
             "chara/monster/m0856/animation/f0000/resident/face.pap"
@@ -59200,6 +59218,8 @@
             "chara/monster/m7104/animation/a0001/bt_common/mon_sp/m7104/mon_sp002.pap",
             "chara/monster/m7104/animation/a0001/bt_common/mon_sp/m7104/mon_sp003.pap",
             "chara/monster/m7104/animation/a0001/bt_common/mon_sp/m7104/mon_sp004.pap",
+            "chara/monster/m7104/animation/a0001/bt_common/mon_sp/m7104/mon_sp005.pap",
+            "chara/monster/m7104/animation/a0001/bt_common/mon_sp/m7104/mon_sp006.pap",
             "chara/monster/m7104/animation/a0001/bt_common/resident/monster.pap",
             "chara/monster/m7104/animation/a0001/bt_common/specialpop/specialpop.pap"
         ],
@@ -63227,6 +63247,13 @@
             "chara/monster/m8512/animation/a0001/bt_common/event_base/event_base_caution.pap",
             "chara/monster/m8512/animation/a0001/bt_common/event_base/event_base_idle4.pap",
             "chara/monster/m8512/animation/a0001/bt_common/resident/monster.pap"
+        ],
+        "tmb": [],
+        "vfx": []
+    },
+    "m8513": {
+        "pap": [
+            "chara/monster/m8513/animation/a0001/bt_common/resident/monster.pap"
         ],
         "tmb": [],
         "vfx": []
