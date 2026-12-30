@@ -160,8 +160,6 @@ namespace VfxEditor.Data {
         public Vector4 NodeGraphGridColor = UiUtils.RgbatoVec4( 165, 165, 165, 80 );
         public Vector4 NodeGraphNodeColor = UiUtils.RgbatoVec4( 49, 48, 49, 255 );
         public Vector4 NodeGraphOutlineColor = UiUtils.RgbatoVec4( 148, 121, 74, 255 );
-        public Vector4 NodeGraphEdgeColor = UiUtils.RgbatoVec4( 148, 121, 74, 255 );
-        public Vector4 NodeGraphNodeEdgeHighlight = UiUtils.RgbatoVec4( 246, 132, 118, 255 );
         public Vector4 NodeGraphSnapline = UiUtils.RgbatoVec4( 148, 121, 74, 255 );
 
         public float NodeGraphEdgeThickness = 2;
@@ -406,9 +404,7 @@ namespace VfxEditor.Data {
             using var child = ImRaii.Child( "NodeGraph" );
 
             if( ImGui.ColorEdit4( "Node Background Color", ref NodeGraphNodeColor, ImGuiColorEditFlags.NoAlpha ) ) Save();
-            if( ImGui.ColorEdit4( "Node Outline Color", ref NodeGraphOutlineColor, ImGuiColorEditFlags.NoAlpha ) ) Save();
-            if( ImGui.ColorEdit4( "Edge Color", ref NodeGraphEdgeColor, ImGuiColorEditFlags.NoAlpha ) ) Save();
-            if( ImGui.ColorEdit4( "Edge Highlight Color", ref NodeGraphNodeEdgeHighlight, ImGuiColorEditFlags.NoAlpha ) ) Save();
+            if( ImGui.ColorEdit4( "Selected Node Outline Color", ref NodeGraphOutlineColor, ImGuiColorEditFlags.NoAlpha ) ) Save();
             if( ImGui.ColorEdit4( "Grid Color", ref NodeGraphGridColor, ImGuiColorEditFlags.NoAlpha ) ) Save();
             if( ImGui.ColorEdit4( "Snap Line Color", ref NodeGraphSnapline, ImGuiColorEditFlags.NoAlpha ) ) Save();
 

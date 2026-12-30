@@ -42,7 +42,6 @@ namespace VfxEditor.Formats.AvfxFormat.Views.Graph {
         public static void SetStyle( NodeStyle style, AvfxNode item ) {
             style.AccentColor = ImGui.ColorConvertU32ToFloat4( item.GraphColor );
             style.HandleOpacity = (0.8f, 1f); // the color shows which type of node it is
-            style.SlotOpacity = (0.8f, 1f);
         }
 
         // The inputs depend on the item, which isn't set yet when this is called. See Update()

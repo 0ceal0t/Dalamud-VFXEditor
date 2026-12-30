@@ -56,8 +56,6 @@ namespace VfxEditor.Ui.NodeGraphViewer.Utils {
             public static Vector4 NodeBg => Plugin.Configuration.NodeGraphNodeColor;
             public static Vector4 NodeFg => Plugin.Configuration.NodeGraphOutlineColor;
             public static Vector4 Grid => Plugin.Configuration.NodeGraphGridColor;
-            public static Vector4 NodeEdge => Plugin.Configuration.NodeGraphEdgeColor;
-            public static Vector4 NodeEdgeHighlight => Plugin.Configuration.NodeGraphNodeEdgeHighlight;
             public static Vector4 SnapLine => Plugin.Configuration.NodeGraphSnapline;
         }
     }

@@ -42,9 +42,9 @@ namespace VfxEditor.Ui.NodeGraphViewer.Nodes {
 
         public bool IsUnconnected() => GetConnections().Count == 0;
 
-        protected virtual Vector4? GetColor() => null;
+        public virtual Vector4 GetColor() => Node.Style.AccentColor;
 
-        public void Draw( ImDrawListPtr drawList, Vector2 position, float scaling, bool selected, Slot pending, out Slot _pending ) {
+        public void Draw( ImDrawListPtr drawList, Vector2 position, float scaling, Slot pending, out Slot _pending ) {
             var slotActive = pending == this;
             _pending = pending;
 
@@ -54,7 +54,7 @@ namespace VfxEditor.Ui.NodeGraphViewer.Nodes {
 
             if( scaling >= MinLabelScale ) DrawLabel( drawList, position, scaling );
 
-            NodeDrawing.DrawSlot( drawList, position, GetColor() ?? Node.Style.AccentColor, Node.Style, selected, hovered, slotActive );
+            NodeDrawing.DrawSlot( drawList, position, GetColor(), hovered || slotActive );
         }
 
         private void DrawLabel( ImDrawListPtr drawList, Vector2 position, float scaling ) {

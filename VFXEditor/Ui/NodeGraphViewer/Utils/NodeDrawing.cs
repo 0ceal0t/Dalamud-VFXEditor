@@ -33,35 +33,37 @@ namespace VfxEditor.Ui.NodeGraphViewer.Utils {
             }
         }
 
-        public static void DrawNode( ImDrawListPtr drawList, Vector2 start, Vector2 end, float scaling, NodeStyle style, bool selected ) {
+        public static void DrawNode( ImDrawListPtr drawList, Vector2 start, Vector2 end, float scaling, bool selected ) {
             // outline
-            drawList.AddRect( start, end, GetColor( style.ColorFg, selected ? 0.7f : 0.2f ), 1, ImDrawFlags.None, ( selected ? 6.5f : 4f ) * scaling );
+            if( selected ) drawList.AddRect( start, end, GetColor( NodeUtils.Colors.NodeFg, 0.7f ), 1, ImDrawFlags.None, 6.5f * scaling );
+            else drawList.AddRectFilled( start - Vector2.One, end + Vector2.One, 0xFF000000 );
             // backdrop
-            drawList.AddRectFilled( start, end, ImGui.ColorConvertFloat4ToU32( style.ColorBg ) );
+            drawList.AddRectFilled( start, end, ImGui.ColorConvertFloat4ToU32( NodeUtils.Colors.NodeBg ) );
         }
 
         // Shrinks towards the node and fades out as the percent goes from 0 to 1
-        public static void DrawFocus( ImDrawListPtr drawList, Vector2 start, Vector2 end, NodeStyle style, float percent ) {
+        public static void DrawFocus( ImDrawListPtr drawList, Vector2 start, Vector2 end, float percent ) {
             var remaining = 1f - percent;
             var padding = new Vector2( FocusPadding * remaining );
-            drawList.AddRect( start - padding, end + padding, GetColor( style.ColorFg, remaining ), 0, ImDrawFlags.None, 2f );
+            drawList.AddRect( start - padding, end + padding, GetColor( NodeUtils.Colors.NodeFg, remaining ), 0, ImDrawFlags.None, 2f );
         }
 
         public static void DrawHandle( ImDrawListPtr drawList, Vector2 start, Vector2 end, NodeStyle style, bool selected ) =>
             drawList.AddRectFilled( start, end, GetColor( style.AccentColor, selected ? style.HandleOpacity.Selected : style.HandleOpacity.Normal ) );
 
-        public static void DrawSlot( ImDrawListPtr drawList, Vector2 position, Vector4 color, NodeStyle style, bool selected, bool hovered = false, bool active = false ) {
-            var enlarged = hovered || active;
+        public static void DrawSlot( ImDrawListPtr drawList, Vector2 position, Vector4 color, bool enlarged = false ) {
             var innerRadius = Slot.SlotRadius * ( enlarged ? 2.5f : 1 );
-            drawList.AddCircleFilled( position, Slot.SlotRadius * ( enlarged ? 2f : 1 ), GetColor( style.ColorFg, ( selected || enlarged ) ? 1f : 0.7f ) );
-            drawList.AddCircleFilled( position, innerRadius * 0.7f, ImGui.ColorConvertFloat4ToU32( style.ColorBg ) );
-            drawList.AddCircleFilled( position, innerRadius * 0.5f, GetColor( color, ( selected || active ) ? style.SlotOpacity.Selected : style.SlotOpacity.Normal ) );
+            drawList.AddCircleFilled( position, Slot.SlotRadius * ( enlarged ? 2f : 1 ), 0xFF000000 );
+            drawList.AddCircleFilled( position, innerRadius * 0.7f, GetColor( color, 1f ) );
         }
 
-        public static void DrawEdge( ImDrawListPtr drawList, Vector2 start, Vector2 end, uint color, float thickness ) {
+        public static void DrawEdge( ImDrawListPtr drawList, Vector2 start, Vector2 end, Vector4 color, bool highlighted = false ) {
+            var thickness = Plugin.Configuration.NodeGraphEdgeThickness * ( highlighted ? 1.4f : 1f );
             var midX = start.X + ( end.X - start.X ) * 0.5f;
-            drawList.AddBezierCubic( start, new( midX, start.Y ), new( midX, end.Y ), end, color, thickness );
+            drawList.AddBezierCubic( start, new( midX, start.Y ), new( midX, end.Y ), end, GetEdgeColor( color, highlighted ), thickness );
         }
+
+        public static uint GetEdgeColor( Vector4 color, bool highlighted = false ) => GetColor( color, highlighted ? 1f : 0.7f );
 
         public static uint GetColor( Vector4 color, float transparency ) => ImGui.ColorConvertFloat4ToU32( NodeUtils.AdjustTransparency( color, transparency ) );
     }

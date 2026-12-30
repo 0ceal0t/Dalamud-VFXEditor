@@ -57,21 +57,13 @@ namespace VfxEditor.Ui.NodeGraphViewer.Nodes {
             Slot source,
             Slot target,
             bool highlighted,
-            bool highlightedNegative,
             ref (Slot, Slot) slotPopup
             ) {
             var anchorPosition = sourcePos + ( targetPos - sourcePos ) * 0.5f;
             var anchorHovered = source.HasPopup && DrawEdgeAnchor( anchorPosition, source, target, ref slotPopup );
-            var color = ( highlightedNegative && !highlighted ) ? NodeUtils.Colors.NodeEdgeHighlight : NodeUtils.Colors.NodeEdge;
-            var thickness = Plugin.Configuration.NodeGraphEdgeThickness;
+            var color = target.GetColor();
 
-            NodeDrawing.DrawEdge(
-                drawList,
-                sourcePos,
-                targetPos,
-                NodeDrawing.GetColor( color, highlighted || highlightedNegative ? ( highlightedNegative ? 0.55f : 1 ) : 0.5f ),
-                ( highlighted || highlightedNegative ) ? thickness * 1.4f : thickness
-            );
+            NodeDrawing.DrawEdge( drawList, sourcePos, targetPos, color, highlighted );
 
             if( !source.HasPopup ) return;
             drawList.AddCircleFilled( anchorPosition, EdgeAnchorSize * ( anchorHovered ? 0.6f : 0.4f ), ImGui.ColorConvertFloat4ToU32( NodeUtils.AdjustTransparency( color, anchorHovered ? 0.5f * 1.25f : 0.5f ) ) );
@@ -186,8 +178,8 @@ namespace VfxEditor.Ui.NodeGraphViewer.Nodes {
                 ImGui.EndChild();
             }
 
-            NodeDrawing.DrawNode( drawList, nodePos, endPosition, canvasScaling, Style, selected );
-            if( focusPercent >= 0f && focusPercent <= 1f ) NodeDrawing.DrawFocus( drawList, nodePos, endPosition, Style, focusPercent );
+            NodeDrawing.DrawNode( drawList, nodePos, endPosition, canvasScaling, selected );
+            if( focusPercent >= 0f && focusPercent <= 1f ) NodeDrawing.DrawFocus( drawList, nodePos, endPosition, focusPercent );
 
             NodeUtils.PushFontScale( canvasScaling );
             ImGui.PushClipRect( nodePos, endPosition, true );
@@ -200,8 +192,8 @@ namespace VfxEditor.Ui.NodeGraphViewer.Nodes {
 
             ImGui.SetCursorScreenPos( cursor );
 
-            foreach( var slot in Inputs ) slot.Draw( drawList, slot.GetSlotPosition( nodePos, canvasScaling ), canvasScaling, selected, connection, out connection );
-            foreach( var slot in Outputs ) slot.Draw( drawList, slot.GetSlotPosition( nodePos, canvasScaling ), canvasScaling, selected, connection, out connection );
+            foreach( var slot in Inputs ) slot.Draw( drawList, slot.GetSlotPosition( nodePos, canvasScaling ), canvasScaling, connection, out connection );
+            foreach( var slot in Outputs ) slot.Draw( drawList, slot.GetSlotPosition( nodePos, canvasScaling ), canvasScaling, connection, out connection );
 
             _connection = connection;
         }

@@ -288,8 +288,7 @@ namespace VfxEditor.Ui.NodeGraphViewer.Canvas {
                             endPos,
                             slot,
                             connection,
-                            SelectedNodes.Contains( parentNode ),
-                            SelectedNodes.Contains( node ),
+                            SelectedNodes.Contains( parentNode ) || SelectedNodes.Contains( node ),
                             ref SlotPopup
                         );
                     }
@@ -320,7 +319,7 @@ namespace VfxEditor.Ui.NodeGraphViewer.Canvas {
                 // Draw conn tether to cursor
                 if( PendingConnection?.Node == node ) {
                     var startPos = PendingConnection.GetSlotPosition( position, Config.Scaling );
-                    NodeDrawing.DrawEdge( drawList, startPos, mousePos, ImGui.ColorConvertFloat4ToU32( NodeUtils.Colors.NodeEdge ), 1f );
+                    NodeDrawing.DrawEdge( drawList, startPos, mousePos, PendingConnection.GetColor() );
                 }
             }
             return isSlotPressed;

@@ -58,10 +58,8 @@ namespace VfxEditor.Formats.AvfxFormat.Nodes {
             NodeDrawing.DrawGrid( drawList, new( canvasTopLeft, Size ), origin, 1f );
             drawList.AddRect( canvasTopLeft, canvasBottomRight, ImGui.GetColorU32( ImGuiCol.Border ) );
 
-            var edgeColor = NodeDrawing.GetColor( NodeUtils.Colors.NodeEdge, 0.5f );
-            var edgeThickness = Plugin.Configuration.NodeGraphEdgeThickness;
-
-            foreach( var item in Node.Graph.Graph.Values ) {
+            foreach( var (node, item) in Node.Graph.Graph ) {
+                var edgeColor = ImGui.ColorConvertU32ToFloat4( node.GraphColor );
                 var start = origin + GetPos( item ) + OutputOffset;
                 foreach( var next in item.Next ) {
                     var nextItem = Node.Graph.Graph[next];
@@ -69,9 +67,9 @@ namespace VfxEditor.Formats.AvfxFormat.Nodes {
 
                     if( nextItem.Level - item.Level > 1 && nextItem.Level2 == item.Level2 ) { // go around the nodes in between
                         var diff = end.X - start.X;
-                        drawList.AddBezierCubic( start, start + new Vector2( diff * 0.1f, 50 ), start + new Vector2( diff * 0.9f, 50 ), end, edgeColor, edgeThickness );
+                        drawList.AddBezierCubic( start, start + new Vector2( diff * 0.1f, 50 ), start + new Vector2( diff * 0.9f, 50 ), end, NodeDrawing.GetEdgeColor( edgeColor ), Plugin.Configuration.NodeGraphEdgeThickness );
                     }
-                    else NodeDrawing.DrawEdge( drawList, start, end, edgeColor, edgeThickness );
+                    else NodeDrawing.DrawEdge( drawList, start, end, edgeColor );
                 }
             }
 
@@ -80,7 +78,7 @@ namespace VfxEditor.Formats.AvfxFormat.Nodes {
                 var current = node == Node;
 
                 AvfxGraphNode.SetStyle( Style, node );
-                NodeDrawing.DrawNode( drawList, pos, pos + BoxSize, 1f, Style, current );
+                NodeDrawing.DrawNode( drawList, pos, pos + BoxSize, 1f, current );
                 NodeDrawing.DrawHandle( drawList, pos, pos + BoxSize, Style, current );
 
                 drawList.AddText( pos + TextOffset, ImGui.GetColorU32( ImGuiCol.Text ), TrimText( node.GetText() ) );
@@ -88,13 +86,13 @@ namespace VfxEditor.Formats.AvfxFormat.Nodes {
                 var buttonPos = pos + new Vector2( BoxSize.X - 22, TextOffset.Y + 3 );
                 var buttonOver = ImGui.IsMouseHoveringRect( canvasTopLeft, canvasBottomRight ) && ImGui.IsMouseHoveringRect( buttonPos, buttonPos + new Vector2( 20 ) );
 
-                drawList.AddText( UiBuilder.IconFont, 12, buttonPos, buttonOver ? ImGui.ColorConvertFloat4ToU32( Style.ColorBg ) : 0xFFFFFFFF, FontAwesomeIcon.Share.ToIconString() );
+                drawList.AddText( UiBuilder.IconFont, 12, buttonPos, buttonOver ? ImGui.ColorConvertFloat4ToU32( NodeUtils.Colors.NodeBg ) : 0xFFFFFFFF, FontAwesomeIcon.Share.ToIconString() );
                 if( buttonOver && ImGui.IsMouseClicked( ImGuiMouseButton.Left ) && ImGui.IsItemFocused() ) {
                     File.SelectItem( node ); // navigate to node
                 }
 
-                if( item.Level > 0 ) NodeDrawing.DrawSlot( drawList, pos + InputOffset, Style.AccentColor, Style, current );
-                if( item.Next.Count > 0 ) NodeDrawing.DrawSlot( drawList, pos + OutputOffset, Style.AccentColor, Style, current );
+                if( item.Level > 0 ) NodeDrawing.DrawSlot( drawList, pos + InputOffset, Style.AccentColor );
+                if( item.Next.Count > 0 ) NodeDrawing.DrawSlot( drawList, pos + OutputOffset, Style.AccentColor );
             }
 
             // HOW ABOUT DRAGGING THE VIEW?
