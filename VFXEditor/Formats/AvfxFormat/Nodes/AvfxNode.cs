@@ -1,8 +1,10 @@
+using Dalamud.Bindings.ImGui;
 using System.Collections.Generic;
 using System.Numerics;
 using VfxEditor.Formats.AvfxFormat.Nodes.Select;
 using VfxEditor.Formats.AvfxFormat.Workspace;
 using VfxEditor.Ui.Interfaces;
+using VfxEditor.Ui.NodeGraphViewer.Nodes;
 
 namespace VfxEditor.Formats.AvfxFormat.Nodes {
     public abstract class AvfxNode : AvfxWorkspaceItem, IWorkspacePositionItem {
@@ -60,7 +62,6 @@ namespace VfxEditor.Formats.AvfxFormat.Nodes {
             return false;
         }
 
-        // Graphs display the parents of a node, so all of the children are outdated as well
         public void GraphOutdated() => GraphOutdated( [] );
 
         private void GraphOutdated( HashSet<AvfxNode> visited ) {
@@ -72,5 +73,9 @@ namespace VfxEditor.Formats.AvfxFormat.Nodes {
         public Vector2? GetPosition() => File.GraphView.Graph.GetPosition( this ) ?? SavedPosition;
 
         public void SetPosition( Vector2? position ) => SavedPosition = position;
+
+        public virtual void DrawNodeBody( ImDrawListPtr drawList, float canvasScaling, Vector2 nodePos, Vector2 nodeSize, NodeStyle style ) { }
+
+        public virtual Vector2? GetNodeBodySize() => null;
     }
 }

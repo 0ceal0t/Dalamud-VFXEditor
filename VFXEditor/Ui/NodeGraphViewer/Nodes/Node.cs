@@ -196,6 +196,8 @@ namespace VfxEditor.Ui.NodeGraphViewer.Nodes {
             ImGui.PopClipRect();
             NodeUtils.PopFontScale();
 
+            DrawBody( drawList, canvasScaling, nodePos, nodeSize );
+
             ImGui.SetCursorScreenPos( cursor );
 
             foreach( var slot in Inputs ) slot.Draw( drawList, slot.GetSlotPosition( nodePos, canvasScaling ), canvasScaling, selected, connection, out connection );
@@ -203,5 +205,7 @@ namespace VfxEditor.Ui.NodeGraphViewer.Nodes {
 
             _connection = connection;
         }
+
+        protected virtual void DrawBody( ImDrawListPtr drawList, float canvasScaling, Vector2 nodePos, Vector2 nodeSize ) { }
     }
 }

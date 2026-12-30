@@ -12,7 +12,7 @@ namespace VfxEditor.FileManager {
         protected virtual void DrawEditMenuItems() { }
 
         public override void DrawBody() {
-            if( ImGui.IsWindowFocused() ) Group.SetLastFocusedManager( this );
+            if( ImGui.IsWindowFocused( ImGuiFocusedFlags.RootAndChildWindows ) ) Group.SetLastFocusedManager( this );
 
             using var copy = new CopyRaii( Copy );
             using var command = new CommandRaii( ActiveFile?.Command );

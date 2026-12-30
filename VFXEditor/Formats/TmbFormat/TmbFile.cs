@@ -154,14 +154,12 @@ namespace VfxEditor.Formats.TmbFormat {
         }
 
         public void StartDragging( TmbEntry entry ) {
-            ImGui.SetDragDropPayload( "TMB_ENTRY", null, 0 );
+            UiUtils.StartDragDrop( "TMB_ENTRY", entry );
             DraggingEntry = entry;
         }
 
-        public unsafe void StopDragging( Tmtr destination ) {
-            if( DraggingEntry == null ) return;
-            var payload = ImGui.AcceptDragDropPayload( "TMB_ENTRY" );
-            if( payload.Handle == null ) return;
+        public void StopDragging( Tmtr destination ) {
+            if( !UiUtils.AcceptDragDrop( "TMB_ENTRY", DraggingEntry ) ) return;
 
             var commands = new List<ICommand>();
             foreach( var track in AllTracks ) {

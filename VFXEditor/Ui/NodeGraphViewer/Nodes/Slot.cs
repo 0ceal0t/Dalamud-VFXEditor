@@ -10,7 +10,7 @@ namespace VfxEditor.Ui.NodeGraphViewer.Nodes {
     public abstract class Slot {
         public const float SlotRadius = 5f;
         private const float InteractDistance = 50f;
-        private const float MinLabelScale = 0.25f; // too small to read when zoomed out further than this
+        private const float MinLabelScale = 0.25f;
 
         public readonly string Name;
 
@@ -47,7 +47,6 @@ namespace VfxEditor.Ui.NodeGraphViewer.Nodes {
             _pending = pending;
 
             Vector2 size = new( SlotRadius, SlotRadius );
-            // Every slot has its own window, and those are slow, so only add it when the mouse is close enough to use the slot (or is still holding it)
             var hovered = false;
             if( Pressed || Vector2.Distance( ImGui.GetMousePos(), position ) < InteractDistance ) hovered = DrawButton( position, size, pending, ref _pending );
 
@@ -66,14 +65,13 @@ namespace VfxEditor.Ui.NodeGraphViewer.Nodes {
             NodeUtils.PopFontScale();
         }
 
-        // Returns true if hovered
         private bool DrawButton( Vector2 position, Vector2 size, Slot pending, ref Slot _pending ) {
             using var _ = ImRaii.PushId( IsInput ? $"Input{Index}" : $"Output{Index}" );
 
             var hovered = false;
             var cursor = ImGui.GetCursorScreenPos();
             ImGui.SetCursorScreenPos( position - ( size * 3f ) / 2f );
-            // Needs its own window, otherwise the node's window blocks the half of the slot which overlaps it
+
             ImGui.BeginChild( "##Slot", size * 3f, false,
                 ImGuiWindowFlags.NoBackground | ImGuiWindowFlags.NoMove | ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse );
             var clicked = ImGui.InvisibleButton( "##Button", size * 3f );
@@ -90,7 +88,6 @@ namespace VfxEditor.Ui.NodeGraphViewer.Nodes {
             }
             else if( ImGui.IsItemHovered() ) {
                 hovered = true;
-                // If there's a pending connection, right-clicking cancels it instead
                 if( IsInput && pending == null && ImGui.IsMouseClicked( ImGuiMouseButton.Right ) ) Disconnect();
             }
             ImGui.EndChild();
@@ -99,14 +96,11 @@ namespace VfxEditor.Ui.NodeGraphViewer.Nodes {
             return hovered;
         }
 
-        // Removes every connection, as a single undo step
         private void Disconnect() {
             List<ICommand> commands = [.. GetConnections().Select( GetDisconnectCommand )];
             if( commands.Count > 0 ) CommandManager.Add( commands.Count == 1 ? commands[0] : new CompoundCommand( commands ) );
         }
 
-        // For inputs with data to edit on each connection. Adds a dot to the middle of the line, which opens the popup
-        // when clicked, or disconnects when right-clicked. Otherwise, it's just a line, and right-clicking the input is the only way to disconnect it
         public virtual bool HasPopup => false;
 
         public virtual void DrawPopup( Slot target ) { }

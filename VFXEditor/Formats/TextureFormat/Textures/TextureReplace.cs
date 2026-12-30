@@ -7,7 +7,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.Numerics;
 using System.Runtime.InteropServices;
-using VfxEditor.Data;
 using VfxEditor.FileManager.Interfaces;
 using VfxEditor.Interop.Penumbra;
 using VfxEditor.Ui.Export;
@@ -160,7 +159,7 @@ namespace VfxEditor.Formats.TextureFormat.Textures {
 
         protected override TextureDataFile GetRawData() => TextureDataFile.LoadFromLocal( WriteLocation );
 
-        protected override TexturePreview GetPreview() => Preview;
+        public override TexturePreview GetPreview() => Preview;
 
         // =========================
 

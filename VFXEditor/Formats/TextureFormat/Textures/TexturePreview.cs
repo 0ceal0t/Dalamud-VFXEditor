@@ -84,6 +84,6 @@ namespace VfxEditor.Formats.TextureFormat.Textures {
             TextureDataFile.LoadFromLocal( SourcePath ) :
             Dalamud.DataManager.GetFile<TextureDataFile>( SourcePath );
 
-        protected override TexturePreview GetPreview() => this;
+        public override TexturePreview GetPreview() => this;
     }
 }

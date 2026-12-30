@@ -11,6 +11,7 @@ using VfxEditor.Formats.TextureFormat.Textures;
 using VfxEditor.Library.Texture;
 using VfxEditor.Parsing;
 using VfxEditor.Ui.Interfaces;
+using VfxEditor.Ui.NodeGraphViewer.Nodes;
 
 namespace VfxEditor.Formats.AvfxFormat.Texture {
     public class AvfxTexture : AvfxNode {
@@ -78,5 +79,40 @@ namespace VfxEditor.Formats.AvfxFormat.Texture {
         public override string GetDefaultText() => $"Texture {GetIdx()}";
 
         public override string GetWorkspaceId() => $"Tex{GetIdx()}";
+
+        private TexturePreview GetNodePreview() => GetTexture()?.GetPreview() is { Wrap: not null } preview ? preview : null;
+
+        public override void DrawNodeBody( ImDrawListPtr drawList, float canvasScaling, Vector2 nodePos, Vector2 nodeSize, NodeStyle style ) {
+            var texture = GetNodePreview();
+            if( texture == null ) return;
+
+            var handleSize = style.GetHandleSizeScaled( canvasScaling );
+            var startPos = nodePos + new Vector2( 0, handleSize.Y );
+            var endPos = nodePos + nodeSize;
+            var size = endPos - startPos;
+
+            var wrap = texture.Wrap;
+            var texSize = new Vector2( texture.Width, texture.Height );
+
+            var nodeRatio = size.X / size.Y;
+            var texRatio = texSize.X / texSize.Y;
+
+            // node ratio higher: scale by height
+            // lower: scale by width
+
+            var scaledSize = nodeRatio > texRatio ?
+                new Vector2( ( texSize.X / texSize.Y ) * size.Y, size.Y ) :
+                new Vector2( size.X, ( texSize.Y / texSize.X ) * size.X );
+
+            var padding = ( size - scaledSize ) / 2f;
+
+            var imageStart = startPos + padding;
+            var imageEnd = imageStart + scaledSize;
+
+            drawList.AddRectFilled( imageStart, imageEnd, 0xFF000000 );
+            drawList.AddImage( wrap.Handle, imageStart, imageEnd );
+        }
+
+        public override Vector2? GetNodeBodySize() => GetNodePreview() == null ? null : new( 200, 150 );
     }
 }

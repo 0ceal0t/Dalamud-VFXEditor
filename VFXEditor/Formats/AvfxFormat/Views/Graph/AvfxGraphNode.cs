@@ -16,6 +16,7 @@ namespace VfxEditor.Formats.AvfxFormat.Views.Graph {
         private readonly AvfxGraphViewer Graph;
 
         private readonly Dictionary<(AvfxNodeSelect, int), AvfxGraphInput> InputCache = [];
+        private Vector2? ItemBodySize = null;
 
         public AvfxGraphSlot Output => Outputs.FirstOrDefault();
 
@@ -25,7 +26,8 @@ namespace VfxEditor.Formats.AvfxFormat.Views.Graph {
             get {
                 var size = base.BodySize;
                 foreach( var input in Inputs ) size.X = Math.Max( size.X, ImGui.CalcTextSize( input.GetLabel() ).X + LabelPadding );
-                return size;
+
+                return ItemBodySize == null ? size : Vector2.Max( size, ItemBodySize.Value );
             }
         }
 
@@ -69,9 +71,13 @@ namespace VfxEditor.Formats.AvfxFormat.Views.Graph {
             }
 
             var text = Item.GetText();
-            if( !changed && Name == text && Inputs.SequenceEqual( slots ) ) return;
+            var bodySize = Item.GetNodeBodySize();
+            if( !changed && Name == text && ItemBodySize == bodySize && Inputs.SequenceEqual( slots ) ) return;
             Name = text;
+            ItemBodySize = bodySize;
             SetInputs( slots );
         }
+
+        protected override void DrawBody( ImDrawListPtr drawList, float canvasScaling, Vector2 nodePos, Vector2 nodeSize ) => Item.DrawNodeBody( drawList, canvasScaling, nodePos, nodeSize, Style );
     }
 }

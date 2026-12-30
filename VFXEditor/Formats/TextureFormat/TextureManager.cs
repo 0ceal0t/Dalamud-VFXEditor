@@ -31,6 +31,8 @@ namespace VfxEditor.Formats.TextureFormat {
         private readonly List<TextureReplace> Textures = [];
         private readonly Dictionary<string, TexturePreview> Previews = [];
         private readonly HashSet<string> FailedPreviews = []; // Don't re-read and re-log broken textures every frame
+        private const double MissingRecheckMillis = 1000;
+        private readonly Dictionary<string, (TextureMissing Texture, DateTime LastChecked)> MissingPreviews = [];
         private readonly TextureView View;
         private readonly ManagerConfiguration Configuration;
 
@@ -100,10 +102,18 @@ namespace VfxEditor.Formats.TextureFormat {
             if( Previews.TryGetValue( gamePath, out var preview ) ) return preview;
             if( FailedPreviews.Contains( gamePath ) ) return null;
 
+            var isMissing = MissingPreviews.TryGetValue( gamePath, out var missing );
+            if( isMissing && ( DateTime.Now - missing.LastChecked ).TotalMilliseconds < MissingRecheckMillis ) return missing.Texture;
+
             var gameFileExists = Dalamud.GameFileExists( gamePath );
             var penumbraFileExits = Plugin.PenumbraIpc.PenumbraFileExists( gamePath, out var penumbraPath );
 
-            if( !gameFileExists && !penumbraFileExits ) return new TextureMissing( gamePath );
+            if( !gameFileExists && !penumbraFileExits ) {
+                var texture = isMissing ? missing.Texture : new TextureMissing( gamePath );
+                MissingPreviews[gamePath] = (texture, DateTime.Now);
+                return texture;
+            }
+            MissingPreviews.Remove( gamePath );
 
             try {
                 var sourcePath = penumbraFileExits ? penumbraPath : gamePath;
@@ -191,6 +201,7 @@ namespace VfxEditor.Formats.TextureFormat {
             Textures.Clear();
             Previews.Clear();
             FailedPreviews.Clear();
+            MissingPreviews.Clear();
 
             // Weird async stuff, otherwise cleanup happens to the textures after they've been loaded
             WrapsToCleanup.Clear();

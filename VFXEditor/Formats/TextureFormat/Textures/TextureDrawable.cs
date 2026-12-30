@@ -1,5 +1,6 @@
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface;
+using Dalamud.Interface.Textures.TextureWraps;
 using Dalamud.Interface.Utility.Raii;
 using OtterTex;
 using System;
@@ -17,7 +18,7 @@ namespace VfxEditor.Formats.TextureFormat.Textures {
             GamePath = gamePath.Trim( '\0' );
         }
 
-        protected abstract TexturePreview GetPreview();
+        public abstract TexturePreview GetPreview();
         protected abstract TextureDataFile GetRawData();
 
         protected abstract void OnReplace( string importPath );

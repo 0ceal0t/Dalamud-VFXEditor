@@ -20,7 +20,7 @@ namespace VfxEditor.Formats.TextureFormat.Textures {
             DrawSettingsPopup();
         }
 
-        protected override TexturePreview GetPreview() => null;
+        public override TexturePreview GetPreview() => null;
 
         protected override TextureDataFile GetRawData() => null;
 

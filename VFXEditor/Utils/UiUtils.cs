@@ -352,11 +352,23 @@ namespace VfxEditor.Utils {
 
         public static bool Contains( Vector2 min, Vector2 max, Vector2 point ) => point.X >= min.X && point.Y >= min.Y && point.X <= max.X && point.Y <= max.Y;
 
+        private static object CurrentDrag = null;
+
+        public static void StartDragDrop( string id, object item ) {
+            ImGui.SetDragDropPayload( id, null, 0 );
+            CurrentDrag = item;
+        }
+
+        public static unsafe bool AcceptDragDrop( string id, object item ) {
+            if( item == null || item != CurrentDrag ) return false;
+            return ImGui.AcceptDragDropPayload( id ).Handle != null;
+        }
+
         public static bool DrawDragDrop<T>( List<T> items, T item, string text, ref T draggingItem, string id, bool record ) where T : class {
             var listModified = false;
 
             if( ImGui.BeginDragDropSource( ImGuiDragDropFlags.None ) ) {
-                ImGui.SetDragDropPayload( id, null, 0 );
+                StartDragDrop( id, item );
                 draggingItem = item;
                 ImGui.Text( text );
                 ImGui.EndDragDropSource();
@@ -369,11 +381,8 @@ namespace VfxEditor.Utils {
             return listModified;
         }
 
-        private static unsafe bool StopDragging<T>( List<T> items, T destination, ref T draggingItem, string id, bool record ) where T : class {
-            if( draggingItem == null ) return false;
-
-            var payload = ImGui.AcceptDragDropPayload( id );
-            if( payload.Handle == null ) return false;
+        private static bool StopDragging<T>( List<T> items, T destination, ref T draggingItem, string id, bool record ) where T : class {
+            if( !AcceptDragDrop( id, draggingItem ) ) return false;
 
             if( draggingItem != destination && items.Contains( draggingItem ) && items.Contains( destination ) ) {
                 var command = new ListMoveCommand<T>( items, draggingItem, destination );

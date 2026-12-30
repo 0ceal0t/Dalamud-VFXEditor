@@ -355,14 +355,12 @@ namespace VfxEditor.Formats.SklbFormat.Bones {
         }
 
         private void StartDragging( SklbBone bone ) {
-            ImGui.SetDragDropPayload( "SKLB_BONES", null, 0 );
+            UiUtils.StartDragDrop( "SKLB_BONES", bone );
             DraggingBone = bone;
         }
 
-        public unsafe bool StopDragging( SklbBone destination ) {
-            if( DraggingBone == null ) return false;
-            var payload = ImGui.AcceptDragDropPayload( "SKLB_BONES" );
-            if( payload.Handle == null ) return false;
+        public bool StopDragging( SklbBone destination ) {
+            if( !UiUtils.AcceptDragDrop( "SKLB_BONES", DraggingBone ) ) return false;
 
             if( DraggingBone != destination ) {
                 if( destination != null && destination.IsChildOf( DraggingBone ) ) {

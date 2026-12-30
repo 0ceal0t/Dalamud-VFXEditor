@@ -3,6 +3,7 @@ using Dalamud.Interface.Utility.Raii;
 using System;
 using System.Collections.Generic;
 using System.Numerics;
+using VfxEditor.Utils;
 
 namespace VfxEditor.Ui.DragDrop {
     public class DragDropManager<T> where T : class {
@@ -27,7 +28,7 @@ namespace VfxEditor.Ui.DragDrop {
         }
 
         public void StartDragging( T item, T parent ) {
-            ImGui.SetDragDropPayload( Name, null, 0 );
+            UiUtils.StartDragDrop( Name, item );
             DraggingItem = item;
             DraggingParent = parent;
         }
@@ -76,10 +77,8 @@ namespace VfxEditor.Ui.DragDrop {
             return StopDragging( target, targetParent, overridePosition );
         }
 
-        public unsafe bool StopDragging( T destination, T destinationParent, bool overridePosition = false ) {
-            if( DraggingItem == null || DraggingParent == null ) return false;
-            var payload = ImGui.AcceptDragDropPayload( Name );
-            if( payload.Handle == null ) return false;
+        public bool StopDragging( T destination, T destinationParent, bool overridePosition = false ) {
+            if( DraggingParent == null || !UiUtils.AcceptDragDrop( Name, DraggingItem ) ) return false;
 
             // Move them here
             if( DraggingItem != destination ) {

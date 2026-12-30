@@ -243,14 +243,12 @@ namespace VfxEditor.Formats.PbdFormat {
         }
 
         private void StartDragging( PbdConnection connection ) {
-            ImGui.SetDragDropPayload( "PBD_CONNECTION", null, 0 );
+            UiUtils.StartDragDrop( "PBD_CONNECTION", connection );
             Dragging = connection;
         }
 
-        public unsafe bool StopDragging( PbdConnection destination ) {
-            if( Dragging == null ) return false;
-            var payload = ImGui.AcceptDragDropPayload( "PBD_CONNECTION" );
-            if( payload.Handle == null ) return false;
+        public bool StopDragging( PbdConnection destination ) {
+            if( !UiUtils.AcceptDragDrop( "PBD_CONNECTION", Dragging ) ) return false;
 
             if( Dragging != destination ) {
                 if( destination != null && destination.IsChildOf( Dragging ) ) {
