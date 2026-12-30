@@ -4,15 +4,19 @@ using System.Collections.Generic;
 using System.Numerics;
 
 namespace VfxEditor.Ui.NodeGraphViewer.Utils {
+    // Kept between frames. Every viewer needs its own, since they can overlap and would otherwise use up each other's movement
+    public class MouseDragState {
+        public Vector2? LastDelta = null;
+        public bool WasDragged = false;
+    }
+
     public class InputPayload {
         private static DateTime LastMouseClicked = DateTime.MinValue;
         private static DateTime LastKeyClicked = DateTime.MinValue;
         private static DateTime LastWheelWheeled = DateTime.MinValue;
-        private static Vector2? LastMouseDragDelta = null;
         private const double MouseClickValidityThreshold = 150;
         private const double KeyClickValidityThreshold = 250;
         private static readonly float DelayBetweenMouseWheelCapture = 100;
-        private static bool WasLmbDragged = false;
         private static readonly List<ImGuiKey> KeysToCheck = [ImGuiKey.Delete, ImGuiKey.C, ImGuiKey.V];
         private static readonly Dictionary<ImGuiKey, bool> KeysDown = [];
         private static double DeltaLastMouseClick() => ( DateTime.Now - LastMouseClicked ).TotalMilliseconds;
@@ -31,6 +35,8 @@ namespace VfxEditor.Ui.NodeGraphViewer.Utils {
             }
             return false;
         }
+
+        private readonly MouseDragState DragState;
 
         public bool IsHovered = false;
         public bool IsMouseRmb = false;
@@ -52,6 +58,10 @@ namespace VfxEditor.Ui.NodeGraphViewer.Utils {
         public Vector2? LmbDragDelta = null;
         public float MouseWheelValue = 0;
 
+        public InputPayload( MouseDragState dragState ) {
+            DragState = dragState;
+        }
+
         public void CaptureInput( bool pCaptureMouseWheel = false, bool pCaptureMouseDrag = false, HashSet<ImGuiKey> pExtraKeyboardInputs = null ) {
             var io = ImGui.GetIO();
             if( io.KeyShift ) IsKeyShift = true;
@@ -63,15 +73,15 @@ namespace VfxEditor.Ui.NodeGraphViewer.Utils {
             if( io.MouseDown[0] ) IsMouseLmbDown = true;
             if( io.MouseDown[1] ) IsMouseRmbDown = true;
             MousePos = io.MousePos;
-            IsALmbDragRelease = WasLmbDragged;
+            IsALmbDragRelease = DragState.WasDragged;
 
             if( pCaptureMouseDrag ) {
                 CaptureMouseDragDelta();
             }
             if( pCaptureMouseWheel ) CaptureMouseWheel();
             if( !IsMouseLmbDown && !IsMouseLmb ) {
-                WasLmbDragged = false;
-                IsALmbDragRelease = WasLmbDragged;
+                DragState.WasDragged = false;
+                IsALmbDragRelease = DragState.WasDragged;
             }
 
             // extra-inputs
@@ -107,33 +117,33 @@ namespace VfxEditor.Ui.NodeGraphViewer.Utils {
             IsMouseDragLeft = ImGui.IsMouseDragging( ImGuiMouseButton.Left );
             IsMouseDragRight = ImGui.IsMouseDragging( ImGuiMouseButton.Right );
             if( IsMouseDragLeft ) {
-                if( LastMouseDragDelta == null ) {
-                    LastMouseDragDelta = ImGui.GetMouseDragDelta();
+                if( DragState.LastDelta == null ) {
+                    DragState.LastDelta = ImGui.GetMouseDragDelta();
                     // Imgui's MouseDelta does not recognize tiny drag under certain threshold (prob to distinguish click vs drag)
                     // So this is a compensation which adds an extra distance equal to that threshold if the node is being dragged.
-                    tRes = LastMouseDragDelta + ( MousePos - FirstMouseLeftHoldPos );
+                    tRes = DragState.LastDelta + ( MousePos - FirstMouseLeftHoldPos );
                 }
                 else {
                     var d = ImGui.GetMouseDragDelta();
                     if( IsMouseDragLeft ) {
-                        tRes = d - LastMouseDragDelta;
+                        tRes = d - DragState.LastDelta;
                         tRes = tRes.Value + tRes.Value * 0;   // dragging loss is around 16% without compensation
                     }
-                    LastMouseDragDelta = d;
+                    DragState.LastDelta = d;
                 }
             }
             else {
-                LastMouseDragDelta = null;
+                DragState.LastDelta = null;
             }
 
 
             // distinguishing between a release from click or drag
             if( IsMouseLmbDown ) {
-                if( tRes.HasValue ) WasLmbDragged = true;
+                if( tRes.HasValue ) DragState.WasDragged = true;
             }
             else if( !IsMouseLmb ) {
-                WasLmbDragged = false;
-                IsALmbDragRelease = WasLmbDragged;
+                DragState.WasDragged = false;
+                IsALmbDragRelease = DragState.WasDragged;
             }
             return tRes;
         }
