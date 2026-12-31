@@ -181,7 +181,7 @@ namespace VfxEditor.Ui.NodeGraphViewer.Nodes {
             NodeDrawing.DrawNode( drawList, nodePos, endPosition, canvasScaling, selected );
             if( focusPercent >= 0f && focusPercent <= 1f ) NodeDrawing.DrawFocus( drawList, nodePos, endPosition, focusPercent );
 
-            NodeUtils.PushFontScale( canvasScaling );
+            NodeUtils.PushFontScale( canvasScaling, Name );
             ImGui.PushClipRect( nodePos, endPosition, true );
             ImGui.SetCursorScreenPos( nodePos + NodeInsidePadding * canvasScaling );
             DrawHandle( nodePos, canvasScaling, drawList, selected );

@@ -34,6 +34,7 @@ using VfxEditor.Spawn;
 using VfxEditor.Tracker;
 using VfxEditor.Ui.Export;
 using VfxEditor.Ui.Import;
+using VfxEditor.Ui.NodeGraphViewer.Utils;
 using VfxEditor.Ui.Tools;
 using VfxEditor.Utils;
 
@@ -199,6 +200,7 @@ namespace VfxEditor {
 
             TmbSpawn.Dispose();
             FileBrowserManager.Dispose();
+            NodeFont.Dispose();
             ExportDialog.Reset();
             PenumbraTempMod.Dispose();
         }
