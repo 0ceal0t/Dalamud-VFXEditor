@@ -173,8 +173,11 @@ namespace VfxEditor.Select {
             ImGui.TableNextColumn(); // Controls
             if( ImGui.Button( FontAwesomeIcon.Check.ToIconString() ) ) Invoke( SelectUiUtils.GetSelectResult( path, resultType, resultName ) );
             UiUtils.Tooltip( "Select this file" );
-            ImGui.SameLine();
-            SelectUiUtils.Copy( path );
+            if( HasAddAction ) {
+                ImGui.SameLine();
+                if( ImGui.Button( FontAwesomeIcon.Plus.ToIconString() ) ) InvokeAddAction( SelectUiUtils.GetSelectResult( path, resultType, resultName ) );
+                UiUtils.Tooltip( "Open as new document" );
+            }
 
             ImGui.TableNextColumn(); // Play
             if( CanPlay && resultType != SelectResultType.Local ) PlayButton( path );

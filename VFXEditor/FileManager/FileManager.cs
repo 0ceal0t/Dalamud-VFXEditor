@@ -133,7 +133,7 @@ namespace VfxEditor.FileManager {
         public bool CanImport( string path ) => path.EndsWith( $".{Extension}", System.StringComparison.OrdinalIgnoreCase );
 
         // Loads a file without overwriting any of the documents which are already open
-        private bool OpenDocument( SelectResult source ) {
+        private bool OpenAsNewDocument( SelectResult source ) {
             var previousDocument = ActiveDocument;
             var reuseDocument = previousDocument?.IsEmpty == true;
             if( !reuseDocument ) AddDocument();
@@ -149,11 +149,11 @@ namespace VfxEditor.FileManager {
         }
 
         public void PenumbraImport( SelectResult selectedFile, SelectResult replacedFile ) {
-            if( OpenDocument( selectedFile ) ) SetReplace( replacedFile );
+            if( OpenAsNewDocument( selectedFile ) ) SetReplace( replacedFile );
         }
 
-        public void OpenSource( SelectResult result ) {
-            if( OpenDocument( result ) ) Show();
+        public override void OpenAsNewDocumentAndShow( SelectResult result ) {
+            if( OpenAsNewDocument( result ) ) Show();
         }
 
         public override WorkspaceWindow ToMeta() => base.ToMeta() with {

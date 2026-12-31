@@ -36,7 +36,7 @@ namespace VfxEditor.Select.Penumbra {
                 ImGui.TextDisabled( $"by {Loaded.Meta.Author}" );
             }
 
-            var files = Dialog.ShowLocal ? Loaded.SourceFiles : Loaded.ReplaceFiles;
+            var files = Dialog.IsSource ? Loaded.SourceFiles : Loaded.ReplaceFiles;
             if( files != null ) {
                 Dialog.DrawPaths( files, Selected.Name, SelectResultType.Local );
             }

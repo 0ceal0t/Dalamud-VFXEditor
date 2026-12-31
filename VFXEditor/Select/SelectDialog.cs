@@ -22,8 +22,11 @@ namespace VfxEditor.Select {
 
         public readonly List<string> Extensions;
 
-        public readonly bool ShowLocal;
+        public readonly bool IsSource;
+
         private readonly Action<SelectResult> Action;
+
+        private readonly Action<SelectResult> OnAddAction;
 
         protected readonly List<SelectTab> GameTabs = [];
 
@@ -39,17 +42,25 @@ namespace VfxEditor.Select {
         private string LocalPathInput = "";
         private string LoggedFilesSearch = "";
 
-        public SelectDialog( string name, string extension, FileManagerBase manager, bool showLocal ) :
-            this( name, extension, manager, showLocal, showLocal ? ( ( SelectResult result ) => manager.SetSource( result ) ) : ( ( SelectResult result ) => manager.SetReplace( result ) ) ) { }
+        public SelectDialog( string name, string extension, FileManagerBase manager, bool isSource ) :
+            this( name, extension, manager, isSource,
+               isSource ? ( ( SelectResult result ) => manager.SetSource( result ) ) : ( ( SelectResult result ) => manager.SetReplace( result ) ),
+               isSource ? manager.OpenAsNewDocumentAndShow : null
+            ) { }
 
-        public SelectDialog( string name, string extensions, IFileManagerSelect manager, bool showLocal, Action<SelectResult> action ) : base( $"{name}##{manager.GetWindowId()}", false, new( 800, 500 ), manager.GetWindowSystem() ) {
+        public SelectDialog( string name, string extensions, IFileManagerSelect manager, bool isSource,
+            Action<SelectResult> action,
+            Action<SelectResult> onAddAction = null ) :
+            base( $"{name}##{manager.GetWindowId()}", false, new( 800, 500 ), manager.GetWindowSystem() ) {
+
             Manager = manager;
             Extensions = [.. extensions.Split( '|' )];
 
             FavoritedItems = manager.GetConfig().FavoritedItems;
 
-            ShowLocal = showLocal;
+            IsSource = isSource;
             Action = action;
+            OnAddAction = onAddAction;
 
             RecentTab = new( this, "Recent", manager.GetConfig().RecentItems );
             FavoritesTab = new( this, "Favorites", FavoritedItems );
@@ -57,6 +68,13 @@ namespace VfxEditor.Select {
         }
 
         public void Invoke( SelectResult result ) => Action?.Invoke( result );
+
+        protected bool HasAddAction => OnAddAction != null && IsSource;
+
+        public void InvokeAddAction( SelectResult result ) {
+            if( !HasAddAction ) return;
+            OnAddAction?.Invoke( result );
+        }
 
         public virtual bool CanPlay => false;
 

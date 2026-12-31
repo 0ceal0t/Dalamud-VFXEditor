@@ -22,7 +22,7 @@ namespace VfxEditor.Select.Lists {
 
             var idx = 0;
             foreach( var item in Items ) {
-                if( item.Type == SelectResultType.Local && !Dialog.ShowLocal ) continue;
+                if( item.Type == SelectResultType.Local && !Dialog.IsSource ) continue;
                 if( !( string.IsNullOrEmpty( SearchInput ) ||
                     item.Path.Contains( SearchInput, System.StringComparison.CurrentCultureIgnoreCase ) ||
                     ( string.IsNullOrEmpty( item.Name ) ? item.DisplayString : item.Name ).Contains( SearchInput, System.StringComparison.CurrentCultureIgnoreCase )

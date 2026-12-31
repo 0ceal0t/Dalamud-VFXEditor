@@ -1,8 +1,6 @@
-using Dalamud.Interface;
-using Dalamud.Interface.Utility.Raii;
 using Dalamud.Bindings.ImGui;
+using Dalamud.Interface.Utility.Raii;
 using System;
-using System.Numerics;
 using VfxEditor.Utils;
 
 namespace VfxEditor.Select {
@@ -23,8 +21,11 @@ namespace VfxEditor.Select {
         public static bool Matches( string item, string query ) => item.Contains( query, StringComparison.CurrentCultureIgnoreCase );
 
         public static void DisplayPath( string path ) {
-            using var style = ImRaii.PushColor( ImGuiCol.Text, new Vector4( 0.8f, 0.8f, 0.8f, 1 ) );
-            ImGui.TextWrapped( path );
+            using( var disabled = ImRaii.Disabled() ) {
+                ImGui.TextWrapped( path );
+            }
+            if( ImGui.IsItemClicked() ) ImGui.SetClipboardText( path );
+            UiUtils.Tooltip( "Click to copy path" );
         }
 
         public static void DisplayPathWarning( string path, string warning ) {
@@ -32,13 +33,6 @@ namespace VfxEditor.Select {
                 ImGui.TextWrapped( path );
             }
             UiUtils.Tooltip( warning );
-        }
-
-        public static void Copy( string path ) {
-            using var style = ImRaii.PushColor( ImGuiCol.Button, UiUtils.DARK_GRAY );
-            using var text = ImRaii.PushColor( ImGuiCol.Text, new Vector4( 0.8f, 0.8f, 0.8f, 1 ) );
-            using var font = ImRaii.PushFont( UiBuilder.IconFont );
-            if( ImGui.Button( FontAwesomeIcon.ClipboardList.ToIconString() ) ) ImGui.SetClipboardText( path );
         }
 
         public static void DisplayVisible( int count, float itemHeight, out int preItems, out int showItems, out int postItems ) {

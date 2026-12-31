@@ -27,7 +27,7 @@ namespace VfxEditor.Select {
                 if( ImGui.Button( "SELECT" ) ) SelectGamePath( GamePathInput );
             }
 
-            if( ShowLocal ) {
+            if( IsSource ) {
                 ImGui.SetCursorPosY( ImGui.GetCursorPosY() + 5 );
 
                 ImGui.Text( "Local Path" );
@@ -114,7 +114,7 @@ namespace VfxEditor.Select {
 
         private void SelectGamePath( string path ) {
             var cleanedPath = path.Trim().Replace( "\\", "/" );
-            if( !ShowLocal || Dalamud.DataManager.FileExists( cleanedPath ) ) {
+            if( !IsSource || Dalamud.DataManager.FileExists( cleanedPath ) ) {
                 Invoke( new SelectResult( SelectResultType.GamePath, cleanedPath, "[GAME] " + cleanedPath, cleanedPath ) );
                 GamePathInput = "";
             }

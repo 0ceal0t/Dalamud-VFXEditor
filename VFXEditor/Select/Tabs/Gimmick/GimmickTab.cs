@@ -29,11 +29,6 @@ namespace VfxEditor.Select.Tabs.Gimmick {
         // ===== DRAWING ======
 
         protected override void DrawSelected() {
-            using( var _ = ImRaii.PushId( "CopyTmb" ) ) {
-                SelectUiUtils.Copy( Selected.TmbPath );
-            }
-
-            ImGui.SameLine();
             ImGui.Text( "TMB:" );
             ImGui.SameLine();
             SelectUiUtils.DisplayPath( Selected.TmbPath );

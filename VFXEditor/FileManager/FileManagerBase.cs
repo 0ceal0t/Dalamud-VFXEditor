@@ -48,6 +48,8 @@ namespace VfxEditor.FileManager {
 
         public abstract void SetReplace( SelectResult result );
 
+        public abstract void OpenAsNewDocumentAndShow( SelectResult result );
+
         public string GetId() => FormatName;
 
         public WindowSystem GetWindowSystem() => WindowSystem;

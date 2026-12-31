@@ -36,11 +36,6 @@ namespace VfxEditor.Select.Tabs.Actions {
 
         protected override void DrawSelected() {
             if( !string.IsNullOrEmpty( Loaded.OriginalPath ) ) {
-                using( var _ = ImRaii.PushId( "CopyTmb" ) ) {
-                    SelectUiUtils.Copy( Loaded.OriginalPath );
-                }
-
-                ImGui.SameLine();
                 ImGui.Text( "TMB:" );
                 ImGui.SameLine();
                 SelectUiUtils.DisplayPath( Loaded.OriginalPath );

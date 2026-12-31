@@ -55,7 +55,7 @@ namespace VfxEditor.Select.Favorite {
         }
 
         protected bool DrawRow( SelectFavoriteItem row, SelectFavoriteItem parent ) {
-            if( !row.IsFolder && row.Result.Type == SelectResultType.Local && !Dialog.ShowLocal ) return false;
+            if( !row.IsFolder && row.Result.Type == SelectResultType.Local && !Dialog.IsSource ) return false;
             if( !row.Matches( SearchInput ) ) return false;
 
             using var _ = ImRaii.PushId( row.Id );

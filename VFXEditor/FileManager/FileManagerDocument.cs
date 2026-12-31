@@ -453,9 +453,8 @@ namespace VfxEditor.FileManager {
             using var popup = ImRaii.Popup( "CopyPopup" );
             if( !popup ) return;
             ImGui.TextDisabled( result.Path );
-            ImGui.SameLine();
-            ImGui.SetCursorPos( ImGui.GetCursorPos() + new Vector2( 4, -2 ) );
-            SelectUiUtils.Copy( result.Path );
+            if( ImGui.IsItemClicked() ) ImGui.SetClipboardText( result.Path );
+            UiUtils.Tooltip( "Click to copy path" );
         }
 
         // ==========================
