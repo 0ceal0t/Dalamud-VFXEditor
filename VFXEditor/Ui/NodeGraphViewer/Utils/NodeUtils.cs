@@ -14,17 +14,23 @@ namespace VfxEditor.Ui.NodeGraphViewer.Utils {
     }
 
     public class NodeUtils {
-        private static readonly Stack<float> FontScaleStack = new();
+        private static readonly Stack<(float Scale, IDisposable? Font)> FontScaleStack = new();
 
-        public static void PushFontScale( float scale ) {
+        public static void PushFontScale( float scale, string text ) {
             var newScale = ImGui.GetFont().Scale * scale;
-            FontScaleStack.Push( newScale );
+
+            // Keep the text the same size if it's using the larger font
+            var prevSize = ImGui.GetFontSize();
+            var font = NodeFont.Push( scale, text );
+            if( font != null ) newScale *= prevSize / ImGui.GetFontSize();
+
+            FontScaleStack.Push( (newScale, font) );
             ImGui.SetWindowFontScale( newScale );
         }
 
         public static void PopFontScale() {
-            FontScaleStack.Pop();
-            ImGui.SetWindowFontScale( FontScaleStack.Count == 0 ? 1f : FontScaleStack.Peek() );
+            FontScaleStack.Pop().Font?.Dispose();
+            ImGui.SetWindowFontScale( FontScaleStack.Count == 0 ? 1f : FontScaleStack.Peek().Scale );
         }
 
         // https://stackoverflow.com/questions/5953552/how-to-get-the-closest-number-from-a-listint-with-linq
