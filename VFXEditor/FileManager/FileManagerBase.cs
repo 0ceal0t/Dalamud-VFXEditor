@@ -44,7 +44,7 @@ namespace VfxEditor.FileManager {
 
         public void ShowReplace() => ReplaceSelect?.Show();
 
-        public abstract void SetSource( SelectResult result );
+        public abstract bool SetSource( SelectResult result );
 
         public abstract void SetReplace( SelectResult result );
 

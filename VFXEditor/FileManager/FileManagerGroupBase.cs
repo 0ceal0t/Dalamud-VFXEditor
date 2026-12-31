@@ -1,5 +1,6 @@
 using Dalamud.Interface.Windowing;
 using VfxEditor.FileManager.Interfaces;
+using VfxEditor.Select;
 
 namespace VfxEditor.FileManager {
     public abstract class FileManagerGroupBase {
@@ -29,6 +30,8 @@ namespace VfxEditor.FileManager {
         public abstract void SetLastFocusedManager( FileManagerBase manager );
 
         public abstract void AddDefaultDocument();
+
+        public abstract void OpenSource( SelectResult result );
 
         public abstract void Draw();
 

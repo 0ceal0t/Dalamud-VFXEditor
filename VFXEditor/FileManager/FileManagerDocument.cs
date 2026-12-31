@@ -19,6 +19,7 @@ namespace VfxEditor.FileManager {
         protected VerifiedStatus Verified => File == null ? VerifiedStatus.UNKNOWN : File.Verified;
         public bool Unsaved => File != null && File.Unsaved;
         public bool LocalSource => Source != null && Source.Type == SelectResultType.Local;
+        public bool IsEmpty => File == null && Source == null && Replace == null;
 
         public string DisplayName => string.IsNullOrEmpty( Name ) ? ReplaceDisplay : Name;
         protected string Name = "";

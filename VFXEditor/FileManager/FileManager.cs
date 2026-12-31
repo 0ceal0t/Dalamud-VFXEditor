@@ -31,8 +31,10 @@ namespace VfxEditor.FileManager {
 
         // ===================
 
-        public override void SetSource( SelectResult result ) {
-            if( ActiveDocument?.SetSource( result ) == true ) Plugin.Configuration.AddRecent( Configuration.RecentItems, result );
+        public override bool SetSource( SelectResult result ) {
+            if( ActiveDocument?.SetSource( result ) != true ) return false;
+            Plugin.Configuration.AddRecent( Configuration.RecentItems, result );
+            return true;
         }
 
         public override void SetReplace( SelectResult result ) {
@@ -130,10 +132,28 @@ namespace VfxEditor.FileManager {
 
         public bool CanImport( string path ) => path.EndsWith( $".{Extension}", System.StringComparison.OrdinalIgnoreCase );
 
+        // Loads a file without overwriting any of the documents which are already open
+        private bool OpenDocument( SelectResult source ) {
+            var previousDocument = ActiveDocument;
+            var reuseDocument = previousDocument?.IsEmpty == true;
+            if( !reuseDocument ) AddDocument();
+
+            if( SetSource( source ) ) return true;
+
+            // Couldn't be loaded, so don't leave an empty document behind
+            if( !reuseDocument ) {
+                RemoveDocument( ActiveDocument );
+                ActiveDocument = previousDocument;
+            }
+            return false;
+        }
+
         public void PenumbraImport( SelectResult selectedFile, SelectResult replacedFile ) {
-            SetSource( selectedFile );
-            SetReplace( replacedFile );
-            AddDocument();
+            if( OpenDocument( selectedFile ) ) SetReplace( replacedFile );
+        }
+
+        public void OpenSource( SelectResult result ) {
+            if( OpenDocument( result ) ) Show();
         }
 
         public override WorkspaceWindow ToMeta() => base.ToMeta() with {

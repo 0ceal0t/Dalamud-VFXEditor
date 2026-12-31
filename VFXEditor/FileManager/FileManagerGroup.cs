@@ -191,6 +191,8 @@ namespace VfxEditor.FileManager {
 
         public bool CanImport( string path ) => ImportManager.CanImport( path );
 
+        public override void OpenSource( SelectResult result ) => ImportManager.OpenSource( result );
+
         public void PenumbraImport( SelectResult selectedFile, SelectResult replacedFile ) => ImportManager.PenumbraImport( selectedFile, replacedFile );
     }
 }
