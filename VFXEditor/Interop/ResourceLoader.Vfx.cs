@@ -38,6 +38,22 @@ namespace VfxEditor.Interop {
 
         public ActorVfxRemoveDelegate ActorVfxRemove;
 
+        // ======== INSTANCE (STATIC + ACTOR) =============
+        public delegate void VfxTogglePauseDelegate( VfxResourceInstance* instance );
+
+        [Signature( Constants.VfxTogglePauseSig )]
+        public readonly VfxTogglePauseDelegate VfxTogglePause = null;
+
+        public delegate byte VfxIsPausedDelegate( VfxResourceInstance* instance );
+
+        [Signature( Constants.VfxIsPausedSig )]
+        public readonly VfxIsPausedDelegate VfxIsPaused = null;
+
+        public delegate void VfxSetSpeedDelegate( VfxResourceInstance* instance, float speed );
+
+        [Signature( Constants.VfxSetSpeedSig )]
+        public readonly VfxSetSpeedDelegate VfxSetSpeed = null;
+
         // ======== ACTOR HOOKS =============
         [Signature( Constants.ActorVfxCreateSig, DetourName = nameof( ActorVfxNewDetour ) )]
         public readonly Hook<ActorVfxCreateDelegate> ActorVfxCreateHook = null;

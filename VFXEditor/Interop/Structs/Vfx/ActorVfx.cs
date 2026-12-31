@@ -5,6 +5,8 @@ using System.Text;
 
 namespace VfxEditor.Interop.Structs.Vfx {
     public unsafe class ActorVfx : BaseVfx {
+        private const int InstanceOffset = 0x1B8; // VfxData.VfxResourceInstance, not in ClientStructs
+
         public readonly VfxData* Vfx;
 
         public ActorVfx( IGameObject caster, IGameObject target, string path ) : this( ( GameObject* )caster.Address, ( GameObject* )target.Address, path ) { }
@@ -17,6 +19,8 @@ namespace VfxEditor.Interop.Structs.Vfx {
         }
 
         public override nint GetAddress() => ( nint )Vfx;
+
+        protected override VfxResourceInstance* GetInstance() => Vfx == null ? null : *( VfxResourceInstance** )( ( nint )Vfx + InstanceOffset );
 
         public override void Remove() {
             if( Vfx == null || Plugin.ResourceLoader == null ) return;

@@ -44,6 +44,20 @@ namespace VfxEditor.Spawn {
         // Also active while a looped VFX is waiting to respawn, so that it can still be de-spawned
         public static bool IsActive => Vfxs.Count > 0 || ToLoop.Count > 0;
 
+        public static bool Paused { get; private set; } = false;
+
+        public static float Speed { get; private set; } = 1f;
+
+        public static void SetPaused( bool paused ) {
+            Paused = paused && IsActive;
+            foreach( var (vfx, _) in Vfxs.Values ) vfx.SetPaused( Paused );
+        }
+
+        public static void SetSpeed( float speed ) {
+            Speed = Math.Max( speed, 0f );
+            foreach( var (vfx, _) in Vfxs.Values ) vfx.SetSpeed( Speed );
+        }
+
         public static void DrawPopup( string path, bool loop ) {
             using var popup = ImRaii.Popup( "SpawnPopup" );
             if( !popup ) return;
@@ -62,6 +76,13 @@ namespace VfxEditor.Spawn {
             if( ImGui.Checkbox( "Loop", ref Plugin.Configuration.VfxSpawnLoop ) ) Plugin.Configuration.Save();
             ImGui.SetNextItemWidth( 150 );
             if( ImGui.InputFloat( "Delay", ref Plugin.Configuration.VfxSpawnDelay ) ) Plugin.Configuration.Save();
+
+            var paused = Paused;
+            if( ImGui.Checkbox( "Paused", ref paused ) ) SetPaused( paused );
+
+            var speed = Speed;
+            ImGui.SetNextItemWidth( 150 );
+            if( ImGui.InputFloat( "Speed", ref speed ) ) SetSpeed( speed );
         }
 
         // Spawning a VFX whose file the game cannot find crashes the game, so check first
@@ -113,9 +134,14 @@ namespace VfxEditor.Spawn {
                 return;
             }
             Vfxs[address] = (vfx, item);
+
+            if( Speed != 1f ) vfx.SetSpeed( Speed );
+            if( Paused ) vfx.SetPaused( true );
         }
 
         public static void Tick() {
+            if( Paused ) return; // Don't respawn looped VFXs until resumed
+
             var justLooped = new List<VfxLoopItem>();
             foreach( var loop in ToLoop ) {
                 if( ( DateTime.Now - loop.RemovedTime ).TotalSeconds < Plugin.Configuration.VfxSpawnDelay ) continue;
@@ -133,6 +159,7 @@ namespace VfxEditor.Spawn {
             var toRemove = Vfxs.Values.Select( x => x.Vfx ).ToList();
             Vfxs.Clear();
             ToLoop.Clear();
+            Paused = false;
 
             foreach( var vfx in toRemove ) {
                 try {
@@ -147,6 +174,7 @@ namespace VfxEditor.Spawn {
         public static void InteropRemoved( nint data ) {
             if( data == IntPtr.Zero || !Vfxs.Remove( data, out var entry ) ) return;
             if( Plugin.Configuration.VfxSpawnLoop && entry.Item.CanLoop ) ToLoop.Add( new( entry.Item, DateTime.Now ) );
+            if( !IsActive ) Paused = false;
         }
 
         public static void Dispose() => Clear();

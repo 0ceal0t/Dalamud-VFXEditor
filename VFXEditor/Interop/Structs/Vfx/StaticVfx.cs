@@ -53,6 +53,14 @@ namespace VfxEditor.Interop.Structs.Vfx {
 
         public override nint GetAddress() => ( nint )Vfx;
 
+        protected override VfxResourceInstance* GetInstance() => Vfx == null ? null : Vfx->VfxResourceInstance;
+
+        public override void SetSpeed( float speed ) {
+            if( Vfx == null ) return;
+            Vfx->Speed = speed; // Used if the VFX is run again
+            base.SetSpeed( speed );
+        }
+
         public override void Remove() {
             if( Vfx == null || Plugin.ResourceLoader == null ) return;
             Plugin.ResourceLoader.StaticVfxRemove( Vfx );
