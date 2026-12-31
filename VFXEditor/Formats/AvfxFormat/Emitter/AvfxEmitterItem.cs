@@ -127,7 +127,11 @@ namespace VfxEditor.Formats.AvfxFormat.Emitter {
             ];
         }
 
-        public AvfxEmitterItem( bool isParticle, AvfxEmitter emitter, bool initNodeSelects, int size, BinaryReader reader ) : this( isParticle, emitter, initNodeSelects ) => AvfxBase.ReadNested( reader, Parsed, size );
+        public AvfxEmitterItem( bool isParticle, AvfxEmitter emitter, bool initNodeSelects, int size, BinaryReader reader ) : this( isParticle, emitter, initNodeSelects ) {
+            // Older files don't have all of the fields, so make sure that the missing ones aren't written
+            foreach( var item in Parsed ) item.SetAssigned( false );
+            AvfxBase.ReadNested( reader, Parsed, size );
+        }
 
         public void InitializeNodeSelects() {
             if( IsParticle ) ParticleSelect = new AvfxNodeSelect<AvfxParticle>( Emitter, "Target Particle", Emitter.NodeGroups.Particles, TargetIdx, GetOwnerLabel );

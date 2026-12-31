@@ -5,12 +5,10 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Numerics;
-using VfxEditor.Data;
 using VfxEditor.FileManager.Interfaces;
 using VfxEditor.Interop.Penumbra;
 using VfxEditor.Select;
 using VfxEditor.Ui.Export;
-using VfxEditor.Ui.Import;
 using VfxEditor.Utils;
 
 namespace VfxEditor.FileManager {
