@@ -2,8 +2,7 @@ using FFXIVClientStructs.FFXIV.Client.Game.Object;
 using FFXIVClientStructs.FFXIV.Client.Graphics.Scene;
 using System;
 using System.Collections.Generic;
-using System.Runtime.InteropServices;
-using VfxEditor.Ui.Tools;
+using VfxEditor.Ui.Tools.Files;
 
 namespace VfxEditor.Tracker {
     public unsafe class SklbTracker : Tracker {
@@ -54,14 +53,15 @@ namespace VfxEditor.Tracker {
         private static void PopulateSklbs( CharacterBase* characterBase, HashSet<TrackerItem> paths ) {
             var skeleton = characterBase->Skeleton;
             if( skeleton == null ) return;
-            if( skeleton->PartialSkeletonCount == 0 || Marshal.ReadIntPtr( new IntPtr( skeleton ) + 112 ) == IntPtr.Zero ) return; // idk what 112 even is
+            if( skeleton->SkeletonResourceHandles == null ) return;
 
-            var sklbTable = new IntPtr( skeleton->SkeletonResourceHandles );
-            var resources = LoadedTab.GetResourcesFromTable( sklbTable, IntPtr.Zero, true );
-            foreach( var resource in resources ) paths.Add( new() {
-                Path = resource,
-                Removed = false
-            } );
+            for( var idx = 0; idx < skeleton->PartialSkeletonCount; idx++ ) {
+                if( !ToolFile.TryGet( skeleton->SkeletonResourceHandles[idx], out var file ) ) continue;
+                paths.Add( new() {
+                    Path = file.FilePath,
+                    Removed = false
+                } );
+            }
         }
     }
 }

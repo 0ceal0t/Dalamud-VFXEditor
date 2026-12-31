@@ -8,7 +8,7 @@ using System.Runtime.InteropServices;
 using VfxEditor.Formats.TmbFormat.Track;
 using static VfxEditor.Interop.ResourceLoader;
 
-namespace VfxEditor.Ui.Tools {
+namespace VfxEditor.Ui.Tools.Lua {
     public unsafe class LuaTab {
         private ulong ObjectId = 0;
 
@@ -33,7 +33,6 @@ namespace VfxEditor.Ui.Tools {
                 ObjectId = 0; // couldn't find object, reset
                 objectName = "[NONE]";
 
-                // Try to reset back to player character
                 if( Plugin.PlayerObject != null && Plugin.PlayerObject.Address != IntPtr.Zero ) {
                     ObjectId = Plugin.PlayerObject.GameObjectId;
                     objectAddress = Plugin.PlayerObject.Address;
@@ -117,8 +116,6 @@ namespace VfxEditor.Ui.Tools {
                 ImGui.Text( $"0x{varValue:X4}" );
             }
         }
-
-        // 48 89 5C 24 ? 48 89 74 24 ? 57 48 83 EC 20 44 8B 0D ? ? ? ? 48 8B F9 65 48 8B 04 25 ? ? ? ? 49 8B F0
 
         private static uint GetVariableValue( uint value, IntPtr manager, IntPtr objectAddress ) {
             if( objectAddress != IntPtr.Zero && TryGetActorVariableGetter( value, out var getter ) ) {

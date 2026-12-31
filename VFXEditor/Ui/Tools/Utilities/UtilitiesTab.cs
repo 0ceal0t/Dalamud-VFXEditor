@@ -6,7 +6,7 @@ using VfxEditor.FileBrowser;
 using VfxEditor.Formats.TextureFormat;
 using VfxEditor.Utils;
 
-namespace VfxEditor.Ui.Tools {
+namespace VfxEditor.Ui.Tools.Utilities {
     public class UtilitiesTab {
         private string ExtractPath = "";
 

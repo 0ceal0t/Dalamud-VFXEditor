@@ -1,5 +1,9 @@
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Utility.Raii;
+using VfxEditor.Ui.Tools.Loaded;
+using VfxEditor.Ui.Tools.Lua;
+using VfxEditor.Ui.Tools.Resources;
+using VfxEditor.Ui.Tools.Utilities;
 
 namespace VfxEditor.Ui.Tools {
     public partial class ToolsDialog : DalamudWindow {
