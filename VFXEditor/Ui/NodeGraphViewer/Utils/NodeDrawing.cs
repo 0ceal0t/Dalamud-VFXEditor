@@ -51,9 +51,10 @@ namespace VfxEditor.Ui.NodeGraphViewer.Utils {
         public static void DrawHandle( ImDrawListPtr drawList, Vector2 start, Vector2 end, NodeStyle style, bool selected ) =>
             drawList.AddRectFilled( start, end, GetColor( style.AccentColor, selected ? style.HandleOpacity.Selected : style.HandleOpacity.Normal ) );
 
-        public static void DrawSlot( ImDrawListPtr drawList, Vector2 position, Vector4 color, bool enlarged = false ) {
-            var innerRadius = Slot.SlotRadius * ( enlarged ? 2.5f : 1 );
-            drawList.AddCircleFilled( position, Slot.SlotRadius * ( enlarged ? 2f : 1 ), 0xFF000000 );
+        public static void DrawSlot( ImDrawListPtr drawList, Vector2 position, Vector4 color, float scaling = 1f, bool enlarged = false ) {
+            var radius = Slot.SlotRadius * scaling;
+            var innerRadius = radius * ( enlarged ? 2.5f : 1 );
+            drawList.AddCircleFilled( position, radius * ( enlarged ? 2f : 1 ), 0xFF000000 );
             drawList.AddCircleFilled( position, innerRadius * 0.7f, GetColor( color, 1f ) );
         }
 

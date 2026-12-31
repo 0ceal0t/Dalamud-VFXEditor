@@ -1,5 +1,6 @@
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Utility.Raii;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
@@ -11,6 +12,8 @@ namespace VfxEditor.Ui.NodeGraphViewer.Nodes {
         public const float SlotRadius = 5f;
         private const float InteractDistance = 50f;
         private const float MinLabelScale = 0.25f;
+        private const float MinSlotScale = 1f; // So that slots are still visible and clickable when zoomed out
+        private const float LabelPadding = 10f;
 
         public readonly string Name;
 
@@ -48,21 +51,22 @@ namespace VfxEditor.Ui.NodeGraphViewer.Nodes {
             var slotActive = pending == this;
             _pending = pending;
 
-            Vector2 size = new( SlotRadius, SlotRadius );
+            var slotScaling = Math.Max( scaling, MinSlotScale );
+            var size = new Vector2( SlotRadius * slotScaling );
             var hovered = false;
             if( Pressed || Vector2.Distance( ImGui.GetMousePos(), position ) < InteractDistance ) hovered = DrawButton( position, size, pending, ref _pending );
 
-            if( scaling >= MinLabelScale ) DrawLabel( drawList, position, scaling );
+            if( scaling >= MinLabelScale ) DrawLabel( drawList, position, scaling, LabelPadding * slotScaling );
 
-            NodeDrawing.DrawSlot( drawList, position, GetColor(), hovered || slotActive );
+            NodeDrawing.DrawSlot( drawList, position, GetColor(), slotScaling, hovered || slotActive );
         }
 
-        private void DrawLabel( ImDrawListPtr drawList, Vector2 position, float scaling ) {
-            NodeUtils.PushFontScale( scaling );
+        private void DrawLabel( ImDrawListPtr drawList, Vector2 position, float scaling, float padding ) {
             var label = GetLabel();
+            NodeUtils.PushFontScale( scaling, label );
             var textSize = ImGui.CalcTextSize( label );
             drawList.AddText(
-                position + new Vector2( OnRight ? ( -10f - textSize.X ) : 10f, -textSize.Y / 2f ),
+                position + new Vector2( OnRight ? ( -padding - textSize.X ) : padding, -textSize.Y / 2f ),
                 IsInput && IsUnconnected() ? ImGui.GetColorU32( ImGuiCol.TextDisabled ) : ImGui.GetColorU32( ImGuiCol.Text ), label );
             NodeUtils.PopFontScale();
         }
