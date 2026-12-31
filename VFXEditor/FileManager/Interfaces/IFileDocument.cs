@@ -6,6 +6,11 @@ namespace VfxEditor.FileManager.Interfaces {
     public interface IFileDocument {
         bool GetActiveReplacement( out string gamePath, out string localPath );
 
+        bool GetPreviewReplacement( out string gamePath, out string localPath ) {
+            gamePath = localPath = null;
+            return false;
+        }
+
         string GetExportSource();
 
         string GetExportReplace();

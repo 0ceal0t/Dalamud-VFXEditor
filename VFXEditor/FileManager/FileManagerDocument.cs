@@ -52,6 +52,14 @@ namespace VfxEditor.FileManager {
             return File != null && !string.IsNullOrEmpty( gamePath ) && !string.IsNullOrEmpty( localPath );
         }
 
+        protected virtual string PreviewPath => "";
+
+        public bool GetPreviewReplacement( out string gamePath, out string localPath ) {
+            gamePath = PreviewPath;
+            localPath = WriteLocation;
+            return File != null && !string.IsNullOrEmpty( gamePath ) && !string.IsNullOrEmpty( localPath );
+        }
+
         public bool GetReplacePath( string path, out string replacePath ) {
             replacePath = null;
             if( File == null ) return false;

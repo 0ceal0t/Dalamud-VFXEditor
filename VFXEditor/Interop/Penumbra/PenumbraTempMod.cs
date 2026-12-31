@@ -24,6 +24,7 @@ namespace VfxEditor.Interop.Penumbra {
             foreach( var group in Plugin.Groups.Where( x => x != null ) ) {
                 foreach( var document in group.GetDocuments() ) {
                     if( document.GetActiveReplacement( out var gamePath, out var localPath ) ) yield return (document, gamePath, localPath);
+                    if( document.GetPreviewReplacement( out var previewPath, out var previewLocalPath ) ) yield return (document, previewPath, previewLocalPath);
                 }
             }
         }

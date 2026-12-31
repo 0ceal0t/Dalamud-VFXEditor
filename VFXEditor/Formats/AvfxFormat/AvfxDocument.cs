@@ -4,6 +4,7 @@ using Dalamud.Interface.Utility.Raii;
 using System.IO;
 using System.Linq;
 using System.Numerics;
+using System.Threading;
 using VfxEditor.Data;
 using VfxEditor.FileManager;
 using VfxEditor.Formats.AvfxFormat.Texture;
@@ -16,8 +17,11 @@ namespace VfxEditor.Formats.AvfxFormat {
         public override string Id => "Vfx";
         public override string Extension => "avfx";
 
-        private string SpawnPath => ReplacePath;
-        private bool SpawnDisabled => string.IsNullOrEmpty( SpawnPath );
+        private static int PreviewCounter = 0;
+        private readonly string SpawnPath = $"vfx/vfxeditor/preview_{Interlocked.Increment( ref PreviewCounter )}.avfx";
+        protected override string PreviewPath => SpawnPath;
+
+        private bool SpawnDisabled => File == null;
 
         public AvfxDocument( AvfxManager manager, string writeLocation ) : base( manager, writeLocation ) { }
 
@@ -92,7 +96,7 @@ namespace VfxEditor.Formats.AvfxFormat {
                 using( ImRaii.Disabled( SpawnDisabled ) ) {
                     if( ImGui.Button( FontAwesomeIcon.PaintBrush.ToIconString(), new Vector2( 30, ImGui.GetFrameHeight() ) ) && !SpawnDisabled ) ImGui.OpenPopup( "SpawnPopup" );
                 }
-                UiUtils.Tooltip( "Spawn the selected VFX into the world (both a source and replace VFX must be selected)" );
+                UiUtils.Tooltip( "Spawn the selected VFX into the world" );
 
                 using( var spacing = ImRaii.PushStyle( ImGuiStyleVar.ItemSpacing, new Vector2( 5f, 0f ) ) ) {
                     ImGui.SameLine();
