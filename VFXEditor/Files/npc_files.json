@@ -63253,6 +63253,8 @@
     },
     "m8513": {
         "pap": [
+            "chara/monster/m8513/animation/a0001/bt_common/event/event_joy.pap",
+            "chara/monster/m8513/animation/a0001/bt_common/event/event_sad.pap",
             "chara/monster/m8513/animation/a0001/bt_common/resident/monster.pap"
         ],
         "tmb": [],
