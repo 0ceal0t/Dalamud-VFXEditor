@@ -16,6 +16,7 @@ namespace VfxEditor.Formats.MdlFormat.Mesh.TerrainShadow {
         private readonly uint _VertexBufferOffset;
 
         private readonly ushort VertexCount;
+        private readonly byte Stride; // 8 = Half4, 12 = Float3
 
         private byte[] RawVertexData = [];
 
@@ -29,10 +30,10 @@ namespace VfxEditor.Formats.MdlFormat.Mesh.TerrainShadow {
             VertexCount = reader.ReadUInt16();
             _SubmeshIndex = reader.ReadUInt16();
             _SubmeshCount = reader.ReadUInt16();
-            var stride = reader.ReadByte();
+            Stride = reader.ReadByte();
             reader.ReadByte(); // padding
 
-            if( stride != 8 ) Dalamud.Log( $"Terrain Shadow: stride={stride}" );
+            if( Stride != 8 && Stride != 12 ) Dalamud.Error( $"Terrain Shadow: stride={Stride}" );
 
             SubmeshView = new( "Sub-Mesh", Submeshes );
         }
@@ -46,14 +47,17 @@ namespace VfxEditor.Formats.MdlFormat.Mesh.TerrainShadow {
             using var reader = new BinaryReader( ms );
 
             for( var i = 0; i < VertexCount; i++ ) {
-                positions.Add( new( ( float )reader.ReadHalf(), ( float )reader.ReadHalf(), ( float )reader.ReadHalf(), ( float )reader.ReadHalf() ) );
+                reader.BaseStream.Position = i * Stride;
+                positions.Add( Stride == 12 ?
+                    new( reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle(), 1 ) :
+                    new( ( float )reader.ReadHalf(), ( float )reader.ReadHalf(), ( float )reader.ReadHalf(), ( float )reader.ReadHalf() ) );
             }
 
             using var iMs = new MemoryStream( rawIndexData );
             using var iReader = new BinaryReader( iMs );
 
             for( var i = 0; i < indexCount; i++ ) {
-                var index = iReader.ReadInt16();
+                var index = iReader.ReadUInt16();
 
                 data.Add( positions[index] );
                 data.Add( new( 1, 0, 0, 1 ) ); // tangent
@@ -84,7 +88,7 @@ namespace VfxEditor.Formats.MdlFormat.Mesh.TerrainShadow {
             PopulateIndexData( data, reader, lod );
 
             reader.BaseStream.Position = data.VertexBufferOffsets[lod] + _VertexBufferOffset;
-            RawVertexData = reader.ReadBytes( VertexCount * 8 );
+            RawVertexData = reader.ReadBytes( VertexCount * Stride );
 
             Submeshes.AddRange( data.TerrainShadowSubmeshes.GetRange( _SubmeshIndex, _SubmeshCount ) );
             foreach( var submesh in Submeshes ) submesh.Populate( this, reader, data.IndexBufferOffsets[lod] );
@@ -105,7 +109,7 @@ namespace VfxEditor.Formats.MdlFormat.Mesh.TerrainShadow {
 
             writer.Write( VertexCount );
             data.WriteIndexCount( writer, Submeshes, _SubmeshIndex );
-            writer.Write( ( byte )8 ); // stride
+            writer.Write( Stride );
             writer.Write( ( byte )0 ); // padding
         }
     }

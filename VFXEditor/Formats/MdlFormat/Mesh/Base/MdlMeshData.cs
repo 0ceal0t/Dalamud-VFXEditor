@@ -6,7 +6,7 @@ using VfxEditor.Ui.Interfaces;
 
 namespace VfxEditor.Formats.MdlFormat.Mesh.Base {
     public abstract class MdlMeshData : MdlMeshDrawable, IUiItem {
-        public MdlMeshData( MdlFile file ) : base ( file ) { }
+        public MdlMeshData( MdlFile file ) : base( file ) { }
 
         public abstract Vector4[] GetData( int indexCount, byte[] rawIndexData );
 
@@ -17,15 +17,14 @@ namespace VfxEditor.Formats.MdlFormat.Mesh.Base {
         }
 
         protected void PopulateIndexData( MdlFileData data, BinaryReader reader, int lod ) {
-            // prevents total failure to load MDL if index buffer is malformed for LOD
-            // TODO: why/when does this happen when enqueueing?
-            if( data.IndexBufferPositions[lod].Count == 0) {
-                Dalamud.Error($"IndexBufferPositions Queue empty for LOD #{lod}, aborting populate");
-                return;
-            }
-            var padding = data.IndexBufferPositions[lod].Dequeue() - ( ( IndexCount * 2 ) + _IndexOffset );
+            if( IndexCount == 0 ) return;
+
+            var size = IndexCount * 2;
+            var end = data.GetIndexDataEnd( lod, _IndexOffset );
+            if( end > _IndexOffset + size ) size = end - _IndexOffset; // include padding
+
             reader.BaseStream.Position = data.IndexBufferOffsets[lod] + _IndexOffset;
-            RawIndexData = reader.ReadBytes( ( int )( IndexCount * 2 + padding ) );
+            RawIndexData = reader.ReadBytes( ( int )size );
         }
 
         public abstract void Draw();

@@ -85,6 +85,8 @@ namespace VfxEditor.Formats.MdlFormat {
         private const int PATCH_72_ENTRY_SIZE = 16;
         private readonly byte[] Patch72Data;
 
+        private readonly byte[] UnknownHeaderData;
+
         public readonly List<MdlEid> Eids = [];
         private readonly CommandSplitView<MdlEid> EidView;
 
@@ -187,7 +189,7 @@ namespace VfxEditor.Formats.MdlFormat {
             BoneTableArrayCountTotal.Read( reader );
             Unknown8.Read( reader );
             var patch72Count = reader.ReadUInt16();
-            reader.ReadBytes( 6 ); // padding
+            UnknownHeaderData = reader.ReadBytes( 6 );
 
             if( meshCount != vertexDeclarationCount || materialCount != _materialCount || _lodCount != lodCount ) {
                 Dalamud.Error( $"Mesh:{meshCount}/{vertexDeclarationCount} Material:{materialCount}/{_materialCount} LoD:{lodCount}/{_lodCount}" );
@@ -251,6 +253,8 @@ namespace VfxEditor.Formats.MdlFormat {
             // ===== POPULATE =======
 
             foreach( var shape in data.Shapes ) shape.Populate( data );
+            for( var i = 0; i < AllLods.Count; i++ ) AllLods[i].PopulateMeshes( data, i );
+            for( var i = 0; i < ExtraLods.Count; i++ ) ExtraLods[i].PopulateMeshes( data, i );
             for( var i = 0; i < AllLods.Count; i++ ) AllLods[i].Populate( data, reader, i );
             for( var i = 0; i < ExtraLods.Count; i++ ) ExtraLods[i].Populate( data, reader, i ); // TODO: should this use vertexOffsets[i]?
 
@@ -405,7 +409,7 @@ namespace VfxEditor.Formats.MdlFormat {
             BoneTableArrayCountTotal.Write( writer ); // fixed up below for v6
             Unknown8.Write( writer );
             writer.Write( ( ushort )( Patch72Data.Length / PATCH_72_ENTRY_SIZE ) );
-            FileUtils.Pad( writer, 6 ); // Padding
+            writer.Write( UnknownHeaderData );
 
             foreach( var item in Eids ) item.Write( writer, data );
             foreach( var item in AllLods ) item.Write( writer, data );

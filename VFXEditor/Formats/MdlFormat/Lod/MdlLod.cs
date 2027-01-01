@@ -121,11 +121,11 @@ namespace VfxEditor.Formats.MdlFormat.Lod {
             }
         }
 
-        public void Populate( MdlFileData data, BinaryReader reader, int lod ) {
+        public void PopulateMeshes( MdlFileData data, int lod ) {
             if( _MeshIndex < data.Meshes.Count )
                 Meshes.AddRange( data.Meshes.GetRange( _MeshIndex, _MeshCount ) );
 
-            if( _TerrainShadowMeshIndex < data.Meshes.Count )
+            if( _TerrainShadowMeshIndex < data.TerrainShadowMeshes.Count )
                 TerrainShadows.AddRange( data.TerrainShadowMeshes.GetRange( _TerrainShadowMeshIndex, _TerrainShadowMeshCount ) );
 
             if( _WaterMeshIndex < data.Meshes.Count )
@@ -144,13 +144,10 @@ namespace VfxEditor.Formats.MdlFormat.Lod {
             allMeshes.AddRange( TerrainShadows );
             allMeshes.AddRange( VerticalFogMeshes );
 
-            foreach( var mesh in allMeshes ) {
-                var indexOffset = mesh.IndexBufferOffset;
-                if( indexOffset == 0 ) continue;
-                data.IndexBufferPositions[lod].Enqueue( indexOffset );
-            }
-            data.IndexBufferPositions[lod].Enqueue( data.IndexBufferSizes[lod] );
+            foreach( var mesh in allMeshes ) data.IndexBufferPositions[lod].Add( mesh.IndexBufferOffset );
+        }
 
+        public void Populate( MdlFileData data, BinaryReader reader, int lod ) {
             foreach( var mesh in Meshes ) mesh.Populate( data, reader, lod );
             foreach( var mesh in TerrainShadows ) mesh.Populate( data, reader, lod );
             foreach( var mesh in WaterMeshes ) mesh.Populate( data, reader, lod );
@@ -160,10 +157,14 @@ namespace VfxEditor.Formats.MdlFormat.Lod {
 
         public void PopulateWrite( MdlWriteData data, int lod ) {
             foreach( var mesh in Meshes ) mesh.PopulateWrite( data, lod );
-            foreach( var mesh in TerrainShadows ) mesh.PopulateWrite( data, lod );
             foreach( var mesh in WaterMeshes ) mesh.PopulateWrite( data, lod );
             foreach( var mesh in ShadowMeshes ) mesh.PopulateWrite( data, lod );
             foreach( var mesh in VerticalFogMeshes ) mesh.PopulateWrite( data, lod );
+        }
+
+        // Stored after all of the other meshes in the LoD
+        public void PopulateWriteTerrainShadows( MdlWriteData data, int lod ) {
+            foreach( var mesh in TerrainShadows ) mesh.PopulateWrite( data, lod );
         }
 
         public void Write( BinaryWriter writer, MdlWriteData data ) {

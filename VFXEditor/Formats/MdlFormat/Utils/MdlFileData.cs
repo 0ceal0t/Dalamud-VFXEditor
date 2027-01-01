@@ -24,6 +24,13 @@ namespace VfxEditor.Formats.MdlFormat.Utils {
         public readonly List<MdlShapeMesh> ShapesMeshes = [];
         public readonly List<MdlShapeValue> ShapeValues = [];
 
-        public readonly List<Queue<uint>> IndexBufferPositions = [new(), new(), new()];
+        public readonly List<SortedSet<uint>> IndexBufferPositions = [[], [], []];
+
+        public uint GetIndexDataEnd( int lod, uint offset ) {
+            foreach( var position in IndexBufferPositions[lod] ) {
+                if( position > offset ) return position;
+            }
+            return IndexBufferSizes[lod];
+        }
     }
 }

@@ -48,6 +48,8 @@ namespace VfxEditor.Formats.MdlFormat.Lod {
         private readonly List<MdlMesh> CrestChangeMeshes = [];
         private readonly UiDropdown<MdlMesh> CrestChangeMeshView;
 
+        private IEnumerable<MdlMesh> AllMeshes => [.. LightShaftMeshes, .. GlassMeshes, .. MaterialChangeMeshes, .. CrestChangeMeshes];
+
         public MdlExtraLod( MdlFile file, BinaryReader reader ) {
             File = file;
 
@@ -123,26 +125,21 @@ namespace VfxEditor.Formats.MdlFormat.Lod {
             Unknown12.Draw();
         }
 
-        public void Populate( MdlFileData data, BinaryReader reader, int lod ) {
+        public void PopulateMeshes( MdlFileData data, int lod ) {
             LightShaftMeshes.AddRange( data.Meshes.GetRange( _LightShaftMeshIndex, _LightShaftMeshCount ) );
-            foreach( var mesh in LightShaftMeshes ) mesh.Populate( data, reader, lod );
-
             GlassMeshes.AddRange( data.Meshes.GetRange( _GlassMeshIndex, _GlassMeshCount ) );
-            foreach( var mesh in GlassMeshes ) mesh.Populate( data, reader, lod );
-
             MaterialChangeMeshes.AddRange( data.Meshes.GetRange( _MaterialChangeMeshIndex, _MaterialChangeMeshCount ) );
-            foreach( var mesh in MaterialChangeMeshes ) mesh.Populate( data, reader, lod );
-
             CrestChangeMeshes.AddRange( data.Meshes.GetRange( _CrestChangetMeshIndex, _CrestChangeMeshCount ) );
-            foreach( var mesh in CrestChangeMeshes ) mesh.Populate( data, reader, lod );
+
+            foreach( var mesh in AllMeshes ) data.IndexBufferPositions[lod].Add( mesh.IndexBufferOffset );
+        }
+
+        public void Populate( MdlFileData data, BinaryReader reader, int lod ) {
+            foreach( var mesh in AllMeshes ) mesh.Populate( data, reader, lod );
         }
 
         public void PopulateWrite( MdlWriteData data, int lod ) {
-            foreach( var mesh in LightShaftMeshes ) mesh.PopulateWrite( data, lod );
-            foreach( var mesh in GlassMeshes ) mesh.PopulateWrite( data, lod );
-            foreach( var mesh in MaterialChangeMeshes ) mesh.PopulateWrite( data, lod );
-            foreach( var mesh in CrestChangeMeshes ) mesh.PopulateWrite( data, lod );
-            foreach( var mesh in LightShaftMeshes ) mesh.PopulateWrite( data, lod );
+            foreach( var mesh in AllMeshes ) mesh.PopulateWrite( data, lod );
         }
 
         public void Write( BinaryWriter writer, MdlWriteData data ) {
