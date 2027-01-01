@@ -29,8 +29,13 @@ namespace VfxEditor.Formats.PapFormat.Modals {
         protected override void OnCancel() { }
 
         protected override void OnOk() {
+            var newAnimation = new HavokData( ImportPath, true );
+            if( !newAnimation.HasAnimation( Index ) ) {
+                Dalamud.ErrorNotification( $"Could not find animation {Index} in the selected file" );
+                return;
+            }
+
             Command.AddAndExecute( new PapHavokCommand( Motion.File, () => {
-                var newAnimation = new HavokData( ImportPath, true );
                 var container = Motion.File.MotionData.AnimationContainer;
 
                 // Do this so we can undo the change later if necessary

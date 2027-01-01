@@ -2,9 +2,12 @@ using Dalamud.Interface.Utility.Raii;
 using Dalamud.Bindings.ImGui;
 using System;
 using System.IO;
+using System.Linq;
 
 namespace VfxEditor.Parsing.Flag {
     public class ParsedFlag<T> : ParsedSimpleBase<T> where T : Enum {
+        private static readonly (T Option, string Name)[] Options = [.. ( ( T[] )Enum.GetValues( typeof( T ) ) ).Select( x => (x, $"{x}".Replace( "_", " " )) )];
+
         private readonly int Size;
         private readonly bool ShowIntField;
 
@@ -46,13 +49,12 @@ namespace VfxEditor.Parsing.Flag {
                 }
             }
 
-            var options = ( T[] )Enum.GetValues( typeof( T ) );
-            foreach( var option in options ) {
+            foreach( var (option, name) in Options ) {
                 var intOption = ( int )( object )option;
                 if( intOption == 0 ) continue;
 
                 var hasFlag = HasFlag( option );
-                if( ImGui.Checkbox( $"{option}".Replace( "_", " " ), ref hasFlag ) ) {
+                if( ImGui.Checkbox( name, ref hasFlag ) ) {
                     var intValue = IntValue;
                     if( hasFlag ) intValue |= intOption;
                     else intValue &= ~intOption;

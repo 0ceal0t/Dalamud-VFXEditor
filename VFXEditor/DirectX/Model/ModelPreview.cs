@@ -72,16 +72,17 @@ namespace VfxEditor.DirectX.Model {
                 Model.ClearVertexes();
             }
             else {
-                var data = new List<Vector4>();
+                var data = new Vector4[modelIndexes.Count * 3 * 3];
+                var dataIdx = 0;
 
                 for( var index = 0; index < modelIndexes.Count; index++ ) { // each face
-                    var indexes = new int[] { modelIndexes[index].I1, modelIndexes[index].I2, modelIndexes[index].I3 };
-                    for( var j = 0; j < indexes.Length; j++ ) { // push all 3 vertices per face
-                        var vertex = modelVertexes[indexes[j]];
+                    var face = modelIndexes[index];
+                    for( var j = 0; j < 3; j++ ) { // push all 3 vertices per face
+                        var vertex = modelVertexes[j switch { 0 => face.I1, 1 => face.I2, _ => face.I3 }];
                         var normal = new Vector3( vertex.Normal[0], vertex.Normal[1], vertex.Normal[2] );
 
-                        data.Add( new Vector4( vertex.Position[0], vertex.Position[1], vertex.Position[2], 1.0f ) );
-                        data.Add( mode switch {
+                        data[dataIdx++] = new Vector4( vertex.Position[0], vertex.Position[1], vertex.Position[2], 1.0f );
+                        data[dataIdx++] = mode switch {
                             RenderMode.Color => new Vector4( new Vector3( vertex.Color[0], vertex.Color[1], vertex.Color[2] ) / 255, 1.0f ),
                             RenderMode.Uv1 => new Vector4( vertex.Uv1.X + 0.5f, 0, vertex.Uv1.Y + 0.5f, 1.0f ),
                             RenderMode.Uv2 => new Vector4( vertex.Uv2.X + 0.5f, 0, vertex.Uv2.Y + 0.5f, 1.0f ),
@@ -89,12 +90,12 @@ namespace VfxEditor.DirectX.Model {
                             RenderMode.Uv4 => new Vector4( vertex.Uv4.X + 0.5f, 0, vertex.Uv4.Y + 0.5f, 1.0f ),
                             RenderMode.Normal => new Vector4( Vector3.Normalize( normal ), 1.0f ),
                             _ => throw new NotImplementedException()
-                        } );
-                        data.Add( new Vector4( normal, 0 ) );
+                        };
+                        data[dataIdx++] = new Vector4( normal, 0 );
                     }
                 }
 
-                Model.SetVertexes( Device, [.. data], modelIndexes.Count * 3 );
+                Model.SetVertexes( Device, data, modelIndexes.Count * 3 );
             }
 
             // ========= EMITTERS =====
@@ -103,14 +104,14 @@ namespace VfxEditor.DirectX.Model {
                 Emitters.ClearInstances();
             }
             else {
-                var data = new List<Matrix4x4>();
+                var data = new Matrix4x4[modelEmitters.Count];
                 for( var idx = 0; idx < modelEmitters.Count; idx++ ) {
                     var emitter = modelEmitters[idx];
                     var pos = new Vector3( emitter.Position.X, emitter.Position.Y, emitter.Position.Z );
                     var rot = GetEmitterRotationQuat( new Vector3( emitter.Normal.X, emitter.Normal.Y, emitter.Normal.Z ) );
-                    data.Add( MatrixHelper.AffineTransformation( 1f, rot, pos ) );
+                    data[idx] = MatrixHelper.AffineTransformation( 1f, rot, pos );
                 }
-                Emitters.SetInstances( Device, [.. data], modelEmitters.Count );
+                Emitters.SetInstances( Device, data, modelEmitters.Count );
             }
         }
 

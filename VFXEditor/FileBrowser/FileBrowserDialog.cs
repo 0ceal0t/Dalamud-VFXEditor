@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using VfxEditor.Data;
 using VfxEditor.Data.Command;
@@ -49,6 +50,12 @@ namespace VfxEditor.FileBrowser {
         private FileBrowserFile Selected;
         private readonly List<FileBrowserFile> Files = [];
         private readonly List<FileBrowserFile> SearchedFiles = [];
+
+        // Folders are read on a background thread, then applied when drawing
+        private int FilesVersion = 0;
+        private bool FilesStale = false;
+        private volatile Tuple<int, List<FileBrowserFile>> LoadedFiles;
+
         private SortingField CurrentSortingField = SortingField.FileName;
         private readonly bool[] SortDescending = [false, false, false, false];
 
@@ -59,7 +66,6 @@ namespace VfxEditor.FileBrowser {
         private readonly UndoRedoStack<(string, string)> PathHistory = new( 25 );
 
         private readonly List<string> PathParts = [];
-        private bool JustDrive => PathParts.Count == 1;
         private bool PathEditing = false;
         private string PathInput = "";
 
@@ -122,36 +128,64 @@ namespace VfxEditor.FileBrowser {
             UpdateFiles();
         }
 
-        public async void UpdateFiles() {
-            await Task.Run( () => {
+        public void UpdateFiles() {
+            var version = ++FilesVersion;
+            var path = CurrentPath;
+            var partCount = PathParts.Count;
+            FilesStale = true;
+
+            Task.Run( () => {
+                var files = new List<FileBrowserFile>();
+                try {
+                    LoadFiles( files, path, partCount );
+                }
+                catch( Exception e ) { // no permission, drive was disconnected, etc.
+                    Dalamud.Error( e, $"Could not read folder {path}" );
+                }
+                if( version == Volatile.Read( ref FilesVersion ) ) LoadedFiles = new( version, files );
+            } );
+        }
+
+        private void LoadFiles( List<FileBrowserFile> files, string path, int partCount ) {
+            if( partCount == 0 || !Directory.Exists( path ) ) return;
+
+            if( partCount > 1 ) {
+                files.Add( new FileBrowserFile() {
+                    Type = FilePickerFileType.Directory,
+                    FilePath = path,
+                    FileName = ".."
+                } );
+            }
+
+            var info = new DirectoryInfo( partCount == 1 ? $"{path}{Path.DirectorySeparatorChar}" : path );
+
+            foreach( var dir in info.EnumerateDirectories().OrderBy( d => d.Name ) ) {
+                if( string.IsNullOrEmpty( dir.Name ) ) continue;
+                files.Add( FileBrowserFile.FromDirectory( dir, path ) );
+            }
+
+            foreach( var file in info.EnumerateFiles().OrderBy( f => f.Name ) ) {
+                if( string.IsNullOrEmpty( file.Name ) ) continue;
+                if( Filters.FilterOut( file.Extension ) ) continue;
+                files.Add( FileBrowserFile.FromFile( file, path ) );
+            }
+        }
+
+        private void ApplyLoadedFiles() {
+            if( FilesStale ) {
+                FilesStale = false;
                 Files.Clear();
                 SearchedFiles.Clear();
-                if( !Directory.Exists( CurrentPath ) ) return;
-                if( PathParts.Count == 0 ) return;
+            }
 
-                if( PathParts.Count > 1 ) {
-                    Files.Add( new FileBrowserFile() {
-                        Type = FilePickerFileType.Directory,
-                        FilePath = CurrentPath,
-                        FileName = ".."
-                    } );
-                }
+            var loaded = LoadedFiles;
+            if( loaded == null ) return;
+            LoadedFiles = null;
+            if( loaded.Item1 != FilesVersion ) return; // already navigated somewhere else
 
-                var info = new DirectoryInfo( JustDrive ? $"{CurrentPath}{Path.DirectorySeparatorChar}" : CurrentPath );
-
-                foreach( var dir in info.EnumerateDirectories().OrderBy( d => d.Name ) ) {
-                    if( string.IsNullOrEmpty( dir.Name ) ) continue;
-                    Files.Add( FileBrowserFile.FromDirectory( dir, CurrentPath ) );
-                }
-
-                foreach( var file in info.EnumerateFiles().OrderBy( f => f.Name ) ) {
-                    if( string.IsNullOrEmpty( file.Name ) ) continue;
-                    if( Filters.FilterOut( file.Extension ) ) continue;
-                    Files.Add( FileBrowserFile.FromFile( file, CurrentPath ) );
-                }
-
-                SortFiles( CurrentSortingField );
-            } );
+            Files.Clear();
+            Files.AddRange( loaded.Item2 );
+            SortFiles( CurrentSortingField );
         }
 
         private void UpdatePathParts() {

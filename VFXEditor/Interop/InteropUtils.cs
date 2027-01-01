@@ -14,11 +14,11 @@ namespace VfxEditor.Interop {
                 FileName = Path.Combine( Plugin.RootLocation, "Files", exePath ),
                 WindowStyle = ProcessWindowStyle.Hidden,
                 Arguments = arguments,
-                RedirectStandardOutput = true
+                RedirectStandardOutput = captureOutput // if redirected but not read, the process can hang once the buffer is full
             };
 
             try {
-                var process = new Process {
+                using var process = new Process {
                     StartInfo = startInfo
                 };
 

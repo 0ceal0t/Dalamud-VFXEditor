@@ -237,12 +237,12 @@ namespace VfxEditor.FileBrowser.FolderFiles {
 
         public static int SortBySizeDesc( FileBrowserFile a, FileBrowserFile b ) {
             if( a.Type != b.Type ) return ( a.Type == FilePickerFileType.Directory ) ? 1 : -1;
-            return ( a.FileSize > b.FileSize ) ? 1 : -1;
+            return a.FileSize.CompareTo( b.FileSize );
         }
 
         public static int SortBySizeAsc( FileBrowserFile a, FileBrowserFile b ) {
             if( a.Type != b.Type ) return ( a.Type == FilePickerFileType.Directory ) ? -1 : 1;
-            return ( a.FileSize > b.FileSize ) ? -1 : 1;
+            return b.FileSize.CompareTo( a.FileSize );
         }
 
         public static int SortByDateDesc( FileBrowserFile a, FileBrowserFile b ) {

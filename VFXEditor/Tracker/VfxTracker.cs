@@ -17,7 +17,25 @@ namespace VfxEditor.Tracker {
 
         private class VfxTrackedInstanceStatic : VfxTrackedInstanceBase {
             public VfxObject* Vfx;
-            public override ulong GetActorId() => ( ulong )( Vfx->StaticTarget > 0 ? Vfx->StaticTarget : ( Vfx->StaticCaster > 0 ? Vfx->StaticCaster : 0 ) );
+
+            // The game frees the VFX once it's removed, so the pointer can't be read after that
+            private ulong LastActorId;
+            private Vector3 LastPosition;
+
+            public override ulong GetActorId() => Removed ? LastActorId : ReadActorId();
+
+            public Vector3 GetPosition() => Removed ? LastPosition : ReadPosition();
+
+            public void SetRemoved() {
+                LastActorId = ReadActorId();
+                LastPosition = ReadPosition();
+                RemovedTime = DateTime.Now;
+                Removed = true;
+            }
+
+            private ulong ReadActorId() => ( ulong )( Vfx->StaticTarget > 0 ? Vfx->StaticTarget : ( Vfx->StaticCaster > 0 ? Vfx->StaticCaster : 0 ) );
+
+            private Vector3 ReadPosition() => new( Vfx->Position.X, Vfx->Position.Y, Vfx->Position.Z );
         }
 
         private abstract class VfxTrackedInstanceBase {
@@ -39,13 +57,13 @@ namespace VfxEditor.Tracker {
         public VfxTracker() { }
 
         public void AddActor( VfxData* vfx, string path, ulong targetId, ulong casterId ) {
-            if( !Enabled ) return;
-            ActorVfxs.TryAdd( new IntPtr( vfx ), new VfxTrackedInstanceActor() {
-                Path = path,
+            if( !Enabled || vfx == null ) return;
+            ActorVfxs[new IntPtr( vfx )] = new VfxTrackedInstanceActor() {
+                Path = path ?? "",
                 Vfx = vfx,
                 TargetId = targetId,
                 CasterId = casterId
-            } );
+            };
         }
 
         public void RemoveActor( VfxData* vfx ) {
@@ -57,19 +75,16 @@ namespace VfxEditor.Tracker {
         }
 
         public void AddStatic( VfxObject* vfx, string path ) {
-            if( !Enabled ) return;
-            StaticVfxs.TryAdd( new IntPtr( vfx ), new VfxTrackedInstanceStatic() {
-                Path = path,
+            if( !Enabled || vfx == null ) return;
+            StaticVfxs[new IntPtr( vfx )] = new VfxTrackedInstanceStatic() {
+                Path = path ?? "",
                 Vfx = vfx
-            } );
+            };
         }
 
         public void RemoveStatic( VfxObject* vfx ) {
             if( !Enabled ) return;
-            if( StaticVfxs.TryGetValue( new IntPtr( vfx ), out var item ) ) {
-                item.Removed = true;
-                item.RemovedTime = DateTime.Now;
-            }
+            if( StaticVfxs.TryGetValue( new IntPtr( vfx ), out var item ) && !item.Removed ) item.SetRemoved();
         }
 
         public override void PopulateAll( HashSet<TrackerItem> displayItems ) {
@@ -88,10 +103,10 @@ namespace VfxEditor.Tracker {
                     actorToItems[actorId].Add( item.Value.ToItem() );
                 }
                 else {
-                    var pos = item.Value.Vfx->Position;
+
                     floatingItems.Add( new TrackerItemWithPosition {
                         Item = item.Value.ToItem(),
-                        Position = new Vector3( pos.X, pos.Y, pos.Z )
+                        Position = item.Value.GetPosition()
                     } );
                 }
             }

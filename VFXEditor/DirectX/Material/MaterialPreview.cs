@@ -104,7 +104,7 @@ namespace VfxEditor.DirectX.Material {
             ParamsBufferData = new() { };
 
             var builder = new MeshBuilder( true, true, true );
-            builder.AddSphere( new Vector3( 0, 0, 0 ), 0.5f, 500, 500 );
+            builder.AddSphere( new Vector3( 0, 0, 0 ), 0.5f, 128, 128 );
             var data = FromMeshBuilder( builder, null, true, true, true, out var count );
 
             // The sphere's poles are along Z, which faces the camera, so rotate them to Y.
@@ -117,15 +117,18 @@ namespace VfxEditor.DirectX.Material {
                 data[i + 3] = data[i + 3] with { X = data[i + 3].X * 2 };
             }
 
-            LegacyModel = CreateSphere( Path.Combine( shaderPath, "MaterialLegacyGBuffer.fx" ), data, count );
-            Model = CreateSphere( Path.Combine( shaderPath, "MaterialGBuffer.fx" ), data, count );
+            LegacyModel = CreateSphere( Path.Combine( shaderPath, "MaterialLegacyGBuffer.fx" ) );
+            LegacyModel.SetVertexes( Device, data, count );
+
+            Model = CreateSphere( Path.Combine( shaderPath, "MaterialGBuffer.fx" ) );
+            Model.SetVertexes( LegacyModel.Data, count ); // same sphere, so share the buffer
 
             // ===== QUAD =========
 
             Quad.AddPass( Device, PassType.Final, Path.Combine( shaderPath, "SsaoQuad.fx" ), ShaderPassFlags.Pixel );
         }
 
-        private D3dDrawable CreateSphere( string shader, Vector4[] data, int count ) {
+        private D3dDrawable CreateSphere( string shader ) {
             var model = new D3dDrawable( 5, false,
                 [
                     new( "POSITION", 0, Format.R32G32B32A32_Float, 0, 0 ),
@@ -135,7 +138,6 @@ namespace VfxEditor.DirectX.Material {
                     new( "NORMAL", 0, Format.R32G32B32A32_Float, 64, 0 )
                 ] );
             model.AddPass( Device, PassType.GBuffer, shader, ShaderPassFlags.Pixel );
-            model.SetVertexes( Device, data, count );
             return model;
         }
 

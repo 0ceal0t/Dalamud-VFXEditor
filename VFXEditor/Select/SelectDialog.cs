@@ -2,6 +2,7 @@ using Dalamud.Bindings.ImGui;
 using Dalamud.Interface;
 using Dalamud.Interface.Utility.Raii;
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using VfxEditor.Data;
@@ -16,7 +17,7 @@ using VfxEditor.Utils;
 
 namespace VfxEditor.Select {
     public abstract partial class SelectDialog : DalamudWindow {
-        public static readonly List<string> LoggedFiles = [];
+        public static readonly ConcurrentQueue<string> LoggedFiles = []; // added to from game threads
 
         public readonly ISelectDialogOwner Owner;
 

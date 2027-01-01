@@ -27,13 +27,31 @@ namespace VfxEditor.FileBrowser.SideBar {
             PopulatePinned();
         }
 
-        private async void PopulateDrives() {
-            await Task.Run( () => {
+        private static void RunInBackground( Action action ) => Task.Run( () => {
+            try {
+                action();
+            }
+            catch( Exception e ) {
+                Dalamud.Error( e, "Error loading file browser side bar" );
+            }
+        } );
+
+        private static string GetVolumeLabel( DriveInfo drive ) {
+            try {
+                return drive.VolumeLabel;
+            }
+            catch( Exception ) { // no permission, drive was just disconnected, etc.
+                return "";
+            }
+        }
+
+        private void PopulateDrives() {
+            RunInBackground( () => {
                 foreach( var drive in DriveInfo.GetDrives() ) {
                     if( !drive.IsReady ) continue;
                     var location = drive.Name;
                     if( location[^1] == Path.DirectorySeparatorChar ) location = location[0..^1];
-                    var label = drive.VolumeLabel;
+                    var label = GetVolumeLabel( drive );
                     var text = string.IsNullOrEmpty( label ) ? location : $"{label} ({location})";
 
                     Drives.Enqueue( new FileBrowserSidebarItem {
@@ -45,8 +63,8 @@ namespace VfxEditor.FileBrowser.SideBar {
             } );
         }
 
-        private async void PopulateQuickAccess() {
-            await Task.Run( () => {
+        private void PopulateQuickAccess() {
+            RunInBackground( () => {
                 var personal = Path.GetDirectoryName( Environment.GetFolderPath( Environment.SpecialFolder.Personal ) );
                 if( string.IsNullOrEmpty( personal ) ) return;
                 if( personal.EndsWith( "OneDrive", StringComparison.Ordinal ) ) personal = personal.Replace( "OneDrive", "" ); // >:(
@@ -95,8 +113,8 @@ namespace VfxEditor.FileBrowser.SideBar {
             } );
         }
 
-        private async void PopulatePinned() {
-            await Task.Run( () => {
+        private void PopulatePinned() {
+            RunInBackground( () => {
                 if( GetPinnedFolders( out var folders ) ) {
                     foreach( var (name, path) in folders ) {
                         Pinned.Enqueue( new FileBrowserSidebarItem {

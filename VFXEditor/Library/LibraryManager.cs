@@ -133,6 +133,7 @@ namespace VfxEditor.Library {
             var lines = File.ReadAllLines( localPath );
             foreach( var line in lines ) {
                 var parts = line.Split( ' ', 2 );
+                if( parts.Length < 2 ) continue; // blank or malformed
                 TextureRoot.AddTexture( parts[1], parts[0] );
             }
             Save();

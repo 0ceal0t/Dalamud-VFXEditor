@@ -43,7 +43,7 @@ namespace VfxEditor.Interop {
             var gamePathString = gamePath.ToString();
             Dalamud.Log( $"[GetResourceHandler] {gamePathString}" );
             if( SelectDialog.LoggedFiles.Count > 1000 ) SelectDialog.LoggedFiles.Clear();
-            SelectDialog.LoggedFiles.Add( gamePathString );
+            SelectDialog.LoggedFiles.Enqueue( gamePathString );
         }
     }
 }

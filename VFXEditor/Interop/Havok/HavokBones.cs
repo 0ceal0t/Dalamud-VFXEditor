@@ -20,10 +20,14 @@ namespace VfxEditor.Interop.Havok {
         public HavokBones( string havokPath, bool init ) : base( havokPath, init ) { }
 
         protected override void OnHavokLoad() {
+            if( AnimationContainer->Skeletons.Length == 0 || AnimationContainer->Skeletons[0].ptr == null ) {
+                Dalamud.Error( $"No skeletons found: {Path}" );
+                return;
+            }
+
             Skeleton = AnimationContainer->Skeletons[0].ptr;
 
             for( var i = 0; i < Skeleton->Bones.Length; i++ ) {
-                var bone = Skeleton->Bones[i];
                 Bones.Add( new( Skeleton->Bones[i], Skeleton->ReferencePose[i], BONE_ID++ ) );
             }
 
@@ -84,7 +88,7 @@ namespace VfxEditor.Interop.Havok {
         public override void RemoveReference() {
             base.RemoveReference();
 
-            if( Resource == null ) return;
+            if( Resource == null || Skeleton == null ) return;
 
             var refSkeleton = ( hkReferencedObject* )Skeleton;
             refSkeleton->RemoveReference();

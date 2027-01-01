@@ -79,7 +79,7 @@ namespace VfxEditor.Interop {
         private VfxData* ActorVfxNewDetour( byte* pathPtr, GameObject* caster, GameObject* target, float a4, char a5, ushort a6, char a7 ) {
             var vfx = ActorVfxCreateHook.Original( pathPtr, caster, target, a4, a5, a6, a7 );
             var path = Marshal.PtrToStringUTF8( ( nint )pathPtr );
-            Plugin.TrackerManager?.Vfx.AddActor( vfx, path, caster == null ? 0 : caster->EntityId, target == null ? 0 : target->EntityId );
+            Plugin.TrackerManager?.Vfx.AddActor( vfx, path, target == null ? 0 : target->EntityId, caster == null ? 0 : caster->EntityId );
 
             if( Plugin.Configuration?.LogVfxDebug == true ) Dalamud.Log( $"New Actor: {path} {( nint )vfx:X8}" );
             return vfx;

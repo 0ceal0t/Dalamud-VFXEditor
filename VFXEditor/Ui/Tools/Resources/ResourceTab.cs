@@ -13,11 +13,13 @@ using VfxEditor.Ui.Tools.Files;
 namespace VfxEditor.Ui.Tools.Resources {
     // Adapted from https://github.com/xivdev/Penumbra/blob/7e7e74a5346857328ee161d571c1f1ead6524e9a/Penumbra/UI/MenuTabs/TabResourceManager.cs
     public unsafe class ResourceTab : ToolFileTab<List<ResourceItem>> {
+        private static readonly ResourceCategory[] Categories = Enum.GetValues<ResourceCategory>();
+
         protected override void DrawFiles() {
             var manager = ResourceManager.Instance();
             if( manager == null || manager->ResourceGraph == null ) return;
 
-            foreach( var category in Enum.GetValues<ResourceCategory>() ) {
+            foreach( var category in Categories ) {
                 if( category == ResourceCategory.MaxCount ) continue;
 
                 var maps = manager->ResourceGraph->GetContainer( category ).CategoryMaps;

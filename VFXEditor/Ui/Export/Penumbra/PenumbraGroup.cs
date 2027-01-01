@@ -67,7 +67,7 @@ namespace VfxEditor.Ui.Export.Penumbra {
             Priority = Priority,
             Type = Type,
             Layout = GetLayout(),
-            DefaultSettings = GetDefault(),
+            DefaultSettings = Type == "Single" ? GetDefaultIndex() : GetDefault(),
             Options = [.. Options.Select( x => x.Export( modFolder, Name ) )]
         };
 
@@ -81,6 +81,9 @@ namespace VfxEditor.Ui.Export.Penumbra {
         };
 
         private List<string> GetLayout() => Hidden ? ["Hide"] : [];
+
+        // Penumbra stores the default of single-select groups as the index of the option, rather than a bitmask
+        private uint GetDefaultIndex() => ( uint )Math.Max( 0, Options.FindIndex( x => x.GetDefault() ) );
 
         private uint GetDefault() {
             var defaultSettings = 0u;

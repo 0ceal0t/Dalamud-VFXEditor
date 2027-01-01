@@ -71,7 +71,7 @@ namespace VfxEditor.Parsing.Angles {
             double test = ( q.X * q.Y ) + ( q.Z * q.W );
 
             if( test > 0.4995f ) {
-                v.Y = 2f * ( float )Math.Atan2( q.X, q.Y );
+                v.Y = 2f * ( float )Math.Atan2( q.X, q.W );
                 v.X = ( float )Math.PI / 2;
             }
             else if( test < -0.4995f ) {

@@ -53,12 +53,17 @@ namespace VfxEditor.FileBrowser {
         public static void Draw() {
             if( Dialog == null ) return;
             if( Dialog.Draw() ) {
+                var callback = Callback;
+                var isOk = Dialog.GetIsOk();
+                var result = Dialog.GetResult();
                 using var command = new CommandRaii( Dialog.Command );
-                Callback( Dialog.GetIsOk(), Dialog.GetResult() );
 
                 SavedPath = Dialog.GetCurrentPath();
                 Plugin.Configuration.AddFileBrowserRecent( SavedPath );
+
+                // Before the callback, since it could throw or open another dialog
                 Reset();
+                callback?.Invoke( isOk, result );
             }
         }
 

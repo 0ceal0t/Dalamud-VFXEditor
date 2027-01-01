@@ -61,12 +61,12 @@ namespace VfxEditor.Select.Base {
 
             if( !ItemsLoaded ) return;
 
-            Searched ??= [.. Items];
+            Searched ??= GetSearched();
 
             var resetScroll = false;
             DrawExtra();
             if( ImGui.InputTextWithHint( "##Search", "Search", ref SearchInput, 255 ) ) {
-                Searched = [.. Items.Where( x => CheckMatch( x, SearchInput ) )];
+                Searched = GetSearched();
                 resetScroll = true;
             }
 
@@ -94,9 +94,8 @@ namespace VfxEditor.Select.Base {
 
                 if( resetScroll ) ImGui.SetScrollHereY();
 
-                var idx = 0;
-                foreach( var item in Searched ) {
-                    if( idx < preItems || idx > ( preItems + showItems ) ) { idx++; continue; }
+                for( var idx = Math.Max( 0, preItems ); idx < Searched.Count && idx <= preItems + showItems; idx++ ) {
+                    var item = Searched[idx];
                     using var __ = ImRaii.PushId( idx );
 
                     if( iconOnLeft ) {
@@ -128,8 +127,6 @@ namespace VfxEditor.Select.Base {
                     else {
                         if( ImGui.Selectable( item.GetName(), Selected == item ) && Selected != item ) Select( item );
                     }
-
-                    idx++;
                 }
 
                 ImGui.SetCursorPosY( ImGui.GetCursorPosY() + postItems * itemHeight );
@@ -140,6 +137,8 @@ namespace VfxEditor.Select.Base {
             if( Selected == null ) ImGui.Text( "Select an item..." );
             else DrawInner();
         }
+
+        private List<T> GetSearched() => string.IsNullOrEmpty( SearchInput ) ? [.. Items] : [.. Items.Where( x => CheckMatch( x, SearchInput ) )];
 
         protected virtual void DrawInner() {
             using var child = ImRaii.Child( "Child" );

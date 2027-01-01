@@ -10,6 +10,8 @@ namespace VfxEditor.Select.Data {
     public class RacialData {
         private const int MaxId = 999;
 
+        private static readonly Lazy<List<string[]>> CommonPaths = new( () => [.. File.ReadAllLines( SelectDataUtils.CommonRacialPath ).Select( x => x.Split( "/" ) )] );
+
         public readonly string Name;
         public readonly string Id;
         public readonly SortedSet<int> FaceOptions = [];
@@ -39,8 +41,7 @@ namespace VfxEditor.Select.Data {
                 foreach( var hair in hairStyles ) HairToIcon[hair.FeatureID] = hair.Icon;
             }
 
-            foreach( var line in File.ReadAllLines( SelectDataUtils.CommonRacialPath ) ) {
-                var split = line.Split( "/" );
+            foreach( var split in CommonPaths.Value ) {
                 if( !Id.Equals( split[2], StringComparison.Ordinal ) ) continue; // c0804
 
                 ( split[4] switch {

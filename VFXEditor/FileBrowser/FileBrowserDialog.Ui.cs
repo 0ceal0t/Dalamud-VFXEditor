@@ -38,8 +38,13 @@ namespace VfxEditor.FileBrowser {
                 }
                 if( ImGui.Begin( name, ref Visible, ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoNav | ImGuiWindowFlags.NoDocking ) ) {
                     done = DrawContents();
-                    ImGui.End();
                 }
+                ImGui.End(); // needs to be called even if the window is collapsed
+            }
+
+            if( !Visible ) { // closed, including while collapsed or as a modal
+                IsOk = false;
+                return true;
             }
 
             return DrawOverwrite( done );
@@ -51,6 +56,7 @@ namespace VfxEditor.FileBrowser {
                 return true;
             }
 
+            ApplyLoadedFiles();
             Filters.CheckFilters();
 
             DrawHeader();
@@ -100,6 +106,8 @@ namespace VfxEditor.FileBrowser {
 
                     ImGui.EndPopup();
                 }
+
+                if( !open ) WaitingForConfirmation = false; // closed without picking anything
 
                 return confirmed;
             }

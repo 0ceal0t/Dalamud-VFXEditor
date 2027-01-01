@@ -27,7 +27,7 @@ namespace VfxEditor.Tracker {
             using var font = ImRaii.PushFont( UiBuilder.IconFont );
             if( ImGui.Button( !Enabled ? FontAwesomeIcon.Eye.ToIconString() : FontAwesomeIcon.Times.ToIconString(), size ) ) {
                 Toggle();
-                Dalamud.PluginInterface.UiBuilder.DisableCutsceneUiHide = Plugin.TrackerManager.AnyEnabled;
+                Plugin.Configuration.UpdateHideSettings();
             }
             UiUtils.Tooltip( Enabled ? "Hide tracker overlay" : "Show tracker overlay" );
         }

@@ -147,7 +147,7 @@ namespace VfxEditor.Formats.AvfxFormat {
                 CleanupInternalView( ModelView, commands, removedNodes );
             }
             Dalamud.OkNotification( $"Removed {removedNodes.Count} nodes" );
-            Command.AddAndExecute( new CompoundCommand( commands ) );
+            if( commands.Count > 0 ) Command.AddAndExecute( new CompoundCommand( commands ) );
         }
 
         private void CleanupInternalView<T>( IAvfxNodeView<T> view, List<ICommand> commands, List<AvfxNode> removedNodes ) where T : AvfxNode {

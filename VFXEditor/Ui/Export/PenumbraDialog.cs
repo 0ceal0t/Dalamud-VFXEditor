@@ -238,6 +238,7 @@ namespace VfxEditor.Ui.Export {
             try {
                 var saveDir = Path.GetDirectoryName( saveFile );
                 var tempDir = Path.Combine( saveDir, "VFXEDITOR_PENUMBRA_TEMP" );
+                if( Directory.Exists( tempDir ) ) Directory.Delete( tempDir, true ); // left over from a failed export
                 Directory.CreateDirectory( tempDir );
 
                 var meta = GetMeta();

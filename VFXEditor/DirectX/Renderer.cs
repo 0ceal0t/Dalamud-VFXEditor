@@ -14,6 +14,8 @@ namespace VfxEditor.DirectX {
         protected readonly Device Device;
         protected readonly DeviceContext Ctx;
 
+        private int OldStencilRef;
+
         public Renderer( Device device, DeviceContext ctx ) {
             Device = device;
             Ctx = ctx;
@@ -29,13 +31,19 @@ namespace VfxEditor.DirectX {
         protected void BeforeRender( out RasterizerState oldState, out RenderTargetView[] oldRenderViews, out DepthStencilView oldDepthStencilView, out DepthStencilState oldDepthStencilState ) {
             oldState = Ctx.Rasterizer.State;
             oldRenderViews = Ctx.OutputMerger.GetRenderTargets( OutputMergerStage.SimultaneousRenderTargetCount, out oldDepthStencilView );
-            oldDepthStencilState = Ctx.OutputMerger.GetDepthStencilState( out var _ );
+            oldDepthStencilState = Ctx.OutputMerger.GetDepthStencilState( out OldStencilRef );
         }
 
         protected void AfterRender( RasterizerState oldState, RenderTargetView[] oldRenderViews, DepthStencilView oldDepthStencilView, DepthStencilState oldDepthStencilState ) {
             Ctx.Rasterizer.State = oldState;
             Ctx.OutputMerger.SetRenderTargets( oldDepthStencilView, oldRenderViews );
-            Ctx.OutputMerger.SetDepthStencilState( oldDepthStencilState );
+            Ctx.OutputMerger.SetDepthStencilState( oldDepthStencilState, OldStencilRef );
+
+            // Reading the state adds a reference to each of these, which needs to be released
+            oldState?.Dispose();
+            foreach( var view in oldRenderViews ) view?.Dispose();
+            oldDepthStencilView?.Dispose();
+            oldDepthStencilState?.Dispose();
         }
 
         public virtual void Dispose() {

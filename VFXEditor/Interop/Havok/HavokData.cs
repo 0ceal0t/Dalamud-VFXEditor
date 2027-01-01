@@ -43,9 +43,18 @@ namespace VfxEditor.Interop.Havok {
                 var rootLevelName = @"hkRootLevelContainer"u8;
                 fixed( byte* n1 = rootLevelName ) {
                     Container = ( hkRootLevelContainer* )Resource->GetContentsPointer( n1, hkBuiltinTypeRegistry.Instance()->GetTypeInfoRegistry() );
+                    if( Container == null ) {
+                        Dalamud.Error( $"Missing root container: {Path}" );
+                        return;
+                    }
+
                     var animationName = @"hkaAnimationContainer"u8;
                     fixed( byte* n2 = animationName ) {
                         AnimationContainer = ( hkaAnimationContainer* )Container->findObjectByName( n2, null );
+                        if( AnimationContainer == null ) {
+                            Dalamud.Error( $"Missing animation container: {Path}" );
+                            return;
+                        }
                         OnHavokLoad();
                     }
                 }
@@ -59,6 +68,9 @@ namespace VfxEditor.Interop.Havok {
         }
 
         protected virtual void OnHavokLoad() { }
+
+        public bool HasAnimation( int index ) => AnimationContainer != null && index >= 0 &&
+            index < AnimationContainer->Animations.Length && index < AnimationContainer->Bindings.Length;
 
         protected void WriteHavok() {
             try {

@@ -1,5 +1,5 @@
 using Dalamud.Bindings.ImGui;
-using System;
+using System.Globalization;
 
 namespace VfxEditor.Parsing.Int {
     public class ParsedUIntHex : ParsedUInt {
@@ -9,8 +9,9 @@ namespace VfxEditor.Parsing.Int {
 
         protected override void DrawBody() {
             var value = $"{Value:X8}";
-            if( ImGui.InputText( Name, ref value, 256, ImGuiInputTextFlags.CharsHexadecimal )) {
-                Update( Convert.ToUInt32( $"0x{value}", 16 ) );
+            if( ImGui.InputText( Name, ref value, 256, ImGuiInputTextFlags.CharsHexadecimal ) ) {
+                if( string.IsNullOrWhiteSpace( value ) ) Update( 0 );
+                else if( uint.TryParse( value, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var newValue ) ) Update( newValue );
             }
         }
     }

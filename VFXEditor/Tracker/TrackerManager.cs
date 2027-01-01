@@ -1,5 +1,6 @@
 using Dalamud.Bindings.ImGui;
 using Dalamud.Game.ClientState.Conditions;
+using Dalamud.Game.ClientState.Objects.Types;
 using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
 using FFXIVClientStructs.FFXIV.Client.Game.Control;
@@ -24,24 +25,24 @@ namespace VfxEditor.Tracker {
     public unsafe class TrackerManager {
         private static bool WatchingCutscene => Dalamud.ClientState != null && Dalamud.Condition[ConditionFlag.OccupiedInCutSceneEvent] || Dalamud.Condition[ConditionFlag.WatchingCutscene78];
 
+        private const float CopyOffset = 20f; // between the longest path and the "COPY" button
+
         private static readonly ClosenessComparator Comparator = new();
 
         public bool Enabled { get; private set; }
-        public bool AnyEnabled => EnabledTrackers.Any();
+        public bool AnyEnabled => Vfx.Enabled || Tmb.Enabled || Sklb.Enabled;
 
         public readonly VfxTracker Vfx = new();
         public readonly TmbTracker Tmb = new();
         public readonly SklbTracker Sklb = new();
 
-        private List<Tracker> Trackers => new( [
-            Vfx,
-            Tmb,
-            Sklb,
-        ] );
+        private readonly Tracker[] Trackers;
 
         private IEnumerable<Tracker> EnabledTrackers => Trackers.Where( x => x.Enabled );
 
-        public TrackerManager() { }
+        public TrackerManager() {
+            Trackers = [Vfx, Tmb, Sklb];
+        }
 
         public void Draw() {
             if( !AnyEnabled ) return;
@@ -75,7 +76,7 @@ namespace VfxEditor.Tracker {
             if( camera == null ) return;
             var sceneCamera = camera->CameraBase.SceneCamera;
 
-            var idx = 0;
+            var overlays = new List<TrackerOverlay>();
 
             foreach( var group in floatingItems.GroupBy( item => item.Position, item => item.Item, Comparator ) ) {
                 var paths = new HashSet<TrackerItem>( group );
@@ -88,28 +89,21 @@ namespace VfxEditor.Tracker {
 
                 if( Distance( playerPosition.Value, group.Key ) > 100f && Plugin.Configuration.OverlayLimit ) continue;
 
-                DrawOverlayItems( new Vector2( screenPos.X, screenPos.Y ), paths, idx );
-
-                idx++;
+                AddOverlay( overlays, new Vector2( screenPos.X, screenPos.Y ), paths );
             }
 
-            var actorTable = Dalamud.Objects;
-            if( actorTable == null ) return;
-            foreach( var actor in actorTable ) {
+            // Skip going through every actor if nothing is attached to one
+            var hasActorItems = actorIdToItems.Count > 0 || addressToItems.Count > 0;
+            foreach( var actor in hasActorItems ? Dalamud.Objects : Enumerable.Empty<IGameObject>() ) {
                 if( actor == null ) continue;
-                if( Plugin.PlayerObject == null ) continue;
+
+                var hasId = actorIdToItems.TryGetValue( actor.GameObjectId, out var idItems );
+                var hasAddress = addressToItems.TryGetValue( actor.Address, out var addressItems );
+                if( !hasId && !hasAddress ) continue;
 
                 var paths = new HashSet<TrackerItem>();
-
-                if( actorIdToItems.TryGetValue( actor.GameObjectId, out var _p1 ) ) {
-                    foreach( var p in _p1 ) paths.Add( p );
-                }
-
-                if( addressToItems.TryGetValue( actor.Address, out var _p2 ) ) {
-                    foreach( var p in _p2 ) paths.Add( p );
-                }
-
-                if( paths.Count == 0 ) continue;
+                if( hasId ) paths.UnionWith( idItems );
+                if( hasAddress ) paths.UnionWith( addressItems );
 
                 var pos = new Vector3 {
                     X = actor.Position.X,
@@ -125,26 +119,53 @@ namespace VfxEditor.Tracker {
 
                 if( Distance( playerPosition.Value, pos ) > 100f && Plugin.Configuration.OverlayLimit ) continue;
 
-                DrawOverlayItems( new Vector2( screenPos.X, screenPos.Y ), paths, idx );
-
-                idx++;
+                AddOverlay( overlays, new Vector2( screenPos.X, screenPos.Y ), paths );
             }
+
+            TrackerOverlay.Merge( overlays, GetOverlaySize );
+            foreach( var (overlay, idx) in overlays.WithIndex() ) DrawOverlayItems( overlay.Position, overlay.Items, idx );
         }
 
-        private static void DrawOverlayItems( Vector2 pos, HashSet<TrackerItem> items, int idx ) {
+        private static void AddOverlay( List<TrackerOverlay> overlays, Vector2 pos, HashSet<TrackerItem> items ) {
+            if( FitsOnScreen( pos, items ) ) overlays.Add( new( pos, GetOverlaySize( pos, items ), items ) );
+        }
+
+        private static float GetTextWidth( HashSet<TrackerItem> items ) {
             var longestString = "";
             foreach( var item in items ) {
                 if( item.Path.Length > longestString.Length ) longestString = item.Path;
             }
-            var screenPos = ImGui.GetMainViewport().Pos;
-            var screenSize = ImGui.GetMainViewport().Size;
-            var windowSize = ImGui.CalcTextSize( longestString );
-            var largestSize = windowSize;
-            windowSize.X += ImGui.GetStyle().WindowPadding.X + 100; // account for "COPY" button
-            windowSize.Y += ImGui.GetStyle().WindowPadding.Y + 10;
-            if( pos.X + windowSize.X > screenPos.X + screenSize.X || pos.Y + windowSize.Y > screenPos.Y + screenSize.Y ) return;
+            return ImGui.CalcTextSize( longestString ).X;
+        }
 
-            var maxDisplay = Math.Floor( ( screenPos.Y + screenSize.Y - pos.Y ) / windowSize.Y ); // how many can we fit vertically?
+        private static float GetOverlayWidth( HashSet<TrackerItem> items ) {
+            var style = ImGui.GetStyle();
+            return GetTextWidth( items ) + CopyOffset + ImGui.CalcTextSize( "COPY" ).X + 2 * style.FramePadding.X + style.WindowPadding.X;
+        }
+
+        private static int GetMaxDisplay( Vector2 pos ) {
+            var style = ImGui.GetStyle();
+            var viewport = ImGui.GetMainViewport();
+            var available = viewport.Pos.Y + viewport.Size.Y - pos.Y - 2 * style.WindowPadding.Y + style.ItemSpacing.Y;
+            return ( int )Math.Floor( available / ImGui.GetFrameHeightWithSpacing() );
+        }
+
+        private static bool FitsOnScreen( Vector2 pos, HashSet<TrackerItem> items ) {
+            var viewport = ImGui.GetMainViewport();
+            return GetMaxDisplay( pos ) > 0 && pos.X + GetOverlayWidth( items ) <= viewport.Pos.X + viewport.Size.X;
+        }
+
+        private static Vector2 GetOverlaySize( Vector2 pos, HashSet<TrackerItem> items ) {
+            var style = ImGui.GetStyle();
+            var rows = Math.Min( items.Count, GetMaxDisplay( pos ) );
+            return new( GetOverlayWidth( items ), rows * ImGui.GetFrameHeightWithSpacing() - style.ItemSpacing.Y + 2 * style.WindowPadding.Y );
+        }
+
+        private static void DrawOverlayItems( Vector2 pos, HashSet<TrackerItem> items, int idx ) {
+            if( !FitsOnScreen( pos, items ) ) return;
+
+            var textWidth = GetTextWidth( items );
+            var maxDisplay = GetMaxDisplay( pos );
 
             ImGui.SetNextWindowPos( pos, ImGuiCond.Always );
             ImGui.SetNextWindowBgAlpha( 0.5f );
@@ -170,7 +191,7 @@ namespace VfxEditor.Tracker {
                     if( item.Removed ) ImGui.TextDisabled( item.Path );
                     else ImGui.Text( item.Path );
 
-                    ImGui.SameLine( largestSize.X + 20 );
+                    ImGui.SameLine( textWidth + CopyOffset );
                     if( ImGui.Button( "COPY" ) ) ImGui.SetClipboardText( item.Path );
                     i++;
                 }

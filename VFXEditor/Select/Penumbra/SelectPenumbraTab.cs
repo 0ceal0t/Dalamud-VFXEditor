@@ -9,21 +9,40 @@ using VfxEditor.Utils;
 
 namespace VfxEditor.Select.Penumbra {
     public class SelectPenumbraTab : SelectItemTab<SelectPenumbraTabItem, PenumbraMod> {
+        private static DateTime LastLoad = DateTime.MinValue;
+        private static int ItemsVersion = 0;
+        private int SearchedVersion = 0;
+
         public SelectPenumbraTab( SelectDialog dialog ) : base( dialog, "Penumbra", "Penumbra-Shared" ) { }
 
         protected override bool IsDisabled() => !Plugin.PenumbraIpc.PenumbraEnabled;
 
         // Don't need to worry about doing this async
-        // Also fine to keep getting the mods every frame, since it could change
+        // Mods can be changed externally, so check every once in a while
         public override void Load() {
-            LoadData();
+            if( ( DateTime.Now - LastLoad ).TotalSeconds > 1 ) {
+                LastLoad = DateTime.Now;
+                LoadData();
+            }
+
+            if( SearchedVersion != ItemsVersion ) {
+                SearchedVersion = ItemsVersion;
+                Searched = null;
+            }
             State.WaitingForItems = false;
             State.ItemsLoaded = true;
         }
 
         public override void LoadData() {
+            var mods = Plugin.PenumbraIpc.GetMods();
+            if( mods.SequenceEqual( Items.Select( x => x.Name ) ) ) return;
+
+            // Keep existing items, so that they stay selected
+            var existing = Items.ToLookup( x => x.Name );
+            var newItems = mods.Select( x => existing[x].FirstOrDefault() ?? new SelectPenumbraTabItem( x ) ).ToList();
             Items.Clear();
-            Items.AddRange( Plugin.PenumbraIpc.GetMods().Select( x => new SelectPenumbraTabItem( x ) ) );
+            Items.AddRange( newItems );
+            ItemsVersion++;
         }
 
         // $"{group} {option}" -> (gamePath, localPath)

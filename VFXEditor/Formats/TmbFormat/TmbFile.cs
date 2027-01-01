@@ -175,7 +175,7 @@ namespace VfxEditor.Formats.TmbFormat {
 
         public static TmbFile FromPapEmbedded( string path, CommandManager manager ) {
             if( !File.Exists( path ) ) return null;
-            using BinaryReader br = new( File.Open( path, FileMode.Open ) );
+            using BinaryReader br = new( File.OpenRead( path ) );
             return new TmbFile( br, manager, true );
         }
 

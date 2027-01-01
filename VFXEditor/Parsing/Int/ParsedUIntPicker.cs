@@ -32,7 +32,7 @@ namespace VfxEditor.Parsing.Int {
             foreach( var (item, idx) in items.WithIndex() ) {
                 using var _ = ImRaii.PushId( idx );
                 if( ImGui.Selectable( GetText( item, idx ), item == selected ) ) {
-                    Value = ToValue == null ? ( uint )idx : ToValue( item );
+                    Update( ToValue == null ? ( uint )idx : ToValue( item ) );
                 }
                 if( item == selected ) ImGui.SetItemDefaultFocus();
             }

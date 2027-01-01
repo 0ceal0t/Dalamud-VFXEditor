@@ -5,6 +5,8 @@ using VfxEditor.Utils;
 
 namespace VfxEditor.Parsing.Enums {
     public class ParsedEnum<T> : ParsedSimpleBase<T> where T : Enum {
+        private static readonly T[] Options = ( T[] )Enum.GetValues( typeof( T ) );
+
         private readonly int Size;
 
         public ParsedEnum( string name, T value, int size = 4 ) : base( name, value ) {
@@ -36,9 +38,9 @@ namespace VfxEditor.Parsing.Enums {
         }
 
         protected override void DrawBody() {
-            var options = ( T[] )Enum.GetValues( typeof( T ) );
-            var text = options.Contains( Value ) ? Value.ToString() : $"[UNKNOWN - {( int )( object )Value}]";
-            if( UiUtils.EnumComboBox( Name, text, options, Value, out var value ) ) Update( value );
+
+            var text = Options.Contains( Value ) ? Value.ToString() : $"[UNKNOWN - {( int )( object )Value}]";
+            if( UiUtils.EnumComboBox( Name, text, Options, Value, out var value ) ) Update( value );
         }
     }
 }

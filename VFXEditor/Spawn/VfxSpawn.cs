@@ -140,10 +140,10 @@ namespace VfxEditor.Spawn {
         }
 
         public static void Tick() {
-            if( Paused ) return; // Don't respawn looped VFXs until resumed
+            if( Paused || ToLoop.Count == 0 ) return; // Don't respawn looped VFXs until resumed
 
             var justLooped = new List<VfxLoopItem>();
-            foreach( var loop in ToLoop ) {
+            foreach( var loop in ToLoop.ToList() ) { // spawning can modify the list
                 if( ( DateTime.Now - loop.RemovedTime ).TotalSeconds < Plugin.Configuration.VfxSpawnDelay ) continue;
 
                 justLooped.Add( loop );

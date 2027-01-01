@@ -66,7 +66,7 @@ namespace VfxEditor.Spawn {
             }
         }
 
-        private static Character* GetActor() => ( Character* )Plugin.PlayerObject?.Address;
+        private static Character* GetActor() => ( Character* )( Plugin.PlayerObject?.Address ?? 0 );
 
         public static uint GetIdFromTmbPath( string path ) {
             if( string.IsNullOrEmpty( path ) ) return 0;

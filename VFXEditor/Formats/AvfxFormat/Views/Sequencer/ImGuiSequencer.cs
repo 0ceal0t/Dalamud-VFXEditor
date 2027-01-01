@@ -64,6 +64,7 @@ namespace VfxEditor.Formats.AvfxFormat.Views.Sequencer {
             var drawList = ImGui.GetWindowDrawList();
             var canvasPos = ImGui.GetCursorScreenPos();
             var canvasSize = ImGui.GetContentRegionAvail();
+            canvasSize.X = Math.Max( canvasSize.X, LegendWidth + 1 ); // always leave some room for the timeline
             canvasSize.Y = 400;
 
             var count = Items.Count;
@@ -91,7 +92,7 @@ namespace VfxEditor.Formats.AvfxFormat.Views.Sequencer {
                     PanningViewFrame = FirstFrame;
                 }
                 FirstFrame = PanningViewFrame - ( int )( ( io.MousePos.X - PanningViewSource.X ) / FramePixelWidth );
-                FirstFrame = Math.Clamp( FirstFrame, frameMin, frameMax - visibleFrameCount );
+                FirstFrame = Math.Clamp( FirstFrame, frameMin, Math.Max( frameMax - visibleFrameCount, frameMin ) );
             }
             if( PanningView && !ImGui.IsMouseDown( ImGuiMouseButton.Right ) ) {
                 PanningView = false;
@@ -99,7 +100,7 @@ namespace VfxEditor.Formats.AvfxFormat.Views.Sequencer {
             FramePixelWidthTarget = Math.Clamp( FramePixelWidthTarget, 0.1f, 50f );
             FramePixelWidth = UiUtils.Lerp( FramePixelWidth, FramePixelWidthTarget, 0.33f );
 
-            frameCount = frameMax - frameMin;
+
             if( visibleFrameCount >= frameCount ) {
                 FirstFrame = frameMin;
             }
@@ -409,7 +410,7 @@ namespace VfxEditor.Formats.AvfxFormat.Views.Sequencer {
                     var newVisibleFrameCount = ( int )( ( canvasSize.X - LegendWidth ) / FramePixelWidthTarget );
                     var lastFrame = FirstFrame + newVisibleFrameCount;
                     if( lastFrame > frameMax ) {
-                        FramePixelWidthTarget = FramePixelWidth = ( canvasSize.X - LegendWidth ) / ( frameMax - FirstFrame );
+                        FramePixelWidthTarget = FramePixelWidth = ( canvasSize.X - LegendWidth ) / Math.Max( frameMax - FirstFrame, 1 );
                     }
                 }
             }

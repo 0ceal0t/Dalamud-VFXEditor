@@ -32,6 +32,8 @@ namespace VfxEditor.Formats.TextureFormat.Textures {
             return !string.IsNullOrEmpty( gamePath ) && !string.IsNullOrEmpty( localPath );
         }
 
+        public bool HasLocalFile() => File.Exists( WriteLocation );
+
         public bool ImportFile( string importPath ) {
             Preview = null;
 

@@ -38,7 +38,7 @@ namespace VfxEditor.Formats.PapFormat.Modals {
             var hkxPath = ImportPath;
             if( ImportPath.Contains( ".pap" ) ) {
                 // Need to extract the havok data
-                using var file = File.Open( ImportPath, FileMode.Open );
+                using var file = File.OpenRead( ImportPath );
                 using var reader = new BinaryReader( file );
 
                 reader.BaseStream.Position = 0x12;
@@ -51,10 +51,15 @@ namespace VfxEditor.Formats.PapFormat.Modals {
                 hkxPath = TempHkx;
             }
 
+            var newAnimation = new HavokData( hkxPath, true );
+            if( !newAnimation.HasAnimation( Index ) ) {
+                Dalamud.ErrorNotification( $"Could not find animation {Index} in the selected file" );
+                return;
+            }
+
             var commands = new List<ICommand> {
                 new ListAddCommand<PapAnimation>( PapFile.Animations, animation, ( item, add ) => item.File.RefreshHavokIndexes()  ),
                 new PapHavokCommand( PapFile, () => {
-                    var newAnimation = new HavokData( hkxPath, true );
                     var container = PapFile.MotionData.AnimationContainer;
 
                     var anims = HavokData.ToList( container->Animations );

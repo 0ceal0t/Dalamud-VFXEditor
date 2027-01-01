@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using VfxEditor.DirectX.Bone;
+using VfxEditor.DirectX.Drawable;
 using VfxEditor.DirectX.Gradient;
 using VfxEditor.DirectX.Material;
 using VfxEditor.DirectX.Mesh;
@@ -62,6 +63,7 @@ namespace VfxEditor.DirectX {
             BoneNameRenderer.Dispose();
             MaterialRenderer.Dispose();
             MeshRenderer.Dispose();
+            D3dPass.ClearCompiledShaders();
 
             Instances.Clear();
             Renderers.Clear();

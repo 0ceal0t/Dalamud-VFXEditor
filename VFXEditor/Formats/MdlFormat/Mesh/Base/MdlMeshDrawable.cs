@@ -21,7 +21,7 @@ namespace VfxEditor.Formats.MdlFormat.Mesh.Base {
         public int RawIndexDataSize => RawIndexData.Length;
 
         public MdlMeshDrawable( MdlFile file ) {
-            File = file; 
+            File = file;
         }
 
         public uint GetIndexCount() => IndexCount;
@@ -30,8 +30,17 @@ namespace VfxEditor.Formats.MdlFormat.Mesh.Base {
 
         public Buffer GetBuffer( Device device ) {
             if( GetIndexCount() == 0 ) return null;
-            if( Data == null ) RefreshBuffer( device );
+            if( Data == null ) {
+                RefreshBuffer( device );
+                File.LoadedDrawables.Add( this );
+            }
             return Data;
+        }
+
+        public void DisposeBuffer() {
+            if( Data == null ) return;
+            Plugin.DirectXManager?.MeshRenderer.RemoveBuffer( Data );
+            Data = null;
         }
 
         protected virtual void DrawPreview() {

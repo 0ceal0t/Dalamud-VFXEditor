@@ -48,8 +48,16 @@ namespace VfxEditor.DirectX.Mesh {
 
             if( mesh == null ) return;
             var buffer = mesh.GetBuffer( Device );
-            Model.SetVertexes( buffer, ( int )mesh.GetIndexCount() );
-            ToCleanUp.Add( buffer );
+            Model.SetVertexes( buffer, buffer == null ? 0 : ( int )mesh.GetIndexCount() );
+            if( buffer != null ) ToCleanUp.Add( buffer );
+        }
+
+        // The file which the mesh belongs to was closed
+        public void RemoveBuffer( Buffer buffer ) {
+            if( buffer == null ) return;
+            ToCleanUp.Remove( buffer );
+            if( Model.Data == buffer ) Model.ClearVertexes();
+            buffer.Dispose();
         }
 
         protected override void OnRenderUpdate( ModelDeferredInstance instance ) {

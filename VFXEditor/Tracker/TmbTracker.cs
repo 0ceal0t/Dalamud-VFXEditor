@@ -38,12 +38,12 @@ namespace VfxEditor.Tracker {
                 var obj = ( GameObject* )Dalamud.Objects.GetObjectAddress( idx );
                 if( obj == null ) return;
 
-                Actions.TryAdd( ( nint )timeline, new ActionData() {
+                Actions[( nint )timeline] = new ActionData() { // addresses get re-used
                     ActorId = obj->EntityId,
                     Address = new IntPtr( obj ),
                     Path = timeline->ActionTimelineKey.ToString(),
                     StartTime = DateTime.Now
-                } );
+                };
 
             }
             catch( Exception e ) {

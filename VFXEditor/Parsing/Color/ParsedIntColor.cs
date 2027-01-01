@@ -23,11 +23,13 @@ namespace VfxEditor.Parsing.Color {
         }
 
         public override void Write( BinaryWriter writer ) {
-            writer.Write( ( byte )( int )( Value.X * 255f ) );
-            writer.Write( ( byte )( int )( Value.Y * 255f ) );
-            writer.Write( ( byte )( int )( Value.Z * 255f ) );
-            writer.Write( ( byte )( int )( Value.W * 255f ) );
+            writer.Write( ToByte( Value.X ) );
+            writer.Write( ToByte( Value.Y ) );
+            writer.Write( ToByte( Value.Z ) );
+            writer.Write( ToByte( Value.W ) );
         }
+
+        private static byte ToByte( float value ) => ( byte )Math.Clamp( ( int )MathF.Round( value * 255f ), 0, 255 );
 
         protected override void DrawBody() {
             var prevValue = Value;

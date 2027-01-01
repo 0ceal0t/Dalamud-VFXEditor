@@ -1,6 +1,6 @@
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface;
-using Dalamud.Interface.Style;
+using Dalamud.Interface.Colors;
 using Dalamud.Interface.Utility.Raii;
 using System;
 using System.Collections.Generic;
@@ -45,15 +45,15 @@ namespace VfxEditor.Utils {
 
         public static readonly Vector4 DARK_GRAY = new( 0.21764705882f, 0.21764705882f, 0.21764705882f, 1 );
 
-        public static Vector4 DALAMUD_RED => StyleModel.GetFromCurrent().BuiltInColors.DalamudRed.Value;
+        public static Vector4 DALAMUD_RED => ImGuiColors.DalamudRed;
 
-        public static Vector4 YELLOW_ACCENT => StyleModel.GetFromCurrent().BuiltInColors.DalamudOrange.Value;
+        public static Vector4 YELLOW_ACCENT => ImGuiColors.DalamudOrange;
 
-        public static Vector4 DALAMUD_ORANGE => StyleModel.GetFromCurrent().BuiltInColors.DalamudOrange.Value;
+        public static Vector4 DALAMUD_ORANGE => ImGuiColors.DalamudOrange;
 
-        public static Vector4 PARSED_GREEN => StyleModel.GetFromCurrent().BuiltInColors.ParsedGreen.Value;
+        public static Vector4 PARSED_GREEN => ImGuiColors.ParsedGreen;
 
-        public static Vector4 ACCENT_COLOR => Plugin.Configuration?.AccentColor ?? StyleModel.GetFromCurrent().BuiltInColors.DPSRed.Value;
+        public static Vector4 ACCENT_COLOR => Plugin.Configuration?.AccentColor ?? ImGuiColors.DPSRed;
 
         public static readonly string HIGH_PRECISION_FORMAT = "%.7f";
 
@@ -118,7 +118,6 @@ namespace VfxEditor.Utils {
             using var style = ImRaii.PushStyle( ImGuiStyleVar.ItemSpacing, ImGui.GetStyle().ItemInnerSpacing );
             ImGui.TextDisabled( label );
             ImGui.SameLine();
-            var dalamudColors = StyleModel.GetFromCurrent().BuiltInColors;
             ImGui.Text( $"{value}" );
         }
 
@@ -298,13 +297,11 @@ namespace VfxEditor.Utils {
             var value = needToConvert ? toDegrees( oldValue ) : oldValue;
 
             ImGui.SetNextItemWidth( GetOffsetInputSize( 15 + ImGui.GetStyle().ItemInnerSpacing.X ) );
-            if( input( "##Input", ref value ) ) {
-                newValue = needToConvert ? toRadians( value ) : value;
-                return true;
-            }
+            var changed = input( "##Input", ref value );
+            if( changed ) newValue = needToConvert ? toRadians( value ) : value;
 
             DrawAngleToggle( name );
-            return false;
+            return changed;
         }
 
         public static bool DrawDegrees3( string name, Vector3 oldValue, out Vector3 newValue ) {
@@ -313,13 +310,11 @@ namespace VfxEditor.Utils {
             var value = needToConvert ? ToRadians( oldValue ) : oldValue;
 
             ImGui.SetNextItemWidth( GetOffsetInputSize( 15 + ImGui.GetStyle().ItemInnerSpacing.X ) );
-            if( ImGui.InputFloat3( "##Input", ref value ) ) {
-                newValue = needToConvert ? ToDegrees( value ) : value;
-                return true;
-            }
+            var changed = ImGui.InputFloat3( "##Input", ref value );
+            if( changed ) newValue = needToConvert ? ToDegrees( value ) : value;
 
             DrawAngleToggle( name );
-            return false;
+            return changed;
         }
 
         public static void DrawAngleToggle( string name ) {

@@ -15,7 +15,8 @@ namespace VfxEditor.FileManager {
                 return;
             }
 
-            var searchWidth = ImGui.GetContentRegionAvail().X - 20 - 125;
+            // A negative width would make the column end before it starts, which ImGui doesn't allow
+            var searchWidth = Math.Max( ImGui.GetContentRegionAvail().X - 20 - 125, 1 );
 
             using( var style = ImRaii.PushStyle( ImGuiStyleVar.WindowPadding, new Vector2( 0 ) ) )
             using( var _ = ImRaii.PushStyle( ImGuiStyleVar.ItemSpacing, new Vector2( 0 ) ) ) {
@@ -347,7 +348,7 @@ namespace VfxEditor.FileManager {
 
             var style = ImGui.GetStyle();
             var iconSize = UiUtils.GetIconSize( FontAwesomeIcon.Globe ) + 2 * style.FramePadding;
-            var textWidth = ImGui.GetContentRegionAvail().X - ( 2 * style.WindowPadding.X ) - ( 2 * style.ItemSpacing.X ) - iconSize.X;
+            var textWidth = Math.Max( ImGui.GetContentRegionAvail().X - ( 2 * style.WindowPadding.X ) - ( 2 * style.ItemSpacing.X ) - iconSize.X, 1 );
             var textSize = ImGui.CalcTextSize( WarningText, wrapWidth: textWidth );
 
             using var child = ImRaii.Child( "Warning", new Vector2( -1, Math.Max( textSize.Y, iconSize.Y ) + ( 2 * style.WindowPadding.Y ) ), true, ImGuiWindowFlags.NoScrollbar );

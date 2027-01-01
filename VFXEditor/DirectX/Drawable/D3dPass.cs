@@ -2,6 +2,7 @@ using SharpDX.D3DCompiler;
 using SharpDX.Direct3D;
 using SharpDX.Direct3D11;
 using System;
+using System.Collections.Generic;
 
 namespace VfxEditor.DirectX.Drawable {
     public enum PassType {
@@ -17,6 +18,23 @@ namespace VfxEditor.DirectX.Drawable {
     }
 
     public class D3dPass : IDisposable {
+        // The same shaders are used by multiple renderers, so only compile each one once
+        private static readonly Dictionary<(string, string), CompilationResult> CompiledShaders = [];
+
+        private static CompilationResult Compile( string path, string entry, string profile ) {
+            if( CompiledShaders.TryGetValue( (path, entry), out var existing ) ) return existing;
+            var result = ShaderBytecode.CompileFromFile( path, entry, profile, include: DirectXManager.IncludeHandler );
+            CompiledShaders[(path, entry)] = result;
+            return result;
+        }
+
+        public static void ClearCompiledShaders() {
+            foreach( var shader in CompiledShaders.Values ) shader?.Dispose();
+            CompiledShaders.Clear();
+        }
+
+        // ========================
+
         public readonly ShaderPassFlags Flags;
         public readonly PrimitiveTopology Topology;
 
@@ -39,19 +57,19 @@ namespace VfxEditor.DirectX.Drawable {
             Flags = flags;
             Topology = topology;
 
-            CompiledVertexShader = ShaderBytecode.CompileFromFile( path, "VS", "vs_4_0", include: DirectXManager.IncludeHandler );
+            CompiledVertexShader = Compile( path, "VS", "vs_4_0" );
             VertexShader = new VertexShader( device, CompiledVertexShader );
 
             Signature = ShaderSignature.GetInputSignature( CompiledVertexShader );
             Layout = new InputLayout( device, Signature, layout );
 
             if( GeoEnabled ) {
-                CompiledGeometryShader = ShaderBytecode.CompileFromFile( path, "GS", "gs_4_0", include: DirectXManager.IncludeHandler );
+                CompiledGeometryShader = Compile( path, "GS", "gs_4_0" );
                 GeometryShader = new GeometryShader( device, CompiledGeometryShader );
             }
 
             if( PixelEnabled ) {
-                CompiledPixelShader = ShaderBytecode.CompileFromFile( path, "PS", "ps_4_0", include: DirectXManager.IncludeHandler );
+                CompiledPixelShader = Compile( path, "PS", "ps_4_0" );
                 PixelShader = new PixelShader( device, CompiledPixelShader );
             }
         }
@@ -70,9 +88,7 @@ namespace VfxEditor.DirectX.Drawable {
             PixelShader?.Dispose();
             VertexShader?.Dispose();
             GeometryShader?.Dispose();
-            CompiledPixelShader?.Dispose();
-            CompiledVertexShader?.Dispose();
-            CompiledGeometryShader?.Dispose();
+            // Compiled shaders are shared, see ClearCompiledShaders()
         }
     }
 }

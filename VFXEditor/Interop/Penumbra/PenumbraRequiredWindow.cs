@@ -55,7 +55,7 @@ namespace VfxEditor.Interop.Penumbra {
             ImGui.TextWrapped( "VFXEditor now uses Penumbra to preview changes in-game. This plugin will not function until Penumbra is installed and mods are enabled" );
 
             DrawCondition( Status != PenumbraStatus.NOT_LOADED, "Penumbra loaded", "Penumbra is not installed or loaded" );
-            DrawCondition( Status == PenumbraStatus.OK, "Penumbra mods disabled", "Penumbra mods disabled" );
+            DrawCondition( Status == PenumbraStatus.OK, "Penumbra mods enabled", "Penumbra mods disabled" );
 
             ImGui.SetCursorPosY( ImGui.GetCursorPosY() + 10f );
 

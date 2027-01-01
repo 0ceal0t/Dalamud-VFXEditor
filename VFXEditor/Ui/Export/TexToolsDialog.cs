@@ -78,6 +78,7 @@ namespace VfxEditor.Ui.Export {
 
                 var saveDir = Path.GetDirectoryName( saveFile );
                 var tempDir = Path.Combine( saveDir, "VFXEDITOR_TEXTOOLS_TEMP" );
+                if( Directory.Exists( tempDir ) ) Directory.Delete( tempDir, true ); // left over from a failed export
                 Directory.CreateDirectory( tempDir );
 
                 var mdpPath = Path.Combine( tempDir, "TTMPD.mpd" );

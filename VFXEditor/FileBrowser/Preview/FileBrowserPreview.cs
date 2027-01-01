@@ -24,6 +24,9 @@ namespace VfxEditor.FileBrowser.Preview {
         private string Format;
         private int Mips;
 
+        private readonly object TextureLock = new();
+        private int LoadVersion = 0; // so that outdated loads aren't displayed or leaked
+
         public unsafe void Draw() {
             var offset = ImGui.GetContentRegionAvail().Y / 2 - 10;
             using( var _ = ImRaii.Group() ) {
@@ -94,6 +97,8 @@ namespace VfxEditor.FileBrowser.Preview {
             if( !Plugin.Configuration.FileBrowserImagePreview ) return;
             if( !ImageExtensions.Contains( file.Ext.ToLowerInvariant() ) ) return;
 
+            var version = LoadVersion;
+
             Task.Run( async () => {
                 if( !await Lock.WaitAsync( 1000 ) ) return;
 
@@ -101,22 +106,35 @@ namespace VfxEditor.FileBrowser.Preview {
                 var extension = file.Ext.ToLowerInvariant();
 
                 try {
+                    if( version != Volatile.Read( ref LoadVersion ) ) return;
+
+                    string format;
+                    int mips;
                     var newTexture = extension switch {
-                        "dds" => LoadDds( path, out Format, out Mips ),
-                        "tex" or "atex" => LoadTex( path, out Format, out Mips ),
-                        _ => LoadImage( path, out Format, out Mips )
+                        "dds" => LoadDds( path, out format, out mips ),
+                        "tex" or "atex" => LoadTex( path, out format, out mips ),
+                        _ => LoadImage( path, out format, out mips )
                     };
 
-                    FileName = file.FileName;
-                    Texture?.Dispose();
-                    if( newTexture != null ) Texture = newTexture;
+                    lock( TextureLock ) {
+                        if( version != LoadVersion ) { // something else was selected in the meantime
+                            newTexture?.Dispose();
+                            return;
+                        }
+
+                        Format = format;
+                        Mips = mips;
+                        FileName = file.FileName;
+                        Texture?.Dispose();
+                        Texture = newTexture;
+                    }
                 }
                 catch( Exception e ) {
                     Dalamud.Error( e, $"Error loading image preview for {path}" );
-                    Dispose();
                 }
-
-                Lock.Release();
+                finally {
+                    Lock.Release();
+                }
             } );
         }
 
@@ -153,8 +171,11 @@ namespace VfxEditor.FileBrowser.Preview {
         public void Clear() => Dispose();
 
         public void Dispose() {
-            Texture?.Dispose();
-            Texture = null;
+            lock( TextureLock ) {
+                LoadVersion++;
+                Texture?.Dispose();
+                Texture = null;
+            }
         }
     }
 }

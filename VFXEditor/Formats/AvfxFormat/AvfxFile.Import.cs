@@ -21,7 +21,7 @@ namespace VfxEditor.Formats.AvfxFormat {
         }
 
         public void Import( string path ) {
-            using var reader = new BinaryReader( File.Open( path, FileMode.Open ) );
+            using var reader = new BinaryReader( File.OpenRead( path ) );
 
             if( Path.GetExtension( path ) == ".vfxedit" ) { // OLD METHOD
                 var dataSize = reader.BaseStream.Length;

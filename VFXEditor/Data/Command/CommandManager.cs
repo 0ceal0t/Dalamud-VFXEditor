@@ -20,7 +20,7 @@ namespace VfxEditor.Data.Command {
 
         public static void Pop() {
             var item = Stack.Pop();
-            if( item != null && CopyManager.IsPasting ) {
+            if( item != null && CopyManager.IsPasting && item.PasteCommands.Count > 0 ) {
                 item.AddAndExecute( new CompoundCommand( item.PasteCommands ) ); // Commit the changes
                 item.PasteCommands.Clear();
             }

@@ -36,11 +36,8 @@ namespace VfxEditor.Interop.Havok {
 
         public static SimpleSklb LoadFromLocal( string path ) {
             var sklb = new SimpleSklb();
-            var file = File.Open( path, FileMode.Open );
-            using( var reader = new BinaryReader( file ) ) {
-                sklb.LoadFile( reader );
-            }
-            file.Close();
+            using var reader = new BinaryReader( File.OpenRead( path ) );
+            sklb.LoadFile( reader );
             return sklb;
         }
     }

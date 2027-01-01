@@ -1,6 +1,7 @@
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface;
 using Dalamud.Interface.Utility.Raii;
+using System;
 using System.IO;
 using System.Linq;
 using System.Numerics;
@@ -68,7 +69,7 @@ namespace VfxEditor.Select {
 
             if( ImGui.Checkbox( "Log all files", ref Plugin.Configuration.LogAllFiles ) ) Plugin.Configuration.Save();
 
-            using var disabled = ImRaii.Disabled( LoggedFiles.Count == 0 && !Plugin.Configuration.LogAllFiles );
+            using var disabled = ImRaii.Disabled( LoggedFiles.IsEmpty && !Plugin.Configuration.LogAllFiles );
 
             ImGui.SameLine();
             using( var style = ImRaii.PushStyle( ImGuiStyleVar.ItemSpacing, ImGui.GetStyle().ItemInnerSpacing ) ) {
@@ -84,7 +85,7 @@ namespace VfxEditor.Select {
             using var child = ImRaii.Child( "Child", new Vector2( -1, -1 ), true );
 
             var searched = LoggedFiles
-                .Where( x => Extensions.Any( x.EndsWith ) && ( string.IsNullOrEmpty( LoggedFilesSearch ) || x.Contains( LoggedFilesSearch, System.StringComparison.CurrentCultureIgnoreCase ) ) )
+                .Where( x => Extensions.Any( x.EndsWith ) && ( string.IsNullOrEmpty( LoggedFilesSearch ) || x.Contains( LoggedFilesSearch, StringComparison.CurrentCultureIgnoreCase ) ) )
                 .ToList();
 
             var itemHeight = ImGui.GetTextLineHeight() + ImGui.GetStyle().ItemSpacing.Y;
@@ -94,16 +95,13 @@ namespace VfxEditor.Select {
             if( ImGui.BeginTable( "Table", 1, ImGuiTableFlags.RowBg ) ) {
                 ImGui.TableSetupColumn( "##Column", ImGuiTableColumnFlags.WidthStretch );
 
-                var idx = 0;
-                foreach( var file in searched ) {
-                    if( idx < preItems || idx > ( preItems + showItems ) ) { idx++; continue; }
+                for( var idx = Math.Max( 0, preItems ); idx < searched.Count && idx <= preItems + showItems; idx++ ) {
+                    var file = searched[idx];
 
                     ImGui.TableNextColumn();
                     ImGui.SetCursorPosX( ImGui.GetCursorPosX() + 4 );
                     ImGui.Selectable( $"{file}##{idx}" );
                     if( ImGui.IsMouseDoubleClicked( ImGuiMouseButton.Left ) && ImGui.IsItemHovered() ) SelectGamePath( file );
-
-                    idx++;
                 }
 
                 ImGui.EndTable();

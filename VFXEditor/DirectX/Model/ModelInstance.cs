@@ -47,8 +47,8 @@ namespace VfxEditor.DirectX.Model {
         }
 
         public bool Resize( Vector2 size ) {
-            var width = ( int )size.X;
-            var height = ( int )size.Y;
+            var width = Math.Max( 1, ( int )size.X ); // can be 0 or negative if the window is tiny
+            var height = Math.Max( 1, ( int )size.Y );
             if( width != Width || height != Height ) {
                 Width = width;
                 Height = height;

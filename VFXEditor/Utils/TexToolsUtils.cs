@@ -85,7 +85,7 @@ namespace VfxEditor.Utils {
             var dataOffset = 0;
             var totalCompSize = 0;
             var uncompressedLength = fileData.Length;
-            var partCount = ( int )Math.Ceiling( uncompressedLength / 16000f );
+            var partCount = ( uncompressedLength + 15999 ) / 16000;
             header.Write( partCount );
 
             var remainder = uncompressedLength;

@@ -217,7 +217,8 @@ namespace VfxEditor.DirectX.Model {
             var mesh = builder.ToMeshGeometry3D();
             mesh.UpdateNormals();
 
-            var data = new List<Vector4>();
+            var span = 2 + ( colors != null ? 1 : 0 ) + ( useTangents ? 1 : 0 ) + ( useBiTangents ? 1 : 0 ) + ( useUv ? 1 : 0 );
+            var data = new List<Vector4>( mesh.Indices.Count * span );
             for( var idx = 0; idx < mesh.Indices.Count; idx++ ) {
                 var pointIdx = mesh.Indices[idx];
 

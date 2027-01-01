@@ -70,6 +70,8 @@ namespace VfxEditor.Formats.SklbFormat.Bones {
         }
 
         public void Write( HashSet<nint> handles ) {
+            if( Skeleton == null ) return; // could not be loaded, keep the existing data
+
             var bones = new List<hkaBone>();
             var poses = new List<hkQsTransformf>();
             var parents = new List<short>();
@@ -204,7 +206,8 @@ namespace VfxEditor.Formats.SklbFormat.Bones {
                 using var indent = ImRaii.PushStyle( ImGuiStyleVar.IndentSpacing, 9 );
 
                 // Draw left column
-                Bones.Where( x => x.Parent == null ).ToList().ForEach( x => DrawTree( x, searchSet, expandAll ) );
+                var children = Bones.ToLookup( x => x.Parent ); // snapshot, since bones can be modified while drawing
+                foreach( var root in children[null] ) DrawTree( root, children, searchSet, expandAll );
 
                 // Drag-drop to root
                 using var rootStyle = ImRaii.PushStyle( ImGuiStyleVar.ItemSpacing, new Vector2( 0 ) );
@@ -272,11 +275,11 @@ namespace VfxEditor.Formats.SklbFormat.Bones {
             }
         }
 
-        private void DrawTree( SklbBone bone, HashSet<SklbBone> searchSet, bool expandAll ) {
+        private void DrawTree( SklbBone bone, ILookup<SklbBone, SklbBone> allChildren, HashSet<SklbBone> searchSet, bool expandAll ) {
             if( searchSet != null && !searchSet.Contains( bone ) ) return;
 
-            var children = Bones.Where( x => x.Parent == bone ).ToList();
-            var isLeaf = children.Count == 0;
+            var children = allChildren[bone];
+            var isLeaf = !allChildren.Contains( bone );
 
             var flags =
                 ImGuiTreeNodeFlags.DefaultOpen |
@@ -319,7 +322,7 @@ namespace VfxEditor.Formats.SklbFormat.Bones {
             }
 
             if( !isLeaf && nodeOpen ) {
-                children.ForEach( x => DrawTree( x, searchSet, expandAll ) );
+                foreach( var child in children ) DrawTree( child, allChildren, searchSet, expandAll );
                 ImGui.TreePop();
             }
         }
@@ -396,20 +399,24 @@ namespace VfxEditor.Formats.SklbFormat.Bones {
         private void ImportDialog() {
             FileBrowserManager.OpenFileDialog( "Select a File", "Skeleton{.hkx,.gltf,.glb},.*", ( ok, res ) => {
                 if( !ok ) return;
-                if( res.Contains( ".hkx" ) ) {
-                    var importHavok = new HavokBones( res, true );
-                    var newBones = importHavok.Bones;
-                    importHavok.RemoveReference();
-                    CommandManager.Add( new SklbBonesImportCommand( this, newBones ) );
-                }
-                else {
-                    try {
+                try {
+                    if( res.Contains( ".hkx" ) ) {
+                        var importHavok = new HavokBones( res, true );
+                        var newBones = importHavok.Bones;
+                        importHavok.RemoveReference();
+                        if( newBones.Count == 0 ) { // could not be read, don't replace everything with nothing
+                            Dalamud.ErrorNotification( "Could not find any bones in the selected file" );
+                            return;
+                        }
+                        CommandManager.Add( new SklbBonesImportCommand( this, newBones ) );
+                    }
+                    else {
                         var newBones = GltfSkeleton.ImportSkeleton( res, Bones );
                         CommandManager.Add( new SklbBonesImportCommand( this, newBones ) );
                     }
-                    catch( Exception e ) {
-                        Dalamud.Error( e, "Could not import data" );
-                    }
+                }
+                catch( Exception e ) {
+                    Dalamud.Error( e, "Could not import data" );
                 }
             } );
         }

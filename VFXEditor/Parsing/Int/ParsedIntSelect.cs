@@ -32,13 +32,16 @@ namespace VfxEditor.Parsing.Int {
         }
 
         protected override void DrawBody() {
+            var view = View;
+            var selected = Selected; // can require a search through all the items
+
             ImGui.SetNextItemWidth( UiUtils.GetOffsetInputSize( FontAwesomeIcon.Share ) );
-            using( var combo = ImRaii.Combo( $"##{Name}", Selected == null ? $"[NONE]: {Value}" : GetText( Selected, View.Items.IndexOf( Selected ) ) ) ) {
+            using( var combo = ImRaii.Combo( $"##{Name}", selected == null ? $"[NONE]: {Value}" : GetText( selected, view.Items.IndexOf( selected ) ) ) ) {
                 if( combo ) {
-                    if( ImGui.Selectable( $"[NONE]: {DefaultValue}", Selected == null ) ) CommandManager.Add( new ParsedSimpleCommand<int>( this, DefaultValue ) );
-                    foreach( var (item, idx) in View.Items.WithIndex() ) {
+                    if( ImGui.Selectable( $"[NONE]: {DefaultValue}", selected == null ) ) CommandManager.Add( new ParsedSimpleCommand<int>( this, DefaultValue ) );
+                    foreach( var (item, idx) in view.Items.WithIndex() ) {
                         using var _ = ImRaii.PushId( idx );
-                        if( ImGui.Selectable( GetText( item, idx ), item == Selected ) ) Update( ToValue == null ? idx : ToValue( item ) );
+                        if( ImGui.Selectable( GetText( item, idx ), item == selected ) ) Update( ToValue == null ? idx : ToValue( item ) );
                     }
                 }
             }
@@ -48,9 +51,9 @@ namespace VfxEditor.Parsing.Int {
             using var style = ImRaii.PushStyle( ImGuiStyleVar.ItemSpacing, ImGui.GetStyle().ItemInnerSpacing );
             ImGui.SameLine();
             using( var font = ImRaii.PushFont( UiBuilder.IconFont ) ) {
-                using var dimmed = ImRaii.PushStyle( ImGuiStyleVar.Alpha, 0.5f, Selected == null );
+                using var dimmed = ImRaii.PushStyle( ImGuiStyleVar.Alpha, 0.5f, selected == null );
                 if( ImGui.Button( FontAwesomeIcon.Share.ToIconString() ) ) {
-                    View.SetSelected( Selected );
+                    view.SetSelected( selected );
                     UiUtils.ForceOpenTabs.Add( typeof( T ) );
                 }
                 UiUtils.Tooltip( "Navigate to selected item" );

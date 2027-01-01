@@ -10,6 +10,7 @@ using VfxEditor.Formats.MdlFormat.Bone.V6;
 using VfxEditor.Formats.MdlFormat.Box;
 using VfxEditor.Formats.MdlFormat.Eid;
 using VfxEditor.Formats.MdlFormat.Lod;
+using VfxEditor.Formats.MdlFormat.Mesh.Base;
 using VfxEditor.Formats.MdlFormat.Mesh.Shape;
 using VfxEditor.Formats.MdlFormat.NeckMorph;
 using VfxEditor.Formats.MdlFormat.Utils;
@@ -54,6 +55,7 @@ namespace VfxEditor.Formats.MdlFormat {
 
     public class MdlFile : FileManagerFile {
         public readonly ModelDeferredInstance MeshInstance = new();
+        public readonly HashSet<MdlMeshDrawable> LoadedDrawables = []; // currently have a vertex buffer
 
         public const uint VERSION_6 = 0x01000006; // Updated dawntrail model
 
@@ -511,6 +513,8 @@ namespace VfxEditor.Formats.MdlFormat {
         public override void Dispose() {
             base.Dispose();
             MeshInstance.Dispose();
+            foreach( var drawable in LoadedDrawables ) drawable.DisposeBuffer();
+            LoadedDrawables.Clear();
         }
     }
 }

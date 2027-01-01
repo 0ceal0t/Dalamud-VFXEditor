@@ -61,7 +61,7 @@ namespace VfxEditor.Interop.Penumbra.Meta {
         public static List<AtchChange> GetChanges( string gamePath, AtchFile file ) {
             var ret = new List<AtchChange>();
             if( file == null || !TryGetGenderRace( gamePath, out var genderRace ) ) {
-                file.ResetVanilla(); // could not get data from gamePath
+                file?.ResetVanilla(); // could not get data from gamePath
                 return ret;
             }
 

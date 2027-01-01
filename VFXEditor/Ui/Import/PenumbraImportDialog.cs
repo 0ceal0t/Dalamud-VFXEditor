@@ -20,6 +20,9 @@ namespace VfxEditor.Ui.Import {
 
         protected Vector2 DefaultWindowPadding = new();
 
+        private string LoadedModName;
+        private DateTime LastLoad = DateTime.MinValue;
+
         protected PenumbraMod LoadedPenumbraMod;
         protected bool Reset = false;
         protected PenumbraImportResult Result = new();
@@ -180,9 +183,10 @@ namespace VfxEditor.Ui.Import {
         }
 
         private void DrawModOptions() {
+            if( LoadedPenumbraMod.SourceFiles == null ) return;
             foreach( var (option, idx) in LoadedPenumbraMod.SourceFiles.WithIndex() ) {
                 var optionName = option.Key;
-                var selected = SelectedModOptions[optionName];
+                var selected = SelectedModOptions.GetValueOrDefault( optionName, true );
                 if( ImGui.Checkbox( "##SelectedOption" + idx, ref selected ) ) {
                     ToggleSelectedOption( optionName );
                 }
@@ -278,11 +282,15 @@ namespace VfxEditor.Ui.Import {
         }
 
         private void LoadData() {
+            if( ( DateTime.Now - LastLoad ).TotalSeconds < 1 ) return;
+            LastLoad = DateTime.Now;
+
             Items.Clear();
             Items.AddRange( Plugin.PenumbraIpc.GetMods().Select( x => new PenumbraImportItem( x ) ) );
         }
 
         private void OnImport() {
+            if( LoadedPenumbraMod?.SourceFiles == null ) return;
             Result = new() {
                 Extensions = GetSelectedTypes(),
                 Reset = Reset,
@@ -299,9 +307,12 @@ namespace VfxEditor.Ui.Import {
 
         private void OptionsReset() {
             SelectedModOptions = [];
-            foreach( var source in LoadedPenumbraMod.SourceFiles ) {
-                SelectedModOptions.Add( source.Key, true );
-            }
+            AddMissingOptions();
+        }
+
+        private void AddMissingOptions() {
+            if( LoadedPenumbraMod.SourceFiles == null ) return;
+            foreach( var source in LoadedPenumbraMod.SourceFiles ) SelectedModOptions.TryAdd( source.Key, true );
         }
 
         private void OptionsSelectAll() {
@@ -327,12 +338,11 @@ namespace VfxEditor.Ui.Import {
 
         private void RefreshLoadedMod() {
             if( SelectedPenumbraMod == null ) return;
-            var sameMod = LoadedPenumbraMod != null && LoadedPenumbraMod.Meta != null && SelectedPenumbraMod.Name == LoadedPenumbraMod.Meta.Name;
-            LoadedPenumbraMod = new();
+            var sameMod = SelectedPenumbraMod.Name == LoadedModName;
+            LoadedModName = SelectedPenumbraMod.Name;
             PenumbraUtils.LoadFromName( SelectedPenumbraMod.Name, GetSelectedTypes(), out LoadedPenumbraMod );
-            if( !sameMod ) {
-                OptionsReset();
-            }
+            if( !sameMod ) OptionsReset();
+            else AddMissingOptions(); // the selected extensions could have changed
         }
 
         private void ResetSelectedTypes() {

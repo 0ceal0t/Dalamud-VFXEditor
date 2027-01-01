@@ -170,7 +170,7 @@ namespace VfxEditor.Formats.TextureFormat {
             foreach( var item in items ) {
                 var fullPath = WorkspaceUtils.ResolveWorkspacePath( item.RelativeLocation, Path.Combine( loadLocation, WORKSPACE_KEY ) );
                 var newReplace = new TextureReplace( GetNewWriteLocation( item.ReplacePath ), item );
-                newReplace.ImportFile( fullPath );
+                if( !newReplace.ImportFile( fullPath ) && !newReplace.HasLocalFile() ) continue; // would cause problems when saving the workspace
                 Textures.Add( newReplace );
             }
 

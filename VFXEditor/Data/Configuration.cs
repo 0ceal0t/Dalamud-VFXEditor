@@ -1,7 +1,6 @@
 using Dalamud.Bindings.ImGui;
 using Dalamud.Configuration;
 using Dalamud.Interface;
-using Dalamud.Interface.Style;
 using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
 using System;
@@ -177,7 +176,7 @@ namespace VfxEditor.Data {
 
         public string CustomPathPrefix = "vfx/custom/";
 
-        public Vector4 AccentColor = StyleModel.GetFromCurrent().BuiltInColors.DPSRed.Value;
+        public Vector4 AccentColor = new( 0.7058824f, 0f, 0f, 1f ); // same as the default ImGuiColors.DPSRed
 
         [NonSerialized]
         public bool WriteLocationError = false;
@@ -249,10 +248,10 @@ namespace VfxEditor.Data {
             UpdateHideSettings();
         }
 
-        private void UpdateHideSettings() {
+        public void UpdateHideSettings() {
             Dalamud.PluginInterface.UiBuilder.DisableAutomaticUiHide = !HideWithUI;
             Dalamud.PluginInterface.UiBuilder.DisableUserUiHide = !HideWithUI;
-            Dalamud.PluginInterface.UiBuilder.DisableCutsceneUiHide = !HideWithUI;
+            Dalamud.PluginInterface.UiBuilder.DisableCutsceneUiHide = !HideWithUI || Plugin.TrackerManager?.AnyEnabled == true; // trackers also work in cutscenes
             Dalamud.PluginInterface.UiBuilder.DisableGposeUiHide = !HideWithUI;
         }
 
@@ -348,7 +347,10 @@ namespace VfxEditor.Data {
                 if( ImGui.Checkbox( "Backup Instead of Overwriting", ref AutosaveBackups ) ) Save();
                 using var disabled2 = ImRaii.Disabled( !AutosaveBackups );
                 ImGui.SetNextItemWidth( 120 );
-                if( ImGui.InputInt( "Backup Count", ref BackupCount ) ) Save();
+                if( ImGui.InputInt( "Backup Count", ref BackupCount ) ) {
+                    BackupCount = Math.Max( 1, BackupCount );
+                    Save();
+                }
             }
 
             ImGui.SetCursorPosY( ImGui.GetCursorPosY() + 5 );
@@ -547,7 +549,7 @@ namespace VfxEditor.Data {
                 if( ImGui.CollapsingHeader( config.Key ) ) {
                     using var indent = ImRaii.PushIndent( 5f );
 
-                    ImGui.Checkbox( "Use Custom Window Color", ref config.Value.UseCustomWindowColor );
+                    if( ImGui.Checkbox( "Use Custom Window Color", ref config.Value.UseCustomWindowColor ) ) Save();
                     if( config.Value.UseCustomWindowColor ) {
                         if( ImGui.ColorEdit4( "Background", ref config.Value.TitleBg ) ) Save();
                         if( ImGui.ColorEdit4( "Active", ref config.Value.TitleBgActive ) ) Save();

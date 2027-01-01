@@ -17,6 +17,7 @@ namespace VfxEditor.Interop.Penumbra {
         public const int Priority = int.MaxValue;
         public static bool Available => Plugin.PenumbraIpc?.PenumbraEnabled == true;
         private static bool Dirty = false;
+        private static DateTime NextAttempt = DateTime.MinValue;
 
         private static Dictionary<string, string> ActiveFiles = [];
 
@@ -70,6 +71,7 @@ namespace VfxEditor.Interop.Penumbra {
 
             if( !Plugin.PenumbraIpc.SetTemporaryMod( Tag, files, meta, Priority ) ) {
                 ActiveFiles = [];
+                NextAttempt = DateTime.Now.AddSeconds( 1 ); // don't retry every frame
                 return false;
             }
             ActiveFiles = files;
@@ -82,7 +84,7 @@ namespace VfxEditor.Interop.Penumbra {
         }
 
         public static void Tick() {
-            if( !Dirty ) return;
+            if( !Dirty || DateTime.Now < NextAttempt ) return;
             if( !Update() ) return;
 
             Dirty = false;
@@ -106,6 +108,7 @@ namespace VfxEditor.Interop.Penumbra {
 
         public static void MarkDirty() {
             Dirty = true;
+            NextAttempt = DateTime.MinValue;
         }
 
         public static void Dispose() {

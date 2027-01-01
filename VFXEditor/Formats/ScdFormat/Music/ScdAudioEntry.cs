@@ -168,7 +168,7 @@ namespace VfxEditor.Formats.ScdFormat.Music {
 
         public static ScdAudioEntry Default( ScdFile file ) {
             var audio = new ScdAudioEntry( file );
-            using var reader = new BinaryReader( System.IO.File.Open( Path.Combine( Plugin.RootLocation, "Files", "default_scd_audio.scd" ), FileMode.Open ) );
+            using var reader = new BinaryReader( System.IO.File.OpenRead( Path.Combine( Plugin.RootLocation, "Files", "default_scd_audio.scd" ) ) );
             audio.Read( reader );
             return audio;
         }
