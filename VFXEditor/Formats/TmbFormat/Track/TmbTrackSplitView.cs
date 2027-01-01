@@ -63,10 +63,7 @@ namespace VfxEditor.Formats.TmbFormat.Track {
                 Selected = item;
             }
 
-            if( ImGui.BeginDragDropTarget() ) {
-                Actor.File.StopDragging( item );
-                ImGui.EndDragDropTarget();
-            }
+            item.DragDrop();
             return false;
         }
 

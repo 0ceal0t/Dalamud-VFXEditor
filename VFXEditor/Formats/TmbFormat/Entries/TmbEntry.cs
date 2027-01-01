@@ -82,7 +82,7 @@ namespace VfxEditor.Formats.TmbFormat.Entries {
             return false;
         }
 
-        private void DragDrop() {
+        public void DragDrop() {
             if( ImGui.BeginDragDropSource( ImGuiDragDropFlags.None ) ) {
                 File.StartDragging( this );
                 ImGui.Text( DisplayName );

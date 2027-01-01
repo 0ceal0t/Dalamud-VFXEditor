@@ -39,6 +39,8 @@ namespace VfxEditor.Ui.Components.Timeline {
 
         public abstract void DrawContent( TimelineContext ctx );
 
+        public virtual void PostDrawText() { }
+
         public virtual void DrawLegend( TimelineContext ctx ) {
             var size = ctx.Height - 2;
             var pos = ctx.LegendMin + new Vector2( ctx.Indent > 0 ? 8 : 3, 1 ); // Leave some space after the arrow
@@ -75,7 +77,10 @@ namespace VfxEditor.Ui.Components.Timeline {
 
             var text = TrimText( Text, ImGui.GetContentRegionAvail().X );
             var flags = ImGuiSelectableFlags.AllowDoubleClick | ImGuiSelectableFlags.SpanAllColumns | ImGuiSelectableFlags.AllowItemOverlap; // The buttons are on top
-            if( !ImGui.Selectable( $"{text}###Text", ctx.Canvas.SelectedRow == this, flags, new Vector2( 0, ctx.Height ) ) ) return;
+            var clicked = ImGui.Selectable( $"{text}###Text", ctx.Canvas.SelectedRow == this, flags, new Vector2( 0, ctx.Height ) );
+            PostDrawText();
+
+            if( !clicked ) return;
 
             ctx.Canvas.Select( this );
             if( ImGui.IsMouseDoubleClicked( ImGuiMouseButton.Left ) ) OnDoubleClick();

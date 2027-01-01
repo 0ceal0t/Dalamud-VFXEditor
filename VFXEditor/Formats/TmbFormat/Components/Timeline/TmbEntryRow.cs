@@ -32,5 +32,7 @@ namespace VfxEditor.Formats.TmbFormat.Components.Timeline {
         public override void Remove() => Track?.DeleteEntry( Entry );
 
         public override void DrawSelected() => Entry.DrawBody();
+
+        public override void PostDrawText() => Entry.DragDrop();
     }
 }

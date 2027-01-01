@@ -32,7 +32,15 @@ namespace VfxEditor.Formats.TmbFormat.Track {
         private readonly ParsedByteBool LuaAssigned = new( "Use Lua Condition", value: false );
         public readonly List<TmtrLuaEntry> LuaEntries = [];
 
-        public int AllEntriesIdx => Entries.Count == 0 ? 0 : Entries.Max( File.AllEntries.IndexOf ) + 1;
+        public int AllEntriesIdx {
+            get {
+                for( var i = File.AllTracks.IndexOf( this ); i >= 0; i-- ) {
+                    var lastIdx = File.AllTracks[i].Entries.Select( x => File.AllEntries.IndexOf( x ) ).DefaultIfEmpty( -1 ).Max();
+                    if( lastIdx >= 0 ) return lastIdx + 1;
+                }
+                return 0;
+            }
+        }
 
         private string NewSearchInput = "";
 
@@ -71,9 +79,20 @@ namespace VfxEditor.Formats.TmbFormat.Track {
         }
 
         public void Draw() {
+            DrawBasic();
+            DrawEntries();
+        }
+
+        public void DrawBasic() {
             DrawLua();
             DrawHeader();
-            DrawEntries();
+        }
+
+        public void DragDrop() {
+            if( ImGui.BeginDragDropTarget() ) {
+                File.StopDragging( this );
+                ImGui.EndDragDropTarget();
+            }
         }
 
         private void DrawLua() {
@@ -159,14 +178,12 @@ namespace VfxEditor.Formats.TmbFormat.Track {
         public void DeleteEntry( List<ICommand> commands, TmbEntry entry ) {
             if( !Entries.Contains( entry ) ) return;
             commands.Add( new ListRemoveCommand<TmbEntry>( Entries, entry ) );
+            if( File.AllTracks.Any( x => x.Entries.Contains( entry ) ) ) return; // Still used by another track
             commands.Add( new ListRemoveCommand<TmbEntry>( File.AllEntries, entry ) );
         }
 
         public void DeleteAllEntries( List<ICommand> commands ) {
-            foreach( var entry in new List<TmbEntry>( Entries ) ) {
-                commands.Add( new ListRemoveCommand<TmbEntry>( Entries, entry ) );
-                commands.Add( new ListRemoveCommand<TmbEntry>( File.AllEntries, entry ) );
-            }
+            foreach( var entry in new List<TmbEntry>( Entries ) ) DeleteEntry( commands, entry );
         }
 
         // =========================

@@ -65,7 +65,6 @@ namespace VfxEditor.FileManager {
 
         public void RemoveDocument( TDocument document, bool dispose = true ) {
             if( !Documents.Contains( document ) ) return;
-            DocumentWindow.Reset();
 
             Documents.Remove( document );
             if( dispose ) { // Otherwise it's just being moved to another window, so keep its export selections
@@ -130,7 +129,6 @@ namespace VfxEditor.FileManager {
             ReplaceSelect.Hide();
 
             ActiveDocument = null;
-            DocumentWindow.Reset();
         }
 
         public bool CanImport( string path ) => path.EndsWith( $".{Extension}", System.StringComparison.OrdinalIgnoreCase );

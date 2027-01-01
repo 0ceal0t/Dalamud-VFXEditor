@@ -8,7 +8,6 @@ using VfxEditor.Formats.TmbFormat.Components.Timeline;
 using VfxEditor.Formats.TmbFormat.Entries;
 using VfxEditor.Formats.TmbFormat.Track;
 using VfxEditor.Formats.TmbFormat.Utils;
-using VfxEditor.Parsing;
 using VfxEditor.Parsing.Enums;
 using VfxEditor.Parsing.Int;
 using VfxEditor.Utils;
@@ -59,17 +58,21 @@ namespace VfxEditor.Formats.TmbFormat.Actor {
         }
 
         public void Draw() {
-            TargetType.Draw();
-            ImGui.SameLine();
-            ImGui.TextDisabled( $"[ ID: {Id} ]" );
-            AbilityDelay.Draw();
-            Unk2.Draw();
+            DrawBasic();
 
             ImGui.SetCursorPosY( ImGui.GetCursorPosY() + 2 );
             ImGui.Separator();
             ImGui.SetCursorPosY( ImGui.GetCursorPosY() + 2 );
 
             TrackView.Draw();
+        }
+
+        public void DrawBasic() {
+            TargetType.Draw();
+            ImGui.SameLine();
+            ImGui.TextDisabled( $"[ ID: {Id} ]" );
+            AbilityDelay.Draw();
+            Unk2.Draw();
         }
 
         // ====== TRACK MANIPLUATION ==========

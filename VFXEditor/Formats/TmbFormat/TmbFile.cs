@@ -169,14 +169,14 @@ namespace VfxEditor.Formats.TmbFormat {
         public void StopDragging( Tmtr destination ) {
             if( !UiUtils.AcceptDragDrop( "TMB_ENTRY", DraggingEntry ) ) return;
 
-            var commands = new List<ICommand>();
-            foreach( var track in AllTracks ) {
-                track.DeleteEntry( commands, DraggingEntry ); // will add to command
-            }
-            destination.AddEntry( commands, DraggingEntry );
-            CommandManager.Add( new CompoundCommand( commands, RefreshIds ) );
-
+            var entry = DraggingEntry;
             DraggingEntry = null;
+            if( destination.Entries.Contains( entry ) ) return; // Already in this track
+
+            var commands = new List<ICommand>();
+            foreach( var track in AllTracks ) track.DeleteEntry( commands, entry );
+            destination.AddEntry( commands, entry );
+            CommandManager.Add( new CompoundCommand( commands, RefreshIds ) );
         }
 
         // ===============

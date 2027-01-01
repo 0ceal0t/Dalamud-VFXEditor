@@ -40,6 +40,8 @@ namespace VfxEditor.Formats.TmbFormat.Components.Timeline {
             canvas.Select( entry.Row );
         }
 
-        public override void DrawSelected() => Track.Draw();
+        public override void DrawSelected() => Track.DrawBasic();
+
+        public override void PostDrawText() => Track.DragDrop();
     }
 }

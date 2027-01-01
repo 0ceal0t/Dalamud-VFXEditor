@@ -8,7 +8,6 @@ using VfxEditor.Utils;
 
 namespace VfxEditor.FileManager {
     public class DocumentListWindow<TDocument, TFile> : DalamudWindow where TDocument : FileManagerDocument<TFile> where TFile : FileManagerFile {
-        private TDocument DraggingItem;
         private readonly FileManagerWindow<TDocument, TFile> Window;
         private static bool ShowSourceColumn => Plugin.Configuration.DocumentPopoutShowSource;
 
@@ -26,6 +25,13 @@ namespace VfxEditor.FileManager {
 
             using var style = ImRaii.PushStyle( ImGuiStyleVar.WindowPadding, new Vector2( 0, 0 ) );
             using var child = ImRaii.Child( "Child", new Vector2( -1 ), true );
+
+            if( Window.Documents.Count == 0 ) { // Still allow documents to be dragged here from other windows
+                ImGui.Dummy( ImGui.GetContentRegionAvail() );
+                Window.Manager.DrawDragDrop( Window, null, null );
+                return;
+            }
+
             using var table = ImRaii.Table( "##Table", ShowSourceColumn ? 3 : 2, ImGuiTableFlags.RowBg | ImGuiTableFlags.NoSavedSettings );
             style.Pop();
 
@@ -60,7 +66,7 @@ namespace VfxEditor.FileManager {
                     }
                 }
 
-                if( UiUtils.DrawDragDrop( Window.Documents, document, document.DisplayName, ref DraggingItem, "DOCUMENTS-WINDOW", false ) ) break;
+                if( Window.Manager.DrawDragDrop( Window, document, document.DisplayName ) ) break;
 
                 if( ImGui.IsItemClicked( ImGuiMouseButton.Right ) ) ImGui.OpenPopup( "DocumentPopup" );
 
@@ -73,10 +79,6 @@ namespace VfxEditor.FileManager {
                     document.DrawRename();
                 }
             }
-        }
-
-        public void Reset() {
-            DraggingItem = null;
         }
     }
 }
