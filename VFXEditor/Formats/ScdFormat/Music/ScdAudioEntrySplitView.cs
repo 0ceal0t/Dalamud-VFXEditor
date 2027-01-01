@@ -1,5 +1,3 @@
-using Dalamud.Interface.Utility.Raii;
-using Dalamud.Bindings.ImGui;
 using System.Collections.Generic;
 using VfxEditor.Data.Command;
 using VfxEditor.Ui.Components.SplitViews;
@@ -20,9 +18,7 @@ namespace VfxEditor.Formats.ScdFormat.Music {
 
         protected override bool DrawLeftItem( ScdAudioEntry item, int idx ) {
             if( item.DataLength == 0 ) return false;
-            using var _ = ImRaii.PushId( idx );
-            if( ImGui.Selectable( $"{Id} {idx}", item == Selected ) ) Selected = item;
-            return false;
+            return base.DrawLeftItem( item, idx );
         }
     }
 }

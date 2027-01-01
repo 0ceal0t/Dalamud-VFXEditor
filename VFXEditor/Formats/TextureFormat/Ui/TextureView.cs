@@ -40,8 +40,7 @@ namespace VfxEditor.Formats.TextureFormat.Ui {
             ExtractFileType.DDS
         ];
 
-        public TextureView( TextureManager manager, List<TextureReplace> textures ) : base( "Textures", textures ) {
-            InitialWidth = 300;
+        public TextureView( TextureManager manager, List<TextureReplace> textures ) : base( "Textures", textures, 300 ) {
             ExtractSelect = new( "Texture Extract", manager, true, Extract );
             ImportSelect = new( "Texture Import", manager, false, Import );
         }
@@ -103,44 +102,34 @@ namespace VfxEditor.Formats.TextureFormat.Ui {
             ImGui.Separator();
             ImGui.SetCursorPosY( ImGui.GetCursorPosY() + 2 );
 
-            if( !Items.Contains( Selected ) ) ClearSelected();
-
             base.Draw();
         }
 
-        protected override void DrawPreLeft() { }
-
         protected override void DrawLeftColumn() {
-            if( Items.Count == 0 ) {
-                ImGui.TextDisabled( "No textures have been replaced..." );
-                return;
-            }
+            base.DrawLeftColumn();
 
-            for( var idx = 0; idx < Items.Count; idx++ ) {
-                var item = Items[idx];
-                if( !string.IsNullOrEmpty( SearchText ) && !item.Matches( SearchText ) ) continue;
-                var name = item.GetExportReplace();
-
-                using( var _ = ImRaii.PushId( idx ) ) {
-                    using var style = ImRaii.PushStyle( ImGuiStyleVar.ItemSpacing, ImGui.GetStyle().ItemInnerSpacing );
-
-                    if( ImGui.Selectable( "##{Name}", item == Selected, ImGuiSelectableFlags.SpanAllColumns ) ) Selected = item;
-                }
-
-                if( UiUtils.DrawDragDrop( Items, item, item.GetExportReplace(), ref DraggingItem, $"TEXTUREVIEW-SPLIT", false ) ) break;
-
-                using( var _ = ImRaii.PushId( idx ) ) {
-                    ImGui.SameLine();
-                    DrawHd( item.IsHd() );
-                    ImGui.SameLine();
-                    ImGui.Text( name );
-                }
-            }
-
-            ImGui.SetCursorPosY( ImGui.GetCursorPosY() + 2 );
+            if( Items.Count == 0 ) ImGui.TextDisabled( "No textures have been replaced..." );
+            else ImGui.SetCursorPosY( ImGui.GetCursorPosY() + 2 );
         }
 
-        protected override void DrawRightColumn() => Selected?.DrawBody();
+        protected override bool DrawLeftItem( TextureReplace item, int idx ) {
+            if( !string.IsNullOrEmpty( SearchText ) && !item.Matches( SearchText ) ) return false;
+            var name = item.GetExportReplace();
+
+            using( var style = ImRaii.PushStyle( ImGuiStyleVar.ItemSpacing, ImGui.GetStyle().ItemInnerSpacing ) ) {
+                if( ImGui.Selectable( "##Select", item == Selected, ImGuiSelectableFlags.SpanAllColumns ) ) Selected = item;
+            }
+
+            if( UiUtils.DrawDragDrop( Items, item, name, ref DraggingItem, "TEXTUREVIEW-SPLIT", false ) ) return true;
+
+            ImGui.SameLine();
+            DrawHd( item.IsHd() );
+            ImGui.SameLine();
+            ImGui.Text( name );
+            return false;
+        }
+
+        protected override void DrawSelected() => Selected.DrawBody();
 
         public static void DrawHd( bool isHd ) {
             var pos = ImGui.GetCursorScreenPos() + new Vector2( 0, 4 );

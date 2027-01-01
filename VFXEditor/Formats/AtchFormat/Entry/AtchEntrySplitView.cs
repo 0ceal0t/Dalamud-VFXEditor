@@ -14,8 +14,6 @@ namespace VfxEditor.Formats.AtchFormat.Entry {
         }
 
         protected override bool DrawLeftItem( AtchEntry item, int idx ) {
-            using var _ = ImRaii.PushId( idx );
-
             var code = item.Name.Value;
             var weaponName = item.WeaponName;
 

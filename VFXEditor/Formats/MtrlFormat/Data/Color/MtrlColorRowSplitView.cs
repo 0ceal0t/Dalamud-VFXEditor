@@ -1,17 +1,13 @@
-using Dalamud.Interface.Utility.Raii;
 using System.Collections.Generic;
 using VfxEditor.Ui.Components.SplitViews;
 
 namespace VfxEditor.Formats.MtrlFormat.Data.Color {
     public class MtrlColorRowSplitView<T> : UiSplitView<T> where T : MtrlColorRowBase {
-        public MtrlColorRowSplitView( List<T> rows ) : base( "Row", rows, false ) { }
+        public MtrlColorRowSplitView( List<T> rows ) : base( "Row", rows ) { }
 
-        protected override void DrawLeftColumn() {
-            if( Selected != null && !Items.Contains( Selected ) ) Selected = null;
-            for( var idx = 0; idx < Items.Count; idx++ ) {
-                using var _ = ImRaii.PushId( idx );
-                if( Items[idx].DrawLeftItem( idx, Selected == Items[idx] ) ) Selected = Items[idx];
-            }
+        protected override bool DrawLeftItem( T item, int idx ) {
+            if( item.DrawLeftItem( idx, item == Selected ) ) Selected = item;
+            return false;
         }
     }
 }

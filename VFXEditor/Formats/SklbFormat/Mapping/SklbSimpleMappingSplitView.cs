@@ -1,8 +1,8 @@
 using Dalamud.Interface;
 using Dalamud.Bindings.ImGui;
-using Dalamud.Interface.Utility.Raii;
 using System.Collections.Generic;
 using VfxEditor.Ui.Components.SplitViews;
+using VfxEditor.Utils;
 
 namespace VfxEditor.Formats.SklbFormat.Mapping {
     public unsafe class SklbSimpleMappingSplitView : CommandSplitView<SklbSimpleMapping> {
@@ -13,16 +13,12 @@ namespace VfxEditor.Formats.SklbFormat.Mapping {
         }
 
         protected override bool DrawLeftItem( SklbSimpleMapping item, int idx ) {
-            using var _ = ImRaii.PushId( idx );
-
             if( ImGui.Selectable( item.BoneA.GetText( Mapping.MappedSkeleton ), item == Selected, ImGuiSelectableFlags.SpanAllColumns ) ) {
                 Selected = item;
             }
 
             ImGui.SameLine();
-            using( var font = ImRaii.PushFont( UiBuilder.IconFont ) ) {
-                ImGui.Text( FontAwesomeIcon.CaretRight.ToIconString() );
-            }
+            UiUtils.IconText( FontAwesomeIcon.CaretRight );
 
             ImGui.SameLine();
             ImGui.Text( item.BoneB.GetText( Mapping.Bones.Bones ) );

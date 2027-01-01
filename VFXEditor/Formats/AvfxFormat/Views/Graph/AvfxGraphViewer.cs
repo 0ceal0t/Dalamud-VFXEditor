@@ -122,7 +122,7 @@ namespace VfxEditor.Formats.AvfxFormat.Views.Graph {
         }
 
         private void DrawNew<T>( IAvfxNodeView<T> view, string name ) where T : AvfxNode {
-            if( ImGui.Selectable( name ) ) File.Import( view.GetDefaultPath() );
+            if( ImGui.Selectable( name ) ) File.Import( view.DefaultPath );
         }
     }
 }

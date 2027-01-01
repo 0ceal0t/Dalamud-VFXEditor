@@ -26,7 +26,7 @@ namespace VfxEditor.Formats.TmbFormat.Tmfcs {
         private readonly UiSplitView<TmfcData> DataSplitView;
 
         public Tmfc( TmbFile file ) : base( file ) {
-            DataSplitView = new( "Entry", Data, false );
+            DataSplitView = new( "Entry", Data );
         }
 
         public Tmfc( TmbFile file, TmbReader reader ) : base( file, reader ) {
@@ -46,7 +46,7 @@ namespace VfxEditor.Formats.TmbFormat.Tmfcs {
                 foreach( var data in Data ) data.ReadRows( br );
             } );
 
-            DataSplitView = new( "Entry", Data, false );
+            DataSplitView = new( "Entry", Data );
         }
 
         protected override List<ParsedBase> GetParsed() => [];

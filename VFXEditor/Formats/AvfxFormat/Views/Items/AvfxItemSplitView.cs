@@ -1,16 +1,12 @@
 using Dalamud.Bindings.ImGui;
-using Dalamud.Interface;
-using Dalamud.Interface.Utility.Raii;
 using System.Collections.Generic;
 using VfxEditor.Data.Command;
 using VfxEditor.Ui.Components.SplitViews;
 using VfxEditor.Ui.Interfaces;
-using VfxEditor.Utils;
 
 namespace VfxEditor.Formats.AvfxFormat.Views.Items {
-    public abstract class AvfxItemSplitView<T> : ItemSplitView<T> where T : class, IIndexedUiItem {
-        protected bool AllowNew = true;
-        protected bool AllowDelete = true;
+    public abstract class AvfxItemSplitView<T> : SplitView<T> where T : class, IIndexedUiItem {
+        protected virtual bool AllowNew => true;
 
         public AvfxItemSplitView( string id, List<T> items ) : base( id, items ) {
             UpdateIdx();
@@ -20,38 +16,23 @@ namespace VfxEditor.Formats.AvfxFormat.Views.Items {
 
         public abstract T CreateNewAvfx();
 
-        public virtual void OnSelect( T item ) { }
-
         public virtual void Enable( T item ) { }
 
         public virtual void Disable( T item ) { }
 
+        public override string GetText( T item, int idx ) => item.GetText();
+
         protected override void DrawControls() {
-            using var font = ImRaii.PushFont( UiBuilder.IconFont );
-            if( AllowNew && ImGui.Button( FontAwesomeIcon.Plus.ToIconString() ) ) {
-                CommandManager.Add( new AvfxItemSplitViewAddCommand<T>( this, Items ) );
+            if( AllowNew ) {
+                DrawNewControl( () => CommandManager.Add( new AvfxItemSplitViewAddCommand<T>( this, Items ) ) );
+                if( Selected != null ) ImGui.SameLine();
             }
 
-            if( Selected != null && AllowDelete ) {
-                if( AllowNew ) ImGui.SameLine();
-                if( UiUtils.RemoveButton( FontAwesomeIcon.Trash.ToIconString() ) ) {
-                    CommandManager.Add( new AvfxItemSplitViewRemoveCommand<T>( this, Items, Selected ) );
-                }
-            }
-        }
-
-        protected override bool DrawLeftItem( T item, int idx ) {
-            using var _ = ImRaii.PushId( idx );
-
-            if( ImGui.Selectable( item.GetText(), Selected == item ) ) {
-                OnSelect( item );
-                Selected = item;
-            }
-            return false;
+            if( Selected != null ) DrawDeleteControl( item => CommandManager.Add( new AvfxItemSplitViewRemoveCommand<T>( this, Items, item ) ) );
         }
 
         protected override void DrawSelected() => Selected.Draw();
 
-        public void UpdateIdx() { for( var i = 0; i < Items.Count; i++ ) Items[i].SetIdx( i ); }
+        public void UpdateIdx() => IIndexedUiItem.UpdateIdx( Items );
     }
 }

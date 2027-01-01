@@ -3,7 +3,7 @@ using VfxEditor.Ui.Components.SplitViews;
 
 namespace VfxEditor.Ui.Export.Penumbra {
     public class PenumbraOptionSplitView : UiSplitView<PenumbraOption> {
-        public PenumbraOptionSplitView( List<PenumbraOption> items ) : base( "Option", items, false ) { }
+        public PenumbraOptionSplitView( List<PenumbraOption> items ) : base( "Option", items ) { }
 
         public override string GetText( PenumbraOption item, int idx ) => item.GetName();
 

@@ -6,8 +6,8 @@ using VfxEditor.Ui.Interfaces;
 
 namespace VfxEditor.Ui.Components.Dropdowns {
     public class CommandDropdown<T> : UiDropdown<T> where T : class, IUiItem {
-        protected readonly Func<T, int, string> GetTextAction;
-        protected readonly Func<T> NewAction;
+        private readonly Func<T, int, string> GetTextAction;
+        private readonly Func<T> NewAction;
         protected readonly Action<T, bool> OnChangeAction;
 
         public CommandDropdown( string id, List<T> items, Func<T, int, string> getTextAction, Func<T> newAction, Action<T, bool> onChangeAction = null ) : base( id, items ) {
@@ -16,9 +16,7 @@ namespace VfxEditor.Ui.Components.Dropdowns {
             OnChangeAction = onChangeAction;
         }
 
-        protected override void DrawSelected() => Selected.Draw();
-
-        public override string GetText( T item, int idx ) => GetTextAction == null ? $"{Id} {idx}" : GetTextAction.Invoke( item, idx );
+        public override string GetText( T item, int idx ) => GetTextAction == null ? base.GetText( item, idx ) : GetTextAction.Invoke( item, idx );
 
         protected override void DrawControls() {
             if( NewAction == null ) return;

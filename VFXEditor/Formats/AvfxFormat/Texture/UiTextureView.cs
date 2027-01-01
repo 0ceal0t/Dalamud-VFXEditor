@@ -1,12 +1,12 @@
 using System.IO;
+using System.Numerics;
 using VfxEditor.Formats.AvfxFormat.Nodes;
 using VfxEditor.Formats.AvfxFormat.Views.Nodes;
+using VfxEditor.Utils;
 
 namespace VfxEditor.Formats.AvfxFormat.Texture {
     public class UiTextureView : AvfxNodeSplitView<AvfxTexture> {
         public UiTextureView( AvfxFile file, NodeGroup<AvfxTexture> group ) : base( file, group, "Texture", true, true, "default_texture.vfxedit2" ) { }
-
-        public override void OnSelect( AvfxTexture item ) { }
 
         public override AvfxTexture Read( BinaryReader reader, int size ) {
             var item = new AvfxTexture( File );
@@ -14,6 +14,9 @@ namespace VfxEditor.Formats.AvfxFormat.Texture {
             return item;
         }
 
-        protected override bool IsDanger( AvfxTexture item ) => !item.FileExists();
+        protected override bool DoColor( AvfxTexture item, out Vector4 color ) {
+            color = UiUtils.RED_COLOR;
+            return !item.FileExists();
+        }
     }
 }

@@ -151,7 +151,7 @@ namespace VfxEditor.Formats.AvfxFormat {
         }
 
         private void CleanupInternalView<T>( IAvfxNodeView<T> view, List<ICommand> commands, List<AvfxNode> removedNodes ) where T : AvfxNode {
-            foreach( var node in new List<T>( view.GetGroup().Items ) ) {
+            foreach( var node in new List<T>( view.Group.Items ) ) {
                 CleanupInternal( node, commands, removedNodes );
             }
         }
@@ -170,13 +170,13 @@ namespace VfxEditor.Formats.AvfxFormat {
         }
 
         private ICommand GetRemoveCommand( AvfxNode node ) {
-            if( node is AvfxTimeline timeline ) return new AvfxNodeViewRemoveCommand<AvfxTimeline>( TimelineView, TimelineView.GetGroup(), timeline );
-            if( node is AvfxEmitter emitter ) return new AvfxNodeViewRemoveCommand<AvfxEmitter>( EmitterView, EmitterView.GetGroup(), emitter );
-            if( node is AvfxParticle particle ) return new AvfxNodeViewRemoveCommand<AvfxParticle>( ParticleView, ParticleView.GetGroup(), particle );
-            if( node is AvfxEffector effector ) return new AvfxNodeViewRemoveCommand<AvfxEffector>( EffectorView, EffectorView.GetGroup(), effector );
-            if( node is AvfxBinder binder ) return new AvfxNodeViewRemoveCommand<AvfxBinder>( BinderView, BinderView.GetGroup(), binder );
-            if( node is AvfxTexture texture ) return new AvfxNodeViewRemoveCommand<AvfxTexture>( TextureView, TextureView.GetGroup(), texture );
-            if( node is AvfxModel model ) return new AvfxNodeViewRemoveCommand<AvfxModel>( ModelView, ModelView.GetGroup(), model );
+            if( node is AvfxTimeline timeline ) return new AvfxNodeViewRemoveCommand<AvfxTimeline>( TimelineView, TimelineView.Group, timeline );
+            if( node is AvfxEmitter emitter ) return new AvfxNodeViewRemoveCommand<AvfxEmitter>( EmitterView, EmitterView.Group, emitter );
+            if( node is AvfxParticle particle ) return new AvfxNodeViewRemoveCommand<AvfxParticle>( ParticleView, ParticleView.Group, particle );
+            if( node is AvfxEffector effector ) return new AvfxNodeViewRemoveCommand<AvfxEffector>( EffectorView, EffectorView.Group, effector );
+            if( node is AvfxBinder binder ) return new AvfxNodeViewRemoveCommand<AvfxBinder>( BinderView, BinderView.Group, binder );
+            if( node is AvfxTexture texture ) return new AvfxNodeViewRemoveCommand<AvfxTexture>( TextureView, TextureView.Group, texture );
+            if( node is AvfxModel model ) return new AvfxNodeViewRemoveCommand<AvfxModel>( ModelView, ModelView.Group, model );
             return null;
         }
 

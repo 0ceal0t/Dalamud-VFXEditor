@@ -83,7 +83,7 @@ namespace VfxEditor.Formats.ScdFormat {
             AudioSplitView = new( this, Audio );
             SoundView = new( "Sound", Sounds, true, null, () => new ScdSoundEntry() );
             TrackView = new( "Track", Tracks, false, null, () => new ScdTrackEntry() );
-            AttributeView = new( "Attribute", Attributes, false );
+            AttributeView = new( "Attribute", Attributes );
         }
 
         public override void Draw() {

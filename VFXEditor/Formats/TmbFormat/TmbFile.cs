@@ -70,7 +70,7 @@ namespace VfxEditor.Formats.TmbFormat {
             binaryReader.BaseStream.Position = startPos + size;
 
             UnusedTracks = [.. AllTracks.Where( x => !Actors.Where( a => a.Tracks.Contains( x ) ).Any() )];
-            UnusedTrackView = new( "Track", UnusedTracks, false );
+            UnusedTrackView = new( "Track", UnusedTracks );
         }
 
         public override void Write( BinaryWriter writer ) {

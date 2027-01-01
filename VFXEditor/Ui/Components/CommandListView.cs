@@ -25,34 +25,35 @@ namespace VfxEditor.Ui.Components {
                 using var _ = ImRaii.PushId( idx );
 
                 if( DeleteButtonFirst ) {
-                    using var font = ImRaii.PushFont( UiBuilder.IconFont );
-                    if( UiUtils.RemoveButton( FontAwesomeIcon.Trash.ToIconString() ) ) {
-                        CommandManager.Add( new ListRemoveCommand<T>( Items, item ) );
-                        break;
-                    }
-
-                    using var style = ImRaii.PushStyle( ImGuiStyleVar.ItemSpacing, ImGui.GetStyle().ItemInnerSpacing );
-                    ImGui.SameLine();
+                    if( DrawDelete( item ) ) break;
+                    SameLineInner();
                 }
 
                 ImGui.SetNextItemWidth( UiUtils.GetOffsetInputSize( FontAwesomeIcon.Trash ) );
                 item.Draw();
 
                 if( !DeleteButtonFirst ) {
-                    using var style = ImRaii.PushStyle( ImGuiStyleVar.ItemSpacing, ImGui.GetStyle().ItemInnerSpacing );
-                    ImGui.SameLine();
-
-                    using var font = ImRaii.PushFont( UiBuilder.IconFont );
-                    if( UiUtils.RemoveButton( FontAwesomeIcon.Trash.ToIconString() ) ) {
-                        CommandManager.Add( new ListRemoveCommand<T>( Items, item ) );
-                        break;
-                    }
+                    SameLineInner();
+                    if( DrawDelete( item ) ) break;
                 }
             }
 
             if( UiUtils.IconButton( FontAwesomeIcon.Plus, "New" ) ) {
                 CommandManager.Add( new ListAddCommand<T>( Items, NewAction.Invoke() ) );
             }
+        }
+
+        private bool DrawDelete( T item ) {
+            using var font = ImRaii.PushFont( UiBuilder.IconFont );
+            if( !UiUtils.RemoveButton( FontAwesomeIcon.Trash.ToIconString() ) ) return false;
+
+            CommandManager.Add( new ListRemoveCommand<T>( Items, item ) );
+            return true;
+        }
+
+        private static void SameLineInner() {
+            using var style = ImRaii.PushStyle( ImGuiStyleVar.ItemSpacing, ImGui.GetStyle().ItemInnerSpacing );
+            ImGui.SameLine();
         }
     }
 }

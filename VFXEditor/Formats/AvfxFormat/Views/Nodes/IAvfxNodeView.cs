@@ -11,11 +11,12 @@ using VfxEditor.Utils;
 
 namespace VfxEditor.Formats.AvfxFormat.Views.Nodes {
     public interface IAvfxNodeView<T> : IUiItem where T : AvfxNode {
-        public NodeGroup<T> GetGroup();
-        public string GetDefaultPath();
+        public AvfxFile File { get; }
+        public NodeGroup<T> Group { get; }
+        public string DefaultPath { get; }
 
-        public bool IsAllowedNew();
-        public bool IsAllowedDelete();
+        public bool AllowNew { get; }
+        public bool AllowDelete { get; }
 
         public T Read( BinaryReader reader, int size );
 
@@ -23,21 +24,19 @@ namespace VfxEditor.Formats.AvfxFormat.Views.Nodes {
         public void ClearSelected();
         public void SetSelected( T selected );
 
-        public static void DrawControls( IAvfxNodeView<T> view, AvfxFile file ) {
-            var allowNew = view.IsAllowedNew();
-            var allowDelete = view.IsAllowedDelete();
+        public static void DrawControls( IAvfxNodeView<T> view ) {
+            var file = view.File;
             var selected = view.GetSelected();
-            var group = view.GetGroup();
 
             using( var style = ImRaii.PushStyle( ImGuiStyleVar.ItemSpacing, new Vector2( 4, 4 ) ) ) {
                 using var font = ImRaii.PushFont( UiBuilder.IconFont );
 
-                if( allowNew && ImGui.Button( FontAwesomeIcon.Plus.ToIconString() ) ) ImGui.OpenPopup( "NewPopup" );
+                if( view.AllowNew && ImGui.Button( FontAwesomeIcon.Plus.ToIconString() ) ) ImGui.OpenPopup( "NewPopup" );
 
                 using var disabled = ImRaii.Disabled( selected == null );
 
-                if( allowDelete ) {
-                    if( allowNew ) ImGui.SameLine();
+                if( view.AllowDelete ) {
+                    if( view.AllowNew ) ImGui.SameLine();
                     if( ImGui.Button( FontAwesomeIcon.Save.ToIconString() ) ) {
                         file.ShowExportDialog( selected );
                     }
@@ -51,7 +50,7 @@ namespace VfxEditor.Formats.AvfxFormat.Views.Nodes {
 
                     ImGui.SameLine();
                     if( UiUtils.RemoveButton( FontAwesomeIcon.Trash.ToIconString() ) ) {
-                        CommandManager.Add( new AvfxNodeViewRemoveCommand<T>( view, group, selected ) );
+                        CommandManager.Add( new AvfxNodeViewRemoveCommand<T>( view, view.Group, selected ) );
                     }
                 }
             }
@@ -61,7 +60,7 @@ namespace VfxEditor.Formats.AvfxFormat.Views.Nodes {
             using var popup = ImRaii.Popup( "NewPopup" );
             if( !popup ) return;
 
-            if( ImGui.Selectable( "Default" ) ) file.Import( view.GetDefaultPath() );
+            if( ImGui.Selectable( "Default" ) ) file.Import( view.DefaultPath );
 
             if( ImGui.Selectable( "Import" ) ) file.ShowImportDialog();
 

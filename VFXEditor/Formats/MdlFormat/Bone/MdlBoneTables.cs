@@ -9,7 +9,7 @@ namespace VfxEditor.Formats.MdlFormat.Bone {
         private readonly UiSplitView<MdlBoneTable> BoneTableView;
 
         public MdlBoneTables() {
-            BoneTableView = new( "Bone Table", Tables, false );
+            BoneTableView = new( "Bone Table", Tables );
         }
 
         public MdlBoneTables( BinaryReader reader, int count, MdlFileData data ) : this() {

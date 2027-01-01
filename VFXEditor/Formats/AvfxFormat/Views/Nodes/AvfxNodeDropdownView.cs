@@ -1,109 +1,39 @@
 using Dalamud.Bindings.ImGui;
-using Dalamud.Interface;
-using Dalamud.Interface.Utility.Raii;
 using System.IO;
-using System.Numerics;
 using VfxEditor.Formats.AvfxFormat.Nodes;
-using VfxEditor.Ui.Interfaces;
+using VfxEditor.Ui.Components.Dropdowns;
 using VfxEditor.Utils;
 
 namespace VfxEditor.Formats.AvfxFormat.Views.Nodes {
-    public abstract class AvfxNodeDropdownView<T> : IUiItem, IAvfxNodeView<T> where T : AvfxNode {
-        public readonly AvfxFile File;
-        public readonly NodeGroup<T> Group;
+    public abstract class AvfxNodeDropdownView<T> : Dropdown<T>, IAvfxNodeView<T> where T : AvfxNode {
+        public AvfxFile File { get; }
+        public NodeGroup<T> Group { get; }
+        public string DefaultPath { get; }
+        public bool AllowNew { get; }
+        public bool AllowDelete { get; }
 
-        public readonly string Name;
-        public readonly string DefaultText;
-        public readonly string DefaultPath;
-        private readonly bool AllowNew;
-        private readonly bool AllowDelete;
+        protected override string Placeholder => $"Select {UiUtils.GetArticle( Id )} {Id}";
 
-        public T Selected = null;
-
-        public AvfxNodeDropdownView( AvfxFile file, NodeGroup<T> group, string name, bool allowNew, bool allowDelete, string defaultPath ) {
+        public AvfxNodeDropdownView( AvfxFile file, NodeGroup<T> group, string name, bool allowNew, bool allowDelete, string defaultPath ) : base( name, group.Items ) {
             File = file;
             Group = group;
+            DefaultPath = Path.Combine( Plugin.RootLocation, "Files", defaultPath );
             AllowNew = allowNew;
             AllowDelete = allowDelete;
-
-            Name = name;
-            DefaultText = $"Select {UiUtils.GetArticle( name )} {name}";
-            DefaultPath = Path.Combine( Plugin.RootLocation, "Files", defaultPath );
         }
-
-        public abstract void OnSelect( T item );
 
         public abstract T Read( BinaryReader reader, int size );
 
-        public void Draw() {
-            using var _ = ImRaii.PushId( Name );
+        public override string GetText( T item, int idx ) => item.GetText();
 
-            ImGui.SetCursorPosY( ImGui.GetCursorPosY() + 5 );
-            ViewSelect();
-
+        protected override void DrawControls() {
             if( AllowNew ) ImGui.SameLine();
-            IAvfxNodeView<T>.DrawControls( this, File );
-
-            ImGui.SetCursorPosY( ImGui.GetCursorPosY() + 5 );
-            ImGui.Separator();
-            ImGui.SetCursorPosY( ImGui.GetCursorPosY() + 5 );
-
-            Selected?.Draw();
+            IAvfxNodeView<T>.DrawControls( this );
         }
 
-        public void ViewSelect() {
-            using var style = ImRaii.PushStyle( ImGuiStyleVar.ItemSpacing, new Vector2( 2, 4 ) );
+        // Don't push the item index, so that the open tab is kept when switching between nodes
+        protected override void DrawBody() => Selected?.Draw();
 
-            var leftRightSize = UiUtils.GetPaddedIconSize( FontAwesomeIcon.ChevronLeft ) - 5;
-            var inputSize = UiUtils.GetOffsetInputSize( leftRightSize * 2 );
-
-            using( var font = ImRaii.PushFont( UiBuilder.IconFont ) ) {
-                var index = Selected == null ? -1 : Group.Items.IndexOf( Selected );
-
-                if( UiUtils.DisabledTransparentButton( FontAwesomeIcon.ChevronLeft.ToIconString(), new Vector4( 1 ), Selected != null && index > 0 ) ) {
-                    Selected = Group.Items[index - 1];
-                    OnSelect( Selected );
-                }
-                ImGui.SameLine();
-                if( UiUtils.DisabledTransparentButton( FontAwesomeIcon.ChevronRight.ToIconString(), new Vector4( 1 ), Selected != null && index < ( Group.Items.Count - 1 ) ) ) {
-                    Selected = Group.Items[index + 1];
-                    OnSelect( Selected );
-                }
-            }
-
-            ImGui.SameLine();
-            ImGui.SetNextItemWidth( inputSize );
-
-            var selectedString = ( Selected != null ) ? Selected.GetText() : DefaultText;
-            using var combo = ImRaii.Combo( "##Select", selectedString );
-            if( !combo ) return;
-
-            for( var idx = 0; idx < Group.Items.Count; idx++ ) {
-                using var _ = ImRaii.PushId( idx );
-
-                var item = Group.Items[idx];
-                if( ImGui.Selectable( item.GetText(), Selected == item ) ) {
-                    Selected = item;
-                    OnSelect( Selected );
-                }
-            }
-        }
-
-        public void ClearSelected() { Selected = null; }
-
-        public NodeGroup<T> GetGroup() => Group;
-
-        public string GetDefaultPath() => DefaultPath;
-
-        public T GetSelected() => Selected;
-
-        public bool IsAllowedNew() => AllowNew;
-
-        public bool IsAllowedDelete() => AllowDelete;
-
-        public void SetSelected( T selected ) {
-            Selected = selected;
-            OnSelect( selected );
-        }
+        protected override void DrawSelected() => Selected.Draw();
     }
 }

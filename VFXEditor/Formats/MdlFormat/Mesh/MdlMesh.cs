@@ -63,7 +63,7 @@ namespace VfxEditor.Formats.MdlFormat.Mesh {
             Strides = reader.ReadBytes( 3 );
             StreamCount = reader.ReadByte();
 
-            SubmeshView = new( "Sub-Mesh", Submeshes, false );
+            SubmeshView = new( "Sub-Mesh", Submeshes );
         }
 
         public override Vector4[] GetData( int indexCount, byte[] rawIndexData ) => Format.GetData( rawIndexData, RawVertexData, indexCount, VertexCount, Strides );

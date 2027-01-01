@@ -22,7 +22,7 @@ namespace VfxEditor.Formats.PhybFormat.Simulator {
                 for( var i = 0; i < numSimulators; i++ ) Simulators.Add( new PhybSimulator( file, reader, startPos ) );
             }
 
-            SimulatorDropdown = new( file, this, Simulators );
+            SimulatorDropdown = new( file, Simulators );
         }
 
         public void Write( SimulationWriter writer ) => writer.Write( Simulators );
