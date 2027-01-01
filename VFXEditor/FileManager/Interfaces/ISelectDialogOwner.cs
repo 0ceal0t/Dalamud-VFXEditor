@@ -2,7 +2,7 @@ using Dalamud.Interface.Windowing;
 using VfxEditor.Data;
 
 namespace VfxEditor.FileManager.Interfaces {
-    public interface IFileManagerSelect {
+    public interface ISelectDialogOwner {
         public string GetId();
 
         public int GetWindowId();

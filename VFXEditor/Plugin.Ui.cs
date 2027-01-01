@@ -35,7 +35,7 @@ namespace VfxEditor {
             PenumbraTempMod.Tick();
 
             WindowSystem.Draw();
-            foreach( var group in Groups.OfType<FileManagerGroupBase>() ) group.Draw();
+            foreach( var manager in Managers.OfType<FileManagerBase>() ) manager.Draw();
 
             TrackerManager.Draw();
 
@@ -54,12 +54,12 @@ namespace VfxEditor {
             if( Configuration.SaveAsKeybind.KeyPressed() ) SaveAsWorkspace();
         }
 
-        public static void DrawFileMenu( FileManagerBase manager, FileManagerGroupBase group ) {
+        public static void DrawFileMenu( FileManagerWindowBase window, FileManagerBase manager ) {
             using var _ = ImRaii.PushId( "Menu" );
 
             if( ImGui.BeginMenu( "File" ) ) {
-                if( ImGui.MenuItem( "New Window" ) ) group.NewWindow();
-                group.DrawCloseWindow( manager );
+                if( ImGui.MenuItem( "New Window" ) ) manager.NewWindow();
+                manager.DrawCloseWindow( window );
 
                 ImGui.Separator();
                 if( ImGui.MenuItem( "New" ) ) NewWorkspace();
@@ -103,26 +103,26 @@ namespace VfxEditor {
             }
         }
 
-        public static void DrawManagersMenu( FileManagerGroupBase currentGroup ) {
+        public static void DrawManagersMenu( FileManagerBase currentManager ) {
             using var _ = ImRaii.PushId( "Menu" );
 
             // Manually specify the order since it's different than the load order
-            var categories = new List<IFileManagerGroup[]> {
-                new IFileManagerGroup[]{
+            var categories = new List<IFileManager[]> {
+                new IFileManager[]{
                     AvfxManager,
                     TextureManager
                 },
-                new IFileManagerGroup[]{
+                new IFileManager[]{
                     TmbManager,
                     PapManager,
                 },
-                new IFileManagerGroup[]{
+                new IFileManager[]{
                     ScdManager
                 },
-                new IFileManagerGroup[]{
+                new IFileManager[]{
                     UldManager
                 },
-                new IFileManagerGroup[]{
+                new IFileManager[]{
                     SklbManager,
                     SkpManager,
                     PhybManager,
@@ -131,7 +131,7 @@ namespace VfxEditor {
                     KdbManager,
                     PbdManager,
                 },
-                new IFileManagerGroup[]{
+                new IFileManager[]{
                     MdlManager,
                     MtrlManager,
                     ShpkManager,
@@ -155,7 +155,7 @@ namespace VfxEditor {
                         }
                     }
 
-                    using var disabled = ImRaii.Disabled( manager == currentGroup );
+                    using var disabled = ImRaii.Disabled( manager == currentManager );
                     if( ImGui.MenuItem( manager.GetName() ) ) manager.Show();
 
                     managerIdx++;
@@ -173,7 +173,7 @@ namespace VfxEditor {
         }
 
         public static void AddDefaultDocuments() {
-            foreach( var group in Groups ) group.AddDefaultDocument();
+            foreach( var manager in Managers ) manager.AddDefaultDocument();
         }
     }
 }

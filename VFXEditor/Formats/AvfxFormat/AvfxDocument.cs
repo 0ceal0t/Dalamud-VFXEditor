@@ -20,7 +20,7 @@ namespace VfxEditor.Formats.AvfxFormat {
 
         private bool SpawnDisabled => File == null;
 
-        public AvfxDocument( AvfxManager manager, string writeLocation ) : base( manager, writeLocation ) { }
+        public AvfxDocument( AvfxManagerWindow window, string writeLocation ) : base( window, writeLocation ) { }
 
         public override void CheckKeybinds() {
             base.CheckKeybinds();

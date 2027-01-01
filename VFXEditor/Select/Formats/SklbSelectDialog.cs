@@ -4,7 +4,7 @@ using VfxEditor.Select.Tabs.Skeleton;
 
 namespace VfxEditor.Select.Formats {
     public class SklbSelectDialog : SelectDialog {
-        public SklbSelectDialog( string id, SklbManager manager, bool isSourceDialog ) : base( id, "sklb", manager, isSourceDialog ) {
+        public SklbSelectDialog( string id, SklbManagerWindow window, bool isSourceDialog ) : base( id, "sklb", window, isSourceDialog ) {
             GameTabs.AddRange( [
                 new SkeletonTabArmor( this, "Armor", "skl", "sklb" ),
                 new SkeletonTabWeapon( this, "Weapon", "skl", "sklb" ),

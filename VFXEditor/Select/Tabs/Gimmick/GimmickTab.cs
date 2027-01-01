@@ -4,7 +4,7 @@ using System.Linq;
 using VfxEditor.Select.Base;
 
 namespace VfxEditor.Select.Tabs.Gimmick {
-    public class GimmickTab : SelectTab<GimmickRow, ParsedPaths> {
+    public class GimmickTab : SelectItemTab<GimmickRow, ParsedPaths> {
         public GimmickTab( SelectDialog dialog, string name ) : base( dialog, name, "Gimmick" ) { }
 
         // ===== LOADING =====

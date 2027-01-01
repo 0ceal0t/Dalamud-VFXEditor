@@ -6,7 +6,7 @@ using VfxEditor.Select;
 using VfxEditor.Utils;
 
 namespace VfxEditor.FileManager.Interfaces {
-    public interface IFileManagerGroup {
+    public interface IFileManager {
         public bool GetReplacePath( string gamePath, out string replacePath );
 
         public bool FileExists( string path );
@@ -29,10 +29,10 @@ namespace VfxEditor.FileManager.Interfaces {
 
         public bool AnyWindowsOpen();
 
-        public static bool FileExist( IFileManagerGroup manager, string path ) =>
+        public static bool FileExist( IFileManager manager, string path ) =>
             Dalamud.GameFileExists( path ) || Plugin.PenumbraIpc.PenumbraFileExists( path, out var _ ) || manager.GetReplacePath( path, out var _ );
 
-        public static bool GetReplacePath( IFileManagerGroup manager, string path, out string replacePath ) {
+        public static bool GetReplacePath( IFileManager manager, string path, out string replacePath ) {
             replacePath = null;
             foreach( var document in manager.GetDocuments() ) {
                 if( document.GetReplacePath( path, out var documentReplacePath ) ) {

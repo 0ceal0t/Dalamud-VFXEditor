@@ -16,7 +16,7 @@ using VfxEditor.Ui.Export;
 using VfxEditor.Utils;
 
 namespace VfxEditor.Formats.TextureFormat {
-    public class TextureManager : DalamudWindow, IFileManagerGroup, IFileManagerSelect {
+    public class TextureManager : DalamudWindow, IFileManager, ISelectDialogOwner {
         private static readonly string WORKSPACE_KEY = "Tex";
 
         private int TEX_ID = 0;
@@ -137,9 +137,9 @@ namespace VfxEditor.Formats.TextureFormat {
             }
         }
 
-        public bool FileExists( string path ) => IFileManagerGroup.FileExist( this, path );
+        public bool FileExists( string path ) => IFileManager.FileExist( this, path );
 
-        public bool GetReplacePath( string path, out string replacePath ) => IFileManagerGroup.GetReplacePath( this, path, out replacePath );
+        public bool GetReplacePath( string path, out string replacePath ) => IFileManager.GetReplacePath( this, path, out replacePath );
 
         // Not already converted, file exists and can be converted, not already replaced
         public bool CanConvertToCustom( string path ) =>

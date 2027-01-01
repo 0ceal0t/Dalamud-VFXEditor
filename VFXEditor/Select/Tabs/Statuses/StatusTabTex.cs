@@ -4,7 +4,7 @@ using System.Linq;
 using VfxEditor.Select.Base;
 
 namespace VfxEditor.Select.Tabs.Statuses {
-    public class StatusTabTex : SelectTab<StatusRow> {
+    public class StatusTabTex : SelectItemTab<StatusRow> {
         public StatusTabTex( SelectDialog dialog, string name ) : base( dialog, name, "Status-Tex" ) { }
 
         // ===== LOADING =====

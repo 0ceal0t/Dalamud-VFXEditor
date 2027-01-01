@@ -6,7 +6,7 @@ using System.Linq;
 using VfxEditor.Select.Base;
 
 namespace VfxEditor.Select.Tabs.JournalCutscene {
-    public class JournalCutsceneTab : SelectTab<JournalCutsceneRow, List<ParsedPaths>> {
+    public class JournalCutsceneTab : SelectItemTab<JournalCutsceneRow, List<ParsedPaths>> {
         public JournalCutsceneTab( SelectDialog dialog, string name ) : base( dialog, name, "JournalCutscene" ) { }
 
         // ===== LOADING =====

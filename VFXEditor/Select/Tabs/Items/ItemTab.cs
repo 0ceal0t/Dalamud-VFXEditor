@@ -11,7 +11,7 @@ namespace VfxEditor.Select.Tabs.Items {
         Glasses = 0x10
     }
 
-    public abstract class ItemTab<T> : SelectTab<ItemRow, T> where T : class {
+    public abstract class ItemTab<T> : SelectItemTab<ItemRow, T> where T : class {
         private readonly ItemTabFilter Filter;
 
         public ItemTab( SelectDialog dialog, string name, string stateId, ItemTabFilter filter ) : base( dialog, name, stateId ) {

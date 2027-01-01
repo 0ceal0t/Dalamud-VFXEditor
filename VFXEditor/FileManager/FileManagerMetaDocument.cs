@@ -2,8 +2,8 @@ using VfxEditor.FileManager.Interfaces;
 using VfxEditor.Utils;
 
 namespace VfxEditor.FileManager {
-    public abstract class FileManagerMetaDocument<R> : FileManagerDocument<R> where R : FileManagerFile, IWorkspaceItemFile {
-        protected FileManagerMetaDocument( FileManagerBase manager, string writeLocation ) : base( manager, writeLocation ) { }
+    public abstract class FileManagerMetaDocument<TFile> : FileManagerDocument<TFile> where TFile : FileManagerFile, IWorkspaceItemFile {
+        protected FileManagerMetaDocument( FileManagerWindowBase window, string writeLocation ) : base( window, writeLocation ) { }
 
         public override void LoadWorkspace( WorkspaceMetaDocument meta, string localPath ) {
             base.LoadWorkspace( meta, localPath );

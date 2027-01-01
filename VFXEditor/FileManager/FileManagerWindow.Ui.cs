@@ -8,11 +8,11 @@ using VfxEditor.Data.Copy;
 using VfxEditor.Utils;
 
 namespace VfxEditor.FileManager {
-    public abstract partial class FileManager<D, F> : FileManagerBase where D : FileManagerDocument<F> where F : FileManagerFile {
+    public abstract partial class FileManagerWindow<TDocument, TFile> : FileManagerWindowBase where TDocument : FileManagerDocument<TFile> where TFile : FileManagerFile {
         protected virtual void DrawEditMenuItems() { }
 
         public override void DrawBody() {
-            if( ImGui.IsWindowFocused( ImGuiFocusedFlags.RootAndChildWindows ) ) Group.SetLastFocusedManager( this );
+            if( ImGui.IsWindowFocused( ImGuiFocusedFlags.RootAndChildWindows ) ) Manager.SetLastFocusedWindow( this );
 
             using var copy = new CopyRaii( Copy );
             using var command = new CommandRaii( ActiveFile?.Command );
@@ -50,7 +50,7 @@ namespace VfxEditor.FileManager {
             var menu = ImGui.BeginMenuBar();
             if( !menu ) return;
 
-            Plugin.DrawFileMenu( this, Group );
+            Plugin.DrawFileMenu( this, Manager );
 
             if( ImGui.BeginMenu( "Edit" ) ) {
                 CopyManager.Draw();
@@ -61,7 +61,7 @@ namespace VfxEditor.FileManager {
             if( !Plugin.Configuration.ShowTabBar && ImGui.MenuItem( "Documents" ) ) DocumentWindow.Show();
 
             ImGui.Separator();
-            Plugin.DrawManagersMenu( Group );
+            Plugin.DrawManagersMenu( Manager );
 
             ImGui.EndMenuBar();
         }
@@ -99,7 +99,7 @@ namespace VfxEditor.FileManager {
 
                     if( ImGui.BeginTabItem( $"{document.DisplayName}###Tab{idx}", ref open, flags ) ) ImGui.EndTabItem();
 
-                    if( Group.DrawDragDrop( this, document, document.DisplayName ) ) break;
+                    if( Manager.DrawDragDrop( this, document, document.DisplayName ) ) break;
                     if( !open ) ImGui.OpenPopup( "DeletePopup" );
 
                     if( ImGui.IsItemClicked( ImGuiMouseButton.Left ) && open ) SelectDocument( document );
@@ -109,7 +109,7 @@ namespace VfxEditor.FileManager {
                     using( var popup = ImRaii.Popup( "ContextPopup" ) ) {
                         if( popup ) {
                             if( ImGui.Selectable( "New Window" ) ) {
-                                Group.ToNewWindow( this, document );
+                                Manager.ToNewWindow( this, document );
                                 break;
                             }
                             document.DrawRename();
@@ -126,7 +126,7 @@ namespace VfxEditor.FileManager {
                 }
 
                 if( ImGui.TabItemButton( "+", ImGuiTabItemFlags.Trailing | ImGuiTabItemFlags.NoReorder | ImGuiTabItemFlags.NoTooltip ) ) AddDocument();
-                if( Documents.Count == 0 ) Group.DrawDragDrop( this, null, null ); // in case the window has no documents
+                if( Documents.Count == 0 ) Manager.DrawDragDrop( this, null, null ); // in case the window has no documents
             }
 
             ImGui.SameLine();

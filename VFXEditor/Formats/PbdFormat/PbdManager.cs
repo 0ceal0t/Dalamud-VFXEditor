@@ -1,13 +1,9 @@
 using VfxEditor.FileManager;
-using VfxEditor.Select;
-using VfxEditor.Select.Formats;
 
 namespace VfxEditor.Formats.PbdFormat {
-    public class PbdManager : FileManager<PbdDocument, PbdFile> {
-        public PbdManager( PbdManagerGroup group ) : base( group ) { }
+    public class PbdManager : FileManager<PbdManagerWindow, PbdDocument, PbdFile> {
+        public PbdManager() : base( "Pbd Editor", "Pbd" ) { }
 
-        protected override PbdDocument GetNewDocument() => new( this, NewWriteLocation );
-
-        protected override SelectDialog CreateSelectDialog( string title, bool isSource ) => new PbdSelectDialog( title, this, isSource );
+        protected override PbdManagerWindow GetNewWindow() => new( this );
     }
 }

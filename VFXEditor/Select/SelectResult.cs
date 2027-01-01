@@ -48,6 +48,6 @@ namespace VfxEditor.Select {
         [JsonIgnore]
         public string ShortName => string.IsNullOrEmpty( Name ) ? DisplayString.Split( "]" )[^1] : Name;
 
-        public bool CompareTo( SelectResult other ) => Type == other.Type && DisplayString == other.DisplayString && Path == other.Path;
+        public bool IsSameAs( SelectResult other ) => Type == other.Type && DisplayString == other.DisplayString && Path == other.Path;
     }
 }

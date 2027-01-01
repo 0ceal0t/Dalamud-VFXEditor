@@ -4,7 +4,7 @@ using VfxEditor.Select.Base;
 using VfxEditor.Select.Tabs.Items;
 
 namespace VfxEditor.Select.Tabs.Skeleton {
-    public class SkeletonTabWeapon : SelectTab<ItemRowWeapon, List<SelectPath>> {
+    public class SkeletonTabWeapon : SelectItemTab<ItemRowWeapon, List<SelectPath>> {
         private readonly string Prefix;
         private readonly string Extension;
 

@@ -4,7 +4,7 @@ using System.Linq;
 using VfxEditor.Select.Base;
 
 namespace VfxEditor.Select.Tabs.Actions {
-    public class ActionTabPap : SelectTab<ActionRowPap, List<SelectPathGroup>> {
+    public class ActionTabPap : SelectItemTab<ActionRowPap, List<SelectPathGroup>> {
         private readonly bool NonPlayer;
 
         public ActionTabPap( SelectDialog dialog, string name, bool nonPlayer = false ) : base( dialog, name, nonPlayer ? "Action-Pap-NonPlayer" : "Action-Pap" ) {

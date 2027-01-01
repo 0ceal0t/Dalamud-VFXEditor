@@ -21,8 +21,8 @@ namespace VfxEditor.Interop.Penumbra {
         private static Dictionary<string, string> ActiveFiles = [];
 
         private static IEnumerable<(IFileDocument Document, string GamePath, string LocalPath)> GetActiveDocuments() {
-            foreach( var group in Plugin.Groups.Where( x => x != null ) ) {
-                foreach( var document in group.GetDocuments() ) {
+            foreach( var manager in Plugin.Managers.Where( x => x != null ) ) {
+                foreach( var document in manager.GetDocuments() ) {
                     if( document.GetActiveReplacement( out var gamePath, out var localPath ) ) yield return (document, gamePath, localPath);
                     if( document.GetPreviewReplacement( out var previewPath, out var previewLocalPath ) ) yield return (document, previewPath, previewLocalPath);
                 }

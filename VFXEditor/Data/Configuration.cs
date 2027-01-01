@@ -229,7 +229,7 @@ namespace VfxEditor.Data {
 
         public void AddRecent( List<SelectResult> recentList, SelectResult result ) {
             if( result == null ) return;
-            recentList.RemoveAll( result.CompareTo );
+            recentList.RemoveAll( result.IsSameAs );
 
             recentList.Add( result );
             if( recentList.Count > SaveRecentLimit ) recentList.RemoveRange( 0, recentList.Count - SaveRecentLimit );

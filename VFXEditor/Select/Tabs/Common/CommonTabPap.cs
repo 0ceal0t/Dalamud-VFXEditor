@@ -3,7 +3,7 @@ using System.Linq;
 using VfxEditor.Select.Base;
 
 namespace VfxEditor.Select.Tabs.Common {
-    public class CommonTabPap : SelectTab<CommonRow> {
+    public class CommonTabPap : SelectItemTab<CommonRow> {
         public CommonTabPap( SelectDialog dialog, string name ) : base( dialog, name, "Common-Pap" ) { }
 
         // ===== LOADING =====

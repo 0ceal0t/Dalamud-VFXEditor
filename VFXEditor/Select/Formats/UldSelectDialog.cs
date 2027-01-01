@@ -3,7 +3,7 @@ using VfxEditor.Select.Tabs.Common;
 
 namespace VfxEditor.Select.Formats {
     public class UldSelectDialog : SelectDialog {
-        public UldSelectDialog( string id, UldManager manager, bool isSourceDialog ) : base( id, "uld", manager, isSourceDialog ) {
+        public UldSelectDialog( string id, UldManagerWindow window, bool isSourceDialog ) : base( id, "uld", window, isSourceDialog ) {
             GameTabs.AddRange( [
                 new CommonTabUld( this, "Common" ),
             ] );

@@ -279,7 +279,7 @@ namespace VfxEditor.Ui.Export {
             meta["penumbra"] = JsonConvert.SerializeObject( data );
         }
 
-        public void WorkspaceImport( JObject meta, Dictionary<IFileManagerGroup, int> offsets ) {
+        public void WorkspaceImport( JObject meta, Dictionary<IFileManager, int> offsets ) {
             if( !meta.ContainsKey( "penumbra" ) ) return;
             var data = JsonConvert.DeserializeObject<PenumbraWorkspace>( meta["penumbra"].ToString() );
             if( data?.Meta == null ) return;

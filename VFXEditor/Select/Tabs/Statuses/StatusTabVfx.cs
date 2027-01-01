@@ -5,7 +5,7 @@ using VfxEditor.Select.Base;
 using VfxEditor.Utils;
 
 namespace VfxEditor.Select.Tabs.Statuses {
-    public class StatusTabVfx : SelectTab<StatusRow> {
+    public class StatusTabVfx : SelectItemTab<StatusRow> {
         public StatusTabVfx( SelectDialog dialog, string name ) : base( dialog, name, "Status-Vfx" ) { }
 
         // ===== LOADING =====

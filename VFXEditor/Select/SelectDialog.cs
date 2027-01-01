@@ -18,7 +18,7 @@ namespace VfxEditor.Select {
     public abstract partial class SelectDialog : DalamudWindow {
         public static readonly List<string> LoggedFiles = [];
 
-        public readonly IFileManagerSelect Manager;
+        public readonly ISelectDialogOwner Owner;
 
         public readonly List<string> Extensions;
 
@@ -42,27 +42,27 @@ namespace VfxEditor.Select {
         private string LocalPathInput = "";
         private string LoggedFilesSearch = "";
 
-        public SelectDialog( string name, string extension, FileManagerBase manager, bool isSource ) :
-            this( name, extension, manager, isSource,
-               isSource ? ( ( SelectResult result ) => manager.SetSource( result ) ) : ( ( SelectResult result ) => manager.SetReplace( result ) ),
-               isSource ? manager.OpenAsNewDocumentAndShow : null
+        public SelectDialog( string name, string extension, FileManagerWindowBase window, bool isSource ) :
+            this( name, extension, window, isSource,
+               isSource ? ( ( SelectResult result ) => window.SetSource( result ) ) : ( ( SelectResult result ) => window.SetReplace( result ) ),
+               isSource ? window.OpenAsNewDocumentAndShow : null
             ) { }
 
-        public SelectDialog( string name, string extensions, IFileManagerSelect manager, bool isSource,
+        public SelectDialog( string name, string extensions, ISelectDialogOwner owner, bool isSource,
             Action<SelectResult> action,
             Action<SelectResult> onAddAction = null ) :
-            base( $"{name}##{manager.GetWindowId()}", false, new( 800, 500 ), manager.GetWindowSystem() ) {
+            base( $"{name}##{owner.GetWindowId()}", false, new( 800, 500 ), owner.GetWindowSystem() ) {
 
-            Manager = manager;
+            Owner = owner;
             Extensions = [.. extensions.Split( '|' )];
 
-            FavoritedItems = manager.GetConfig().FavoritedItems;
+            FavoritedItems = owner.GetConfig().FavoritedItems;
 
             IsSource = isSource;
             Action = action;
             OnAddAction = onAddAction;
 
-            RecentTab = new( this, "Recent", manager.GetConfig().RecentItems );
+            RecentTab = new( this, "Recent", owner.GetConfig().RecentItems );
             FavoritesTab = new( this, "Favorites", FavoritedItems );
             PenumbraTab = new( this );
         }
@@ -83,13 +83,13 @@ namespace VfxEditor.Select {
         public virtual void PlayPopupItems( string path ) { }
 
         public override void DrawBody() {
-            using var _ = ImRaii.PushId( $"{Manager.GetId()}/{WindowName}" );
+            using var _ = ImRaii.PushId( $"{Owner.GetId()}/{WindowName}" );
 
             using var tabBar = ImRaii.TabBar( "Tabs", ImGuiTabBarFlags.NoCloseWithMiddleMouseButton );
             if( !tabBar ) return;
 
             DrawGameTabs();
-            DrawPaths();
+            DrawPathsTab();
             PenumbraTab.Draw();
             RecentTab.Draw();
             FavoritesTab.Draw();
@@ -136,7 +136,7 @@ namespace VfxEditor.Select {
         private static bool IsFavorite( SelectResult result, List<SelectFavoriteItem> items ) {
             foreach( var item in items ) {
                 if( !item.IsFolder ) {
-                    if( result.CompareTo( item.Result ) ) {
+                    if( result.IsSameAs( item.Result ) ) {
                         return true; // found it
                     }
                 }
@@ -163,7 +163,7 @@ namespace VfxEditor.Select {
         private static bool RemoveFavorite( SelectResult result, List<SelectFavoriteItem> items ) {
             foreach( var item in items ) {
                 if( !item.IsFolder ) {
-                    if( result.CompareTo( item.Result ) ) {
+                    if( result.IsSameAs( item.Result ) ) {
                         items.Remove( item ); // successfully removed
                         return true;
                     }

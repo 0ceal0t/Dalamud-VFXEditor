@@ -8,8 +8,8 @@ using VfxEditor.Ui.Export;
 using VfxEditor.Utils;
 
 namespace VfxEditor.FileManager {
-    public abstract partial class FileManagerDocument<R> : IFileDocument where R : FileManagerFile {
-        public R File { get; protected set; }
+    public abstract partial class FileManagerDocument<TFile> : IFileDocument where TFile : FileManagerFile {
+        public TFile File { get; protected set; }
         protected VerifiedStatus Verified => File == null ? VerifiedStatus.UNKNOWN : File.Verified;
         public bool Unsaved => File != null && File.Unsaved;
         public bool LocalSource => Source != null && Source.Type == SelectResultType.Local;
@@ -30,21 +30,21 @@ namespace VfxEditor.FileManager {
 
         public string WriteLocation { get; protected set; }
 
-        public string Id => Manager.FormatName;
-        public string Extension => Manager.Extension;
+        public string Id => Window.FormatName;
+        public string Extension => Window.Extension;
 
-        protected FileManagerBase Manager { get; private set; }
+        protected FileManagerWindowBase Window { get; private set; }
 
         protected DateTime LastUpdate = DateTime.Now;
 
-        public FileManagerDocument( FileManagerBase manager, string writeLocation ) {
-            Manager = manager;
+        public FileManagerDocument( FileManagerWindowBase window, string writeLocation ) {
+            Window = window;
             WriteLocation = writeLocation;
         }
 
         // For when a document is moved to a different window
-        public void SetManager( FileManagerBase manager ) {
-            Manager = manager;
+        public void SetWindow( FileManagerWindowBase window ) {
+            Window = window;
         }
 
         public bool GetActiveReplacement( out string gamePath, out string localPath ) {
@@ -69,7 +69,7 @@ namespace VfxEditor.FileManager {
             return !string.IsNullOrEmpty( replacePath );
         }
 
-        protected abstract R FileFromReader( BinaryReader reader, string sourcePath, bool verify );
+        protected abstract TFile FileFromReader( BinaryReader reader, string sourcePath, bool verify );
 
         private static void LoadError( string message ) {
             Dalamud.Error( message );
@@ -100,7 +100,7 @@ namespace VfxEditor.FileManager {
             }
         }
 
-        private void SwapFile( R newFile ) {
+        private void SwapFile( TFile newFile ) {
             var oldFile = File;
             File = newFile;
             oldFile?.Dispose();
@@ -138,7 +138,7 @@ namespace VfxEditor.FileManager {
             AddRecent( result );
         }
 
-        private void AddRecent( SelectResult result ) => Plugin.Configuration.AddRecent( Manager.Configuration.RecentItems, result );
+        private void AddRecent( SelectResult result ) => Plugin.Configuration.AddRecent( Window.Configuration.RecentItems, result );
 
         protected virtual void RemoveReplace() {
             Replace = null;
@@ -163,7 +163,7 @@ namespace VfxEditor.FileManager {
 
             File?.Update();
 
-            var newWriteLocation = Manager.NewWriteLocation;
+            var newWriteLocation = Window.NewWriteLocation;
             WriteFile( newWriteLocation );
             WriteLocation = newWriteLocation;
 

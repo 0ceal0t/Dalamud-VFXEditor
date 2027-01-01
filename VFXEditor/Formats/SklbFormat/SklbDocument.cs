@@ -5,7 +5,7 @@ using VfxEditor.FileManager;
 
 namespace VfxEditor.Formats.SklbFormat {
     public partial class SklbDocument : FileManagerHavokDocument<SklbFile> {
-        public SklbDocument( SklbManager manager, string writeLocation ) : base( manager, writeLocation ) { }
+        public SklbDocument( SklbManagerWindow window, string writeLocation ) : base( window, writeLocation ) { }
 
         protected override SklbFile FileFromReader( BinaryReader reader, string sourcePath, bool verify ) => new( reader, HkxTemp, Plugin.State != WorkspaceState.Loading, verify );
 

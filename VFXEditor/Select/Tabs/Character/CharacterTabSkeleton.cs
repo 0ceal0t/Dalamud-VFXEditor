@@ -11,7 +11,7 @@ namespace VfxEditor.Select.Tabs.Character {
         public List<SelectPath> HairPaths;
     }
 
-    public class CharacterTabSkeleton : SelectTab<CharacterRow, SelectedSkeleton> {
+    public class CharacterTabSkeleton : SelectItemTab<CharacterRow, SelectedSkeleton> {
         private readonly string Prefix;
         private readonly string Extension;
         private readonly bool HairFace;

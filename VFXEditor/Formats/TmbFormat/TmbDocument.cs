@@ -23,7 +23,7 @@ namespace VfxEditor.Formats.TmbFormat {
         }
         private bool AnimationDisabled => string.IsNullOrEmpty( ReplacePath ) || AnimationId == 0;
 
-        public TmbDocument( TmbManager manager, string writeLocation ) : base( manager, writeLocation ) { }
+        public TmbDocument( TmbManagerWindow window, string writeLocation ) : base( window, writeLocation ) { }
 
         protected override TmbFile FileFromReader( BinaryReader reader, string sourcePath, bool verify ) => new( reader, verify );
 

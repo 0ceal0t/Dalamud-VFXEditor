@@ -1,13 +1,9 @@
 using VfxEditor.FileManager;
-using VfxEditor.Select;
-using VfxEditor.Select.Formats;
 
 namespace VfxEditor.Formats.AtchFormat {
-    public unsafe class AtchManager : FileManager<AtchDocument, AtchFile> {
-        public AtchManager( AtchManagerGroup group ) : base( group ) { }
+    public class AtchManager : FileManager<AtchManagerWindow, AtchDocument, AtchFile> {
+        public AtchManager() : base( "Atch Editor", "Atch" ) { }
 
-        protected override AtchDocument GetNewDocument() => new( this, NewWriteLocation );
-
-        protected override SelectDialog CreateSelectDialog( string title, bool isSource ) => new AtchSelectDialog( title, this, isSource );
+        protected override AtchManagerWindow GetNewWindow() => new( this );
     }
 }

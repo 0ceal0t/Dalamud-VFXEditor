@@ -1,8 +1,8 @@
 namespace VfxEditor.FileManager {
-    public abstract class FileManagerHavokDocument<R> : FileManagerDocument<R> where R : FileManagerFile {
+    public abstract class FileManagerHavokDocument<TFile> : FileManagerDocument<TFile> where TFile : FileManagerFile {
         protected string HkxTemp => WriteLocation.Replace( $".{Extension}", "_temp.hkx" );
 
-        protected FileManagerHavokDocument( FileManagerBase manager, string writeLocation ) : base( manager, writeLocation ) { }
+        protected FileManagerHavokDocument( FileManagerWindowBase window, string writeLocation ) : base( window, writeLocation ) { }
 
         public override void Dispose() {
             base.Dispose();

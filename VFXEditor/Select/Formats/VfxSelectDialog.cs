@@ -20,7 +20,7 @@ using VfxEditor.Utils;
 
 namespace VfxEditor.Select.Formats {
     public class VfxSelectDialog : SelectDialog {
-        public VfxSelectDialog( string id, AvfxManager manager, bool isSourceDialog ) : base( id, "avfx", manager, isSourceDialog ) {
+        public VfxSelectDialog( string id, AvfxManagerWindow window, bool isSourceDialog ) : base( id, "avfx", window, isSourceDialog ) {
             GameTabs.AddRange( [
                 new ItemTabVfx( this, "Item" ),
                 new ItemTabVfxAccessory( this, "Accessory"),

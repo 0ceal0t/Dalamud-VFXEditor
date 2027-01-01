@@ -7,19 +7,19 @@ using VfxEditor.Ui;
 using VfxEditor.Utils;
 
 namespace VfxEditor.FileManager {
-    public class FileManagerDocumentWindow<T, R> : DalamudWindow where T : FileManagerDocument<R> where R : FileManagerFile {
-        private T DraggingItem;
-        private readonly FileManager<T, R> Manager;
+    public class DocumentListWindow<TDocument, TFile> : DalamudWindow where TDocument : FileManagerDocument<TFile> where TFile : FileManagerFile {
+        private TDocument DraggingItem;
+        private readonly FileManagerWindow<TDocument, TFile> Window;
         private static bool ShowSourceColumn => Plugin.Configuration.DocumentPopoutShowSource;
 
-        public FileManagerDocumentWindow( string name, FileManager<T, R> manager ) : base( $"{name} [DOCUMENTS]##{manager.WindowId}", false, new( 600, 400 ), manager.WindowSystem ) {
-            Manager = manager;
+        public DocumentListWindow( string name, FileManagerWindow<TDocument, TFile> window ) : base( $"{name} [DOCUMENTS]##{window.WindowId}", false, new( 600, 400 ), window.WindowSystem ) {
+            Window = window;
         }
 
         public override void DrawBody() {
             using var _ = ImRaii.PushId( "Documents" );
 
-            if( UiUtils.IconButton( FontAwesomeIcon.Plus, "New" ) ) Manager.AddDocument();
+            if( UiUtils.IconButton( FontAwesomeIcon.Plus, "New" ) ) Window.AddDocument();
 
             ImGui.SameLine();
             if( ImGui.Checkbox( "Show source column", ref Plugin.Configuration.DocumentPopoutShowSource ) ) Plugin.Configuration.Save();
@@ -33,13 +33,13 @@ namespace VfxEditor.FileManager {
             if( ShowSourceColumn ) ImGui.TableSetupColumn( "##Column2", ImGuiTableColumnFlags.WidthStretch );
             ImGui.TableSetupColumn( "##Column3", ImGuiTableColumnFlags.WidthFixed, 25 );
 
-            foreach( var (document, idx) in Manager.Documents.WithIndex() ) {
+            foreach( var (document, idx) in Window.Documents.WithIndex() ) {
                 using var __ = ImRaii.PushId( idx );
 
                 ImGui.TableNextRow();
                 ImGui.TableNextColumn();
 
-                var active = document == Manager.ActiveDocument;
+                var active = document == Window.ActiveDocument;
                 using( var color = ImRaii.PushColor( ImGuiCol.Text, UiUtils.YELLOW_ACCENT, active ) ) {
                     ImGui.SetCursorPosX( ImGui.GetCursorPosX() + 10 );
 
@@ -48,7 +48,7 @@ namespace VfxEditor.FileManager {
                         ImGui.TableNextColumn();
                     }
 
-                    if( ImGui.Selectable( document.DisplayName, false, ImGuiSelectableFlags.SpanAllColumns ) ) Manager.SelectDocument( document );
+                    if( ImGui.Selectable( document.DisplayName, false, ImGuiSelectableFlags.SpanAllColumns ) ) Window.SelectDocument( document );
 
                     ImGui.TableNextColumn();
                     if( document.Unsaved ) {
@@ -60,14 +60,14 @@ namespace VfxEditor.FileManager {
                     }
                 }
 
-                if( UiUtils.DrawDragDrop( Manager.Documents, document, document.DisplayName, ref DraggingItem, "DOCUMENTS-WINDOW", false ) ) break;
+                if( UiUtils.DrawDragDrop( Window.Documents, document, document.DisplayName, ref DraggingItem, "DOCUMENTS-WINDOW", false ) ) break;
 
                 if( ImGui.IsItemClicked( ImGuiMouseButton.Right ) ) ImGui.OpenPopup( "DocumentPopup" );
 
                 using var popup = ImRaii.Popup( "DocumentPopup" );
                 if( popup ) {
                     if( UiUtils.IconSelectable( FontAwesomeIcon.Trash, "Delete" ) ) {
-                        Manager.RemoveDocument( document );
+                        Window.RemoveDocument( document );
                         break;
                     }
                     document.DrawRename();

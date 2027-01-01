@@ -44,9 +44,9 @@ namespace VfxEditor.Library.Node {
         }
 
         protected override void DrawImport() {
-            var importDisabled = Plugin.AvfxManager.LastFocusedManager?.ActiveFile == null;
+            var importDisabled = Plugin.AvfxManager.LastFocusedWindow?.ActiveFile == null;
             using var disabled = ImRaii.Disabled( importDisabled );
-            if( UiUtils.IconSelectable( FontAwesomeIcon.Download, "Import" ) && !importDisabled ) Plugin.AvfxManager.LastFocusedManager?.Import( Path );
+            if( UiUtils.IconSelectable( FontAwesomeIcon.Download, "Import" ) && !importDisabled ) Plugin.AvfxManager.LastFocusedWindow?.Import( Path );
         }
 
         protected override void DrawBody() { }

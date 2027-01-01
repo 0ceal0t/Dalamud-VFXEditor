@@ -3,7 +3,7 @@ using VfxEditor.FileManager;
 
 namespace VfxEditor.Formats.KdbFormat {
     public class KdbDocument : FileManagerDocument<KdbFile> {
-        public KdbDocument( KdbManager manager, string writeLocation ) : base( manager, writeLocation ) { }
+        public KdbDocument( KdbManagerWindow window, string writeLocation ) : base( window, writeLocation ) { }
 
         protected override KdbFile FileFromReader( BinaryReader reader, string sourcePath, bool verify ) => new( reader, sourcePath, verify );
     }

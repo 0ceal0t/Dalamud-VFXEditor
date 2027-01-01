@@ -4,7 +4,7 @@ using VfxEditor.Select.Base;
 using VfxEditor.Utils;
 
 namespace VfxEditor.Select.Tabs.Common {
-    public class CommonTabShader : SelectTab<CommonRow> {
+    public class CommonTabShader : SelectItemTab<CommonRow> {
         private readonly string Path;
         private readonly string Extension;
 

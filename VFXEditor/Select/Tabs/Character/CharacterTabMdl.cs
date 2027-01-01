@@ -13,7 +13,7 @@ namespace VfxEditor.Select.Tabs.Character {
         public List<SelectPath> Tails;
     }
 
-    public class CharacterTabMdl : SelectTab<CharacterRow, SelectedMdl> {
+    public class CharacterTabMdl : SelectItemTab<CharacterRow, SelectedMdl> {
         public CharacterTabMdl( SelectDialog dialog, string name ) : base( dialog, name, "Character" ) { }
 
         // ===== LOADING =====

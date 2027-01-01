@@ -1,13 +1,9 @@
 using VfxEditor.FileManager;
-using VfxEditor.Select;
-using VfxEditor.Select.Formats;
 
 namespace VfxEditor.Formats.KdbFormat {
-    public class KdbManager : FileManager<KdbDocument, KdbFile> {
-        public KdbManager( KdbManagerGroup group ) : base( group ) { }
+    public class KdbManager : FileManager<KdbManagerWindow, KdbDocument, KdbFile> {
+        public KdbManager() : base( "Kdb Editor", "Kdb" ) { }
 
-        protected override KdbDocument GetNewDocument() => new( this, NewWriteLocation );
-
-        protected override SelectDialog CreateSelectDialog( string title, bool isSource ) => new KdbSelectDialog( title, this, isSource );
+        protected override KdbManagerWindow GetNewWindow() => new( this );
     }
 }

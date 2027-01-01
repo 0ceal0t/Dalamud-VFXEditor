@@ -81,11 +81,11 @@ namespace VfxEditor {
                 await Task.Run( async () => {
                     await Task.Delay( 100 );
 
-                    foreach( var group in Groups.Where( x => x != null ) ) {
-                        var isOpen = group.AnyWindowsOpen();
-                        group.Reset( false );
-                        group.AddDefaultDocument();
-                        if( isOpen ) group.Show();
+                    foreach( var manager in Managers.Where( x => x != null ) ) {
+                        var isOpen = manager.AnyWindowsOpen();
+                        manager.Reset( false );
+                        manager.AddDefaultDocument();
+                        if( isOpen ) manager.Show();
                     }
 
                     FileBrowserManager.Dispose();
@@ -117,7 +117,7 @@ namespace VfxEditor {
             try {
                 await Task.Run( () => {
                     if( res.Reset ) {
-                        foreach( var manager in Groups.Where( x => x != null ) ) manager.Reset( false );
+                        foreach( var manager in Managers.Where( x => x != null ) ) manager.Reset( false );
                     }
                     foreach( var option in mod.SourceFiles ) {
                         var optionName = option.Key;
@@ -133,7 +133,7 @@ namespace VfxEditor {
                             }
                             var selectedFile = new SelectResult( SelectResultType.Local, gamePath, $"[PEN] {optionName} : {gamePath}", filePath );
                             var replacedFile = new SelectResult( SelectResultType.Local, gamePath, $"{gamePath}", gamePath );
-                            foreach( var manager in Groups.Where( x => x != null ) ) {
+                            foreach( var manager in Managers.Where( x => x != null ) ) {
                                 if( manager.CanImport( gamePath ) ) {
                                     manager.PenumbraImport( selectedFile, replacedFile );
                                     Dalamud.Log( "Imported " + selectedFile.Path );
@@ -213,12 +213,12 @@ namespace VfxEditor {
                 return false;
             }
 
-            var offsets = new Dictionary<IFileManagerGroup, int>(); // Number of documents before import
+            var offsets = new Dictionary<IFileManager, int>(); // Number of documents before import
             var meta = JObject.Parse( File.ReadAllText( metaPath ) );
-            foreach( var group in Groups.Where( x => x != null ) ) {
-                if( reset ) group.Reset( false );
-                offsets[group] = group.GetDocuments().Count();
-                group.WorkspaceImport( meta, loadLocation );
+            foreach( var manager in Managers.Where( x => x != null ) ) {
+                if( reset ) manager.Reset( false );
+                offsets[manager] = manager.GetDocuments().Count();
+                manager.WorkspaceImport( meta, loadLocation );
             }
 
             if( reset ) ExportDialog.Reset();
@@ -233,7 +233,7 @@ namespace VfxEditor {
             if( ImGui.Begin( UiUtils.WindowId( "Loading Workspace..." ), ImGuiWindowFlags.AlwaysAutoResize | ImGuiWindowFlags.NoCollapse | ImGuiWindowFlags.NoDocking ) ) {
                 // Documents are being added on another thread, so the lists can change while counting
                 try {
-                    LoadingCount = WorkspaceFileCount == 0 ? 0 : Groups.Where( x => x != null ).Select( x => x.GetDocuments().Count() ).Sum();
+                    LoadingCount = WorkspaceFileCount == 0 ? 0 : Managers.Where( x => x != null ).Select( x => x.GetDocuments().Count() ).Sum();
                 }
                 catch( InvalidOperationException ) { }
 
@@ -288,7 +288,7 @@ namespace VfxEditor {
 
                     var meta = new Dictionary<string, string>();
                     var windows = new Dictionary<string, WorkspaceWindow[]>();
-                    Groups.ForEach( x => x?.WorkspaceExport( meta, saveLocation, windows ) );
+                    Managers.ForEach( x => x?.WorkspaceExport( meta, saveLocation, windows ) );
                     meta["windows"] = JsonConvert.SerializeObject( new WorkspaceWindowMeta() {
                         Windows = windows
                     } );

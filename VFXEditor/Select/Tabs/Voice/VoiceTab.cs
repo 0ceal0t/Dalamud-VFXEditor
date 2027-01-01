@@ -3,7 +3,7 @@ using System.Linq;
 using VfxEditor.Select.Base;
 
 namespace VfxEditor.Select.Tabs.Voice {
-    public class VoiceTab : SelectTab<VoiceRow, List<string>> {
+    public class VoiceTab : SelectItemTab<VoiceRow, List<string>> {
         private static readonly Dictionary<string, string> Races = new() {
             { "Au Ra", "aur" },
             { "Elezen", "ele" },

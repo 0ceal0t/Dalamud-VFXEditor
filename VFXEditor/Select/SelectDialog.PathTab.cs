@@ -10,7 +10,7 @@ using VfxEditor.Utils;
 
 namespace VfxEditor.Select {
     public partial class SelectDialog {
-        private void DrawPaths() {
+        private void DrawPathsTab() {
             using var _ = ImRaii.PushId( "Paths" );
 
             using var tabItem = ImRaii.TabItem( "Paths" );

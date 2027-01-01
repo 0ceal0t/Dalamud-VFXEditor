@@ -5,7 +5,7 @@ using VfxEditor.Select.Base;
 using VfxEditor.Select.Tabs.Items;
 
 namespace VfxEditor.Select.Tabs.Skeleton {
-    public class SkeletonTabArmor : SelectTab<ItemRowArmor, List<SelectPath>> {
+    public class SkeletonTabArmor : SelectItemTab<ItemRowArmor, List<SelectPath>> {
         private readonly string Prefix;
         private readonly string Extension;
 

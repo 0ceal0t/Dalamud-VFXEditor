@@ -10,7 +10,7 @@ using VfxEditor.Ui.DragDrop;
 using VfxEditor.Utils;
 
 namespace VfxEditor.Select.Favorite {
-    public class SelectFavoriteTab : SelectTabBase {
+    public class SelectFavoriteTab : SelectTableTab {
         protected readonly List<SelectFavoriteItem> Items;
         protected readonly SelectFavoriteItem Root;
 

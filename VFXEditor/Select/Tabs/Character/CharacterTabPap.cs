@@ -21,7 +21,7 @@ namespace VfxEditor.Select.Tabs.Character {
         public List<SelectPathGroup> OrnamentPoses;
     }
 
-    public class CharacterTabPap : SelectTab<CharacterRow, SelectedPap> {
+    public class CharacterTabPap : SelectItemTab<CharacterRow, SelectedPap> {
         public CharacterTabPap( SelectDialog dialog, string name ) : base( dialog, name, "Character" ) { }
 
         // ===== LOADING =====

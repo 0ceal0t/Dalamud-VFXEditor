@@ -1,13 +1,9 @@
 using VfxEditor.FileManager;
-using VfxEditor.Select;
-using VfxEditor.Select.Formats;
 
 namespace VfxEditor.Formats.PapFormat {
-    public class PapManager : FileManager<PapDocument, PapFile> {
-        public PapManager( PapManagerGroup group ) : base( group ) { }
+    public class PapManager : FileManager<PapManagerWindow, PapDocument, PapFile> {
+        public PapManager() : base( "Pap Editor", "Pap" ) { }
 
-        protected override PapDocument GetNewDocument() => new( this, NewWriteLocation );
-
-        protected override SelectDialog CreateSelectDialog( string title, bool isSource ) => new PapSelectDialog( title, this, isSource );
+        protected override PapManagerWindow GetNewWindow() => new( this );
     }
 }

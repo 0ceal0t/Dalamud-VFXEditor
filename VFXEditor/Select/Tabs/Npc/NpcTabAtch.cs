@@ -5,7 +5,7 @@ using System.IO;
 using VfxEditor.Select.Base;
 
 namespace VfxEditor.Select.Tabs.Npc {
-    public class NpcTabAtch : SelectTab<NpcRow> {
+    public class NpcTabAtch : SelectItemTab<NpcRow> {
         public NpcTabAtch( SelectDialog dialog, string name ) : base( dialog, name, "Npc-Atch" ) { }
 
         public override void LoadData() {

@@ -16,7 +16,7 @@ namespace VfxEditor.Select.Tabs.BgmQuest {
         public BgmSituationStruct Situation;
     }
 
-    public class BgmQuestTab : SelectTab<BgmQuestRow, SelectedBgmQuest> {
+    public class BgmQuestTab : SelectItemTab<BgmQuestRow, SelectedBgmQuest> {
         public BgmQuestTab( SelectDialog dialog, string name ) : base( dialog, name, "BgmQuest" ) { }
 
         // ===== LOADING =====

@@ -4,7 +4,7 @@ using VfxEditor.Select.Tabs.Common;
 
 namespace VfxEditor.Select.Formats {
     public class ShpkSelectDialog : SelectDialog {
-        public ShpkSelectDialog( string id, ShpkManager manager, bool isSourceDialog ) : base( id, "shpk", manager, isSourceDialog ) {
+        public ShpkSelectDialog( string id, ShpkManagerWindow window, bool isSourceDialog ) : base( id, "shpk", window, isSourceDialog ) {
             GameTabs.AddRange( [
                 new CommonTabShader( this, "Common", "Shpk-Common", SelectDataUtils.CommonShpkPath, ".shpk" )
             ] );

@@ -5,7 +5,7 @@ using VfxEditor.Interop.Penumbra.Meta;
 
 namespace VfxEditor.Formats.AtchFormat {
     public class AtchDocument : FileManagerDocument<AtchFile> {
-        public AtchDocument( AtchManager manager, string writeLocation ) : base( manager, writeLocation ) { }
+        public AtchDocument( AtchManagerWindow window, string writeLocation ) : base( window, writeLocation ) { }
 
         protected override AtchFile FileFromReader( BinaryReader reader, string sourcePath, bool verify ) => new( reader );
 

@@ -51,12 +51,12 @@ namespace VfxEditor.Ui.Tools.Files {
 
         public void DrawOpen() {
             var extension = Extension;
-            var group = Plugin.Groups.OfType<FileManagerGroupBase>().FirstOrDefault( x => x.Extension == extension );
+            var manager = Plugin.Managers.OfType<FileManagerBase>().FirstOrDefault( x => x.Extension == extension );
 
             using( var font = ImRaii.PushFont( UiBuilder.IconFont ) ) {
-                if( UiUtils.DisabledButton( FontAwesomeIcon.Plus.ToIconString(), group != null, small: true ) ) group.OpenSource( ToSelectResult() );
+                if( UiUtils.DisabledButton( FontAwesomeIcon.Plus.ToIconString(), manager != null, small: true ) ) manager.OpenSource( ToSelectResult() );
             }
-            UiUtils.Tooltip( group == null ? "This file type can't be opened from here" : $"Open in a new [{group.GetId().ToLower()}] document" );
+            UiUtils.Tooltip( manager == null ? "This file type can't be opened from here" : $"Open in a new [{manager.GetId().ToLower()}] document" );
         }
 
         private SelectResult ToSelectResult() => IsLocal ? SelectResult.FromLocal( FilePath ) : SelectResult.FromGamePath( FilePath );

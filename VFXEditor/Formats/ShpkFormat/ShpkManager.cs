@@ -1,13 +1,9 @@
 using VfxEditor.FileManager;
-using VfxEditor.Select;
-using VfxEditor.Select.Formats;
 
 namespace VfxEditor.Formats.ShpkFormat {
-    public unsafe class ShpkManager : FileManager<ShpkDocument, ShpkFile> {
-        public ShpkManager( ShpkManagerGroup group ) : base( group ) { }
+    public class ShpkManager : FileManager<ShpkManagerWindow, ShpkDocument, ShpkFile> {
+        public ShpkManager() : base( "Shpk Editor", "Shpk" ) { }
 
-        protected override ShpkDocument GetNewDocument() => new( this, NewWriteLocation );
-
-        protected override SelectDialog CreateSelectDialog( string title, bool isSource ) => new ShpkSelectDialog( title, this, isSource );
+        protected override ShpkManagerWindow GetNewWindow() => new( this );
     }
 }

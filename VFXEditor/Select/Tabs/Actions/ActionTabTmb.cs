@@ -3,7 +3,7 @@ using System.Linq;
 using VfxEditor.Select.Base;
 
 namespace VfxEditor.Select.Tabs.Actions {
-    public class ActionTabTmb : SelectTab<ActionRow> {
+    public class ActionTabTmb : SelectItemTab<ActionRow> {
         private readonly bool NonPlayer;
 
         public ActionTabTmb( SelectDialog dialog, string name, bool nonPlayer = false ) : base( dialog, name, nonPlayer ? "Action-Tmb-NonPlayer" : "Action-Tmb" ) {

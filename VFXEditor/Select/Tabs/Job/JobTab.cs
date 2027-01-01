@@ -14,7 +14,7 @@ namespace VfxEditor.Select.Tabs.Job {
         public List<SelectPathGroup> AutoAttack;
     }
 
-    public class JobTab : SelectTab<JobRow, SelectedJob> {
+    public class JobTab : SelectItemTab<JobRow, SelectedJob> {
         public JobTab( SelectDialog dialog, string name ) : base( dialog, name, "Job" ) { }
 
         public override void LoadData() {

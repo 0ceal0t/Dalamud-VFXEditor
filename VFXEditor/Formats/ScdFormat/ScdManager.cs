@@ -1,13 +1,15 @@
+using System.IO;
+using VfxEditor.Data;
 using VfxEditor.FileManager;
-using VfxEditor.Select;
-using VfxEditor.Select.Formats;
 
 namespace VfxEditor.Formats.ScdFormat {
-    public class ScdManager : FileManager<ScdDocument, ScdFile> {
-        public ScdManager( ScdManagerGroup group ) : base( group ) { }
+    public class ScdManager : FileManager<ScdManagerWindow, ScdDocument, ScdFile> {
+        public static string ConvertWav => Path.Combine( Plugin.Configuration.WriteLocation, "temp_out.wav" ).Replace( '\\', '/' );
+        public static string ConvertOgg => Path.Combine( Plugin.Configuration.WriteLocation, "temp_out.ogg" ).Replace( '\\', '/' );
+        public static string ConvertHca => Path.Combine( Plugin.Configuration.WriteLocation, "temp_out.hca" ).Replace( '\\', '/' );
 
-        protected override ScdDocument GetNewDocument() => new( this, NewWriteLocation );
+        public ScdManager() : base( "Scd Editor", "Scd" ) { }
 
-        protected override SelectDialog CreateSelectDialog( string title, bool isSource ) => new ScdSelectDialog( title, this, isSource );
+        protected override ScdManagerWindow GetNewWindow() => new( this );
     }
 }

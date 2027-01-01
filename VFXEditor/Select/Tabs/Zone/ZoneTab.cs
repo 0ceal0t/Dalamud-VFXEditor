@@ -3,7 +3,7 @@ using System.Linq;
 using VfxEditor.Select.Base;
 
 namespace VfxEditor.Select.Tabs.Zone {
-    public abstract class ZoneTab<T> : SelectTab<ZoneRow, T> where T : class {
+    public abstract class ZoneTab<T> : SelectItemTab<ZoneRow, T> where T : class {
         public ZoneTab( SelectDialog dialog, string name, string stateId ) : base( dialog, name, stateId ) { }
 
         // ===== LOADING =====

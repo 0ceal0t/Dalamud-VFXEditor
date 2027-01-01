@@ -13,7 +13,7 @@ using VfxEditor.Utils;
 
 namespace VfxEditor.Select.Formats {
     public class TmbSelectDialog : SelectDialog {
-        public TmbSelectDialog( string id, TmbManager manager, bool isSourceDialog ) : base( id, "tmb", manager, isSourceDialog ) {
+        public TmbSelectDialog( string id, TmbManagerWindow window, bool isSourceDialog ) : base( id, "tmb", window, isSourceDialog ) {
             GameTabs.AddRange( [
                 new ActionTabTmb( this, "Action" ),
                 new ActionTabTmb( this, "Non-Player Action", nonPlayer: true ),

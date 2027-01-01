@@ -4,7 +4,7 @@ using VfxEditor.Select.Tabs.Skeleton;
 
 namespace VfxEditor.Select.Formats {
     public class PhybSelectDialog : SelectDialog {
-        public PhybSelectDialog( string id, PhybManager manager, bool isSourceDialog ) : base( id, "phyb", manager, isSourceDialog ) {
+        public PhybSelectDialog( string id, PhybManagerWindow window, bool isSourceDialog ) : base( id, "phyb", window, isSourceDialog ) {
             GameTabs.AddRange( [
                 new SkeletonTabArmor( this, "Armor", "phy", "phyb" ),
                 new SkeletonTabWeapon( this, "Weapon", "phy", "phyb" ),

@@ -4,7 +4,7 @@ using System.Linq;
 using VfxEditor.Select.Base;
 
 namespace VfxEditor.Select.Tabs.Actions {
-    public class ActionTabScd : SelectTab<ActionRow, ParsedPaths> {
+    public class ActionTabScd : SelectItemTab<ActionRow, ParsedPaths> {
         public ActionTabScd( SelectDialog dialog, string name ) : base( dialog, name, "Action-Scd" ) { }
 
         // ===== LOADING =====

@@ -151,15 +151,15 @@ namespace VfxEditor.Formats.ScdFormat.Music.Data {
 
             if( waveReader.WaveFormat.Encoding != WaveFormatEncoding.Pcm ) {
                 using var reader = new MediaFoundationReader( path );
-                WaveFileWriter.CreateWaveFile( ScdManagerGroup.ConvertWav, reader ); // converted to pcm
+                WaveFileWriter.CreateWaveFile( ScdManager.ConvertWav, reader ); // converted to pcm
             }
             else {
-                File.Copy( path, ScdManagerGroup.ConvertWav, true );
+                File.Copy( path, ScdManager.ConvertWav, true );
             }
 
-            ScdUtils.ConvertToHca( ScdManagerGroup.ConvertWav );
-            Dalamud.Log( $"Finished converting to HCA: {ScdManagerGroup.ConvertHca}" );
-            return ImportHca( ScdManagerGroup.ConvertHca, oldEntry );
+            ScdUtils.ConvertToHca( ScdManager.ConvertWav );
+            Dalamud.Log( $"Finished converting to HCA: {ScdManager.ConvertHca}" );
+            return ImportHca( ScdManager.ConvertHca, oldEntry );
         }
 
         public static ScdAudioEntry ImportHca( string path, ScdAudioEntry oldEntry ) {

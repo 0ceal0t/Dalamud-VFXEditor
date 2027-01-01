@@ -3,10 +3,10 @@ using Dalamud.Interface.Utility.Raii;
 using System.Numerics;
 
 namespace VfxEditor.Select.Base {
-    public abstract class SelectTabBase : SelectTab {
+    public abstract class SelectTableTab : SelectTab {
         protected Vector2 DefaultWindowPadding = new();
 
-        public SelectTabBase( SelectDialog dialog, string name ) : base( dialog, name ) { }
+        public SelectTableTab( SelectDialog dialog, string name ) : base( dialog, name ) { }
 
         protected virtual void DrawControls() { }
 

@@ -4,7 +4,7 @@ using VfxEditor.Select.Base;
 using VfxEditor.Select.Tabs.Common;
 
 namespace VfxEditor.Select.Tabs.EventBase {
-    public class EventBaseTab : SelectTab<CommonRow> {
+    public class EventBaseTab : SelectItemTab<CommonRow> {
         public EventBaseTab( SelectDialog dialog, string name ) : base( dialog, name, "EventBase" ) { }
 
         // ===== LOADING =====

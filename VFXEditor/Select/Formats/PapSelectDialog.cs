@@ -13,7 +13,7 @@ using VfxEditor.Select.Tabs.NpcID;
 
 namespace VfxEditor.Select.Formats {
     public class PapSelectDialog : SelectDialog {
-        public PapSelectDialog( string id, PapManager manager, bool isSourceDialog ) : base( id, "pap", manager, isSourceDialog ) {
+        public PapSelectDialog( string id, PapManagerWindow window, bool isSourceDialog ) : base( id, "pap", window, isSourceDialog ) {
             GameTabs.AddRange( [
                 new ItemTabPap( this, "Weapon" ),
                 new ActionTabPap( this, "Action" ),

@@ -3,7 +3,7 @@ using System.Linq;
 using VfxEditor.Select.Base;
 
 namespace VfxEditor.Select.Tabs.Character {
-    public abstract class CharacterTab : SelectTab<CharacterRow> {
+    public abstract class CharacterTab : SelectItemTab<CharacterRow> {
         public CharacterTab( SelectDialog dialog, string name ) : base( dialog, name, "Character" ) { }
 
         public override void LoadData() => Load( Items );

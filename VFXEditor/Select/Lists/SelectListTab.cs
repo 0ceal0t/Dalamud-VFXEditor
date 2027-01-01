@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using VfxEditor.Select.Base;
 
 namespace VfxEditor.Select.Lists {
-    public class SelectListTab : SelectTabBase {
+    public class SelectListTab : SelectTableTab {
         protected readonly List<SelectResult> Items;
 
         public SelectListTab( SelectDialog dialog, string name, List<SelectResult> items ) : base( dialog, name ) {

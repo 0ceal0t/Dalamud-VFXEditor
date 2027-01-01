@@ -5,7 +5,7 @@ using System.Linq;
 using VfxEditor.Select.Base;
 
 namespace VfxEditor.Select.Tabs.Bgm {
-    public class BgmTab : SelectTab<BgmRow> {
+    public class BgmTab : SelectItemTab<BgmRow> {
         public BgmTab( SelectDialog dialog, string name ) : base( dialog, name, "Bgm" ) { }
 
         // ===== LOADING =====

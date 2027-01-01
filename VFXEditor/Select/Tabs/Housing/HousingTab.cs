@@ -3,7 +3,7 @@ using System.Linq;
 using VfxEditor.Select.Base;
 
 namespace VfxEditor.Select.Tabs.Housing {
-    public class HousingTab : SelectTab<HousingRow, ParsedPaths> {
+    public class HousingTab : SelectItemTab<HousingRow, ParsedPaths> {
         public HousingTab( SelectDialog dialog, string name ) : base( dialog, name, "Housing" ) { }
 
         // ===== LOADING =====

@@ -8,17 +8,17 @@ using VfxEditor.Utils;
 
 namespace VfxEditor.Ui.Export.Categories {
     public class ExportDialogCategory {
-        public readonly IFileManagerGroup Group;
+        public readonly IFileManager Manager;
 
         private bool ExportAll = false;
         private readonly Dictionary<IFileDocument, bool> ToExport = [];
 
-        public ExportDialogCategory( IFileManagerGroup group ) {
-            Group = group;
+        public ExportDialogCategory( IFileManager manager ) {
+            Manager = manager;
         }
 
         public void Draw() {
-            var id = Group.GetId();
+            var id = Manager.GetId();
             using var _ = ImRaii.PushId( id );
 
             if( ImGui.Checkbox( "##All", ref ExportAll ) ) {
@@ -27,14 +27,14 @@ namespace VfxEditor.Ui.Export.Categories {
 
             ImGui.SameLine();
             var selectedCount = GetItemsToExport().Count();
-            var totalCount = Group.GetDocuments().Count( x => x.CanExport() );
+            var totalCount = Manager.GetDocuments().Count( x => x.CanExport() );
             using var color = ImRaii.PushColor( ImGuiCol.Text, selectedCount == totalCount ? UiUtils.PARSED_GREEN : UiUtils.YELLOW_ACCENT, selectedCount > 0 );
             if( ImGui.CollapsingHeader( $"{id} [{selectedCount}/{totalCount}]###{id}" ) ) {
                 color.Pop();
 
                 using var indent = ImRaii.PushIndent();
 
-                var items = Group.GetDocuments();
+                var items = Manager.GetDocuments();
                 if( !items.Any() ) return;
 
                 using var table = ImRaii.Table( "##Table", 3, ImGuiTableFlags.RowBg | ImGuiTableFlags.NoSavedSettings );
@@ -72,7 +72,7 @@ namespace VfxEditor.Ui.Export.Categories {
             }
         }
 
-        public IEnumerable<IFileDocument> GetItemsToExport() => Group.GetDocuments().Where( DoExport );
+        public IEnumerable<IFileDocument> GetItemsToExport() => Manager.GetDocuments().Where( DoExport );
 
         public void Reset() => ToExport.Clear();
 
@@ -80,12 +80,12 @@ namespace VfxEditor.Ui.Export.Categories {
 
         private bool DoExport( IFileDocument item ) => item.CanExport() && ( ToExport.TryGetValue( item, out var _checked ) ? _checked : ExportAll );
 
-        public void WorkspaceImport( Dictionary<string, string> files, Dictionary<IFileManagerGroup, int> offsets ) {
-            if( !files.TryGetValue( Group.GetId(), out var data ) ) return;
+        public void WorkspaceImport( Dictionary<string, string> files, Dictionary<IFileManager, int> offsets ) {
+            if( !files.TryGetValue( Manager.GetId(), out var data ) ) return;
             var indexes = JsonConvert.DeserializeObject<int[]>( data );
             if( indexes == null ) return;
-            var documents = Group.GetDocuments().ToList();
-            var offset = offsets.TryGetValue( Group, out var groupOffset ) ? groupOffset : 0;
+            var documents = Manager.GetDocuments().ToList();
+            var offset = offsets.TryGetValue( Manager, out var managerOffset ) ? managerOffset : 0;
             foreach( var index in indexes ) {
                 // Documents whose files failed to load are skipped, so an index may no longer exist
                 var documentIdx = index + offset;
@@ -95,10 +95,10 @@ namespace VfxEditor.Ui.Export.Categories {
 
         public void WorkspaceExport( Dictionary<string, string> files ) {
             var indexes = new List<int>();
-            foreach( var (item, idx) in Group.GetDocuments().WithIndex() ) {
+            foreach( var (item, idx) in Manager.GetDocuments().WithIndex() ) {
                 if( DoExport( item ) ) indexes.Add( idx );
             }
-            files[Group.GetId()] = JsonConvert.SerializeObject( indexes.ToArray() );
+            files[Manager.GetId()] = JsonConvert.SerializeObject( indexes.ToArray() );
         }
     }
 }

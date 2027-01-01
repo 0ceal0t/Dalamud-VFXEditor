@@ -4,7 +4,7 @@ using VfxEditor.FileManager;
 
 namespace VfxEditor.Formats.PapFormat {
     public partial class PapDocument : FileManagerHavokDocument<PapFile> {
-        public PapDocument( PapManager manager, string writeLocation ) : base( manager, writeLocation ) { }
+        public PapDocument( PapManagerWindow window, string writeLocation ) : base( window, writeLocation ) { }
 
         protected override PapFile FileFromReader( BinaryReader reader, string sourcePath, bool verify ) => new( reader, sourcePath, HkxTemp, Plugin.State != WorkspaceState.Loading, verify );
 

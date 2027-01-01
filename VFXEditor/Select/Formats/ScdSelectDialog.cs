@@ -11,7 +11,7 @@ using VfxEditor.Select.Tabs.Zone;
 
 namespace VfxEditor.Select.Formats {
     public class ScdSelectDialog : SelectDialog {
-        public ScdSelectDialog( string id, ScdManager manager, bool isSourceDialog ) : base( id, "scd", manager, isSourceDialog ) {
+        public ScdSelectDialog( string id, ScdManagerWindow window, bool isSourceDialog ) : base( id, "scd", window, isSourceDialog ) {
             GameTabs.AddRange( [
                 new ActionTabScd( this, "Actions" ),
                 new MountTabScd( this, "Mount" ),

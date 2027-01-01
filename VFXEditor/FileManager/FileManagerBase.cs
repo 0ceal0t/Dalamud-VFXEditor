@@ -1,59 +1,72 @@
 using Dalamud.Interface.Windowing;
-using VfxEditor.Data;
-using VfxEditor.Data.Copy;
+using Newtonsoft.Json.Linq;
+using System.Collections.Generic;
 using VfxEditor.FileManager.Interfaces;
 using VfxEditor.Select;
-using VfxEditor.Ui;
+using VfxEditor.Utils;
 
 namespace VfxEditor.FileManager {
-    public abstract class FileManagerBase : DalamudWindow, IFileManagerSelect {
-        public readonly FileManagerGroupBase Group;
-        public string FormatName => Group.FormatName;
-        public string Title => Group.Title;
-        public string Extension => Group.Extension;
-
-        public readonly int WindowId;
-
-        public readonly ManagerConfiguration Configuration;
-
-        public readonly CopyManager Copy = new();
+    public abstract class FileManagerBase : IFileManager {
+        public readonly string FormatName;
+        public readonly string Title;
+        public readonly string Extension;
+        public readonly string WorkspaceKey;
+        public readonly string WorkspacePath;
 
         public readonly WindowSystem WindowSystem = new();
 
-        public abstract string NewWriteLocation { get; }
+        public int WindowId { get; protected set; } = 0;
+        public int NewWindowId => WindowId++;
 
-        public SelectDialog SourceSelect { get; protected set; }
-        public SelectDialog ReplaceSelect { get; protected set; }
+        protected int DocumentId = 0;
+        public int NewDocumentId => DocumentId++;
 
-        // The id (everything after "###") must match what FileManager.DrawBody() later assigns to
-        // WindowName ($"...###{Title}-{WindowId}"), otherwise this window is born under one ImGui
-        // id and permanently switches to a different one the first time it draws - two entirely
-        // separate windows as far as ImGui/its ini persistence are concerned, so anything applied
-        // to the constructor's id (including SetMeta()'s restored size/position) gets abandoned.
-        protected FileManagerBase( FileManagerGroupBase group ) :
-            base( $"{group.Title}###{group.Title}-{group.WindowId}", true, new( 800, 1000 ), group.WindowSystem, isMainWindow: true ) {
-
-            Group = group;
-            WindowId = group.NewWindowId;
-            Configuration = Plugin.Configuration.GetManagerConfig( FormatName );
+        protected FileManagerBase( string title, string formatName, string extension, string workspaceKey, string workspacePath ) {
+            Title = title;
+            Extension = extension;
+            WorkspaceKey = workspaceKey;
+            WorkspacePath = workspacePath;
+            FormatName = formatName;
         }
-
-        public ManagerConfiguration GetConfig() => Configuration;
-
-        public void ShowSource() => SourceSelect.Show();
-
-        public void ShowReplace() => ReplaceSelect.Show();
-
-        public abstract bool SetSource( SelectResult result );
-
-        public abstract void SetReplace( SelectResult result );
-
-        public abstract void OpenAsNewDocumentAndShow( SelectResult result );
 
         public string GetId() => FormatName;
 
-        public WindowSystem GetWindowSystem() => WindowSystem;
+        public string GetName() => FormatName.ToLowerInvariant();
 
-        public int GetWindowId() => WindowId;
+        public bool FileExists( string path ) => IFileManager.FileExist( this, path );
+
+        public bool GetReplacePath( string path, out string replacePath ) => IFileManager.GetReplacePath( this, path, out replacePath );
+
+        public abstract IEnumerable<IFileDocument> GetDocuments();
+
+        public abstract void WorkspaceImport( JObject meta, string loadLocation );
+
+        public abstract void WorkspaceExport( Dictionary<string, string> meta, string saveLocation, Dictionary<string, WorkspaceWindow[]> windows );
+
+        public abstract void Show();
+
+        public abstract void Reset( bool pluginClosing );
+
+        public abstract bool AnyWindowsOpen();
+
+        public abstract bool CanImport( string path );
+
+        public abstract void PenumbraImport( SelectResult selectedFile, SelectResult replacedFile );
+
+        public abstract void SetLastFocusedWindow( FileManagerWindowBase window );
+
+        public abstract void AddDefaultDocument();
+
+        public abstract void OpenSource( SelectResult result );
+
+        public abstract void Draw();
+
+        public abstract void NewWindow();
+
+        public abstract void ToNewWindow( FileManagerWindowBase currentWindow, IFileDocument document );
+
+        public abstract void DrawCloseWindow( FileManagerWindowBase window );
+
+        public abstract bool DrawDragDrop( FileManagerWindowBase window, IFileDocument document, string documentName );
     }
 }

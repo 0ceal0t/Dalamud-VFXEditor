@@ -8,7 +8,7 @@ using VfxEditor.Select;
 using VfxEditor.Utils;
 
 namespace VfxEditor.FileManager {
-    public abstract partial class FileManagerDocument<R> {
+    public abstract partial class FileManagerDocument<TFile> {
         public void Draw() {
             if( Plugin.Configuration.WriteLocationError ) {
                 ImGui.TextWrapped( $"VFXEditor does not have access to {Plugin.Configuration.WriteLocation}. Please go to [File > Settings] and change it, then restart your game" );
@@ -128,11 +128,11 @@ namespace VfxEditor.FileManager {
             }
 
             using( var font = ImRaii.PushFont( UiBuilder.IconFont ) ) {
-                if( ImGui.Button( FontAwesomeIcon.Search.ToIconString() ) ) Manager.ShowSource();
+                if( ImGui.Button( FontAwesomeIcon.Search.ToIconString() ) ) Window.ShowSource();
             }
 
             // A source is only set once it has loaded successfully, so it is always valid
-            if( DrawBar( inputSize, Source == null ? "SELECT A FILE TO USE" : SourceDisplay, ref SourceTextInput, Source, GamePathStatus.Valid, null, Manager.SourceSelect.Focused, out var result ) ) {
+            if( DrawBar( inputSize, Source == null ? "SELECT A FILE TO USE" : SourceDisplay, ref SourceTextInput, Source, GamePathStatus.Valid, null, Window.SourceSelect.Focused, out var result ) ) {
                 SetSource( result );
             }
 
@@ -166,11 +166,11 @@ namespace VfxEditor.FileManager {
             using var style = ImRaii.PushStyle( ImGuiStyleVar.ItemSpacing, new Vector2( 3, 4 ) );
 
             using( var font = ImRaii.PushFont( UiBuilder.IconFont ) ) {
-                if( ImGui.Button( FontAwesomeIcon.Search.ToIconString() ) ) Manager.ShowReplace();
+                if( ImGui.Button( FontAwesomeIcon.Search.ToIconString() ) ) Window.ShowReplace();
             }
 
             var status = GamePathUtils.GetReplaceStatus( Replace, Extension, out var statusMessage );
-            if( DrawBar( inputSize, Replace == null ? "SELECT A FILE TO REPLACE" : ReplaceDisplay, ref ReplaceTextInput, Replace, status, statusMessage, Manager.ReplaceSelect.Focused, out var result ) ) {
+            if( DrawBar( inputSize, Replace == null ? "SELECT A FILE TO REPLACE" : ReplaceDisplay, ref ReplaceTextInput, Replace, status, statusMessage, Window.ReplaceSelect.Focused, out var result ) ) {
                 SetReplace( result );
             }
 

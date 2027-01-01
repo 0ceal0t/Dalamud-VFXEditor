@@ -8,7 +8,7 @@ namespace VfxEditor.Select.Tabs.Instance {
         public BgmSituationStruct Situation;
     }
 
-    public class InstanceTab : SelectTab<InstanceRow, SelectedInstance> {
+    public class InstanceTab : SelectItemTab<InstanceRow, SelectedInstance> {
         public InstanceTab( SelectDialog dialog, string name ) : base( dialog, name, "Instance" ) { }
 
         // ===== LOADING =====

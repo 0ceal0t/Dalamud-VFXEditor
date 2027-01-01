@@ -12,7 +12,7 @@ namespace VfxEditor.Select.Tabs.Orchestrions {
         }
     }
 
-    public class OrchestrionTab : SelectTab<OrchestrionRow, SelectedOrchestrion> {
+    public class OrchestrionTab : SelectItemTab<OrchestrionRow, SelectedOrchestrion> {
         public OrchestrionTab( SelectDialog dialog, string name ) : base( dialog, name, "Orchestrion" ) { }
 
         // ===== LOADING =====

@@ -3,7 +3,7 @@ using System.Linq;
 using VfxEditor.Select.Base;
 
 namespace VfxEditor.Select.Tabs.Emotes {
-    public abstract class EmoteTab<T> : SelectTab<EmoteRow, T> where T : class {
+    public abstract class EmoteTab<T> : SelectItemTab<EmoteRow, T> where T : class {
         public EmoteTab( SelectDialog dialog, string name ) : base( dialog, name, "Emote" ) { }
 
         // ===== LOADING =====

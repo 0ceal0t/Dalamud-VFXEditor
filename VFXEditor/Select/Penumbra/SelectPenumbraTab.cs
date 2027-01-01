@@ -8,7 +8,7 @@ using VfxEditor.Select.Base;
 using VfxEditor.Utils;
 
 namespace VfxEditor.Select.Penumbra {
-    public class SelectPenumbraTab : SelectTab<SelectPenumbraTabItem, PenumbraMod> {
+    public class SelectPenumbraTab : SelectItemTab<SelectPenumbraTabItem, PenumbraMod> {
         public SelectPenumbraTab( SelectDialog dialog ) : base( dialog, "Penumbra", "Penumbra-Shared" ) { }
 
         protected override bool IsDisabled() => !Plugin.PenumbraIpc.PenumbraEnabled;

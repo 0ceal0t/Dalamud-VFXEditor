@@ -4,7 +4,7 @@ using System.Linq;
 using VfxEditor.Select.Base;
 
 namespace VfxEditor.Select.Tabs.Actions {
-    public class ActionTabTex : SelectTab<ActionRow> {
+    public class ActionTabTex : SelectItemTab<ActionRow> {
         public ActionTabTex( SelectDialog dialog, string name ) : base( dialog, name, "Action-Tex" ) { }
 
         // ===== LOADING =====

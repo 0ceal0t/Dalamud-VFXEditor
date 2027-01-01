@@ -16,7 +16,7 @@ namespace VfxEditor.Select.Tabs.Npc {
         }
     }
 
-    public abstract class NpcTabBase<T> : SelectTab<T, List<string>> where T : NpcRowBase {
+    public abstract class NpcTabBase<T> : SelectItemTab<T, List<string>> where T : NpcRowBase {
         // Separate for each type of row, same as the loaded items
         protected static Dictionary<string, NpcFilesStruct> NpcFiles { get; private set; } = [];
 

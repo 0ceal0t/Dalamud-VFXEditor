@@ -3,7 +3,7 @@ using System.Linq;
 using VfxEditor.Select.Base;
 
 namespace VfxEditor.Select.Tabs.Cutscenes {
-    public class CutsceneTab : SelectTab<CutsceneRow, ParsedPaths> {
+    public class CutsceneTab : SelectItemTab<CutsceneRow, ParsedPaths> {
         public CutsceneTab( SelectDialog dialog, string name ) : base( dialog, name, "Cutscene" ) { }
 
         public override void LoadData() {
