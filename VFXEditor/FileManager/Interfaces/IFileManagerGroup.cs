@@ -7,8 +7,6 @@ using VfxEditor.Utils;
 
 namespace VfxEditor.FileManager.Interfaces {
     public interface IFileManagerGroup {
-        public bool DoDebug( string path );
-
         public bool GetReplacePath( string gamePath, out string replacePath );
 
         public bool FileExists( string path );
@@ -23,9 +21,9 @@ namespace VfxEditor.FileManager.Interfaces {
 
         public string GetId();
 
-        public void Show();
+        public void AddDefaultDocument() { }
 
-        public void Draw();
+        public void Show();
 
         public void Reset( bool pluginClosing );
 

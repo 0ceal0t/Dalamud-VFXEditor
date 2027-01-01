@@ -1,16 +1,13 @@
 using VfxEditor.FileManager;
+using VfxEditor.Select;
 using VfxEditor.Select.Formats;
-using VfxEditor.Utils;
 
 namespace VfxEditor.Formats.MdlFormat {
-    public unsafe class MdlManager : FileManager<MdlDocument, MdlFile, WorkspaceMetaBasic> {
-        public MdlManager( MdlManagerGroup group ) : base( group ) {
-            SourceSelect = new MdlSelectDialog( "Mdl Select [LOADED]", this, true );
-            ReplaceSelect = new MdlSelectDialog( "Mdl Select [REPLACED]", this, false );
-        }
+    public unsafe class MdlManager : FileManager<MdlDocument, MdlFile> {
+        public MdlManager( MdlManagerGroup group ) : base( group ) { }
 
         protected override MdlDocument GetNewDocument() => new( this, NewWriteLocation );
 
-        protected override MdlDocument GetWorkspaceDocument( WorkspaceMetaBasic data, string localPath ) => new( this, NewWriteLocation, localPath, data );
+        protected override SelectDialog CreateSelectDialog( string title, bool isSource ) => new MdlSelectDialog( title, this, isSource );
     }
 }

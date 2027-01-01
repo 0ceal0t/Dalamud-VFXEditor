@@ -10,7 +10,7 @@ using VfxEditor.Select;
 using VfxEditor.Utils;
 
 namespace VfxEditor.FileManager {
-    public abstract class FileManagerGroup<M, D, F, S> : FileManagerGroupBase, IFileManagerGroup where M : FileManager<D, F, S> where D : FileManagerDocument<F, S> where F : FileManagerFile {
+    public abstract class FileManagerGroup<M, D, F> : FileManagerGroupBase where M : FileManager<D, F> where D : FileManagerDocument<F> where F : FileManagerFile {
         public readonly List<M> Managers = [];
         public List<D> Documents => [.. Managers.SelectMany( x => x.Documents )];
 
@@ -60,23 +60,19 @@ namespace VfxEditor.FileManager {
             PenumbraTempMod.MarkDirty();
         }
 
-        public IEnumerable<IFileDocument> GetDocuments() => Managers.Select( x => x.GetDocuments() ).SelectMany( x => x );
+        public override IEnumerable<IFileDocument> GetDocuments() => Managers.Select( x => x.GetDocuments() ).SelectMany( x => x );
 
         // ======================
 
-        public void WorkspaceImport( JObject meta, string loadLocation ) {
-            var items = WorkspaceUtils.ReadFromMeta<S>( meta, WorkspaceKey );
+        public override void WorkspaceImport( JObject meta, string loadLocation ) {
+            var items = WorkspaceUtils.ReadFromMeta<WorkspaceMetaDocument>( meta, WorkspaceKey );
             if( items == null || items.Length == 0 ) return;
 
-
+            var localPath = Path.Combine( loadLocation, WorkspacePath );
             foreach( var item in items ) {
-                var windowIdx = item switch {
-                    WorkspaceMetaBasic basic => basic.WindowIndex,
-                    WorkspaceMetaAdvanced renamed => renamed.WindowIndex,
-                    _ => null
-                } ?? 0;
+                var windowIdx = item.WindowIndex ?? 0;
                 while( windowIdx >= Managers.Count ) NewWindow();
-                Managers[windowIdx].WorkspaceImport( item, loadLocation, WorkspacePath );
+                Managers[windowIdx].WorkspaceImport( item, localPath );
             }
 
             var windows = WorkspaceUtils.GetWindowData( meta, WorkspaceKey );
@@ -89,11 +85,11 @@ namespace VfxEditor.FileManager {
             }
         }
 
-        public void WorkspaceExport( Dictionary<string, string> meta, string saveLocation, Dictionary<string, WorkspaceWindow[]> windows ) {
+        public override void WorkspaceExport( Dictionary<string, string> meta, string saveLocation, Dictionary<string, WorkspaceWindow[]> windows ) {
             var rootPath = Path.Combine( saveLocation, WorkspacePath );
             Directory.CreateDirectory( rootPath );
 
-            List<S> documentMeta = [];
+            List<WorkspaceMetaDocument> documentMeta = [];
 
             var idx = 0;
             foreach( var (manager, managerIdx) in Managers.WithIndex() ) {
@@ -109,17 +105,11 @@ namespace VfxEditor.FileManager {
 
         // ====================
 
-        public bool DoDebug( string path ) => path.Contains( $".{Extension}" );
-
-        public bool FileExists( string path ) => IFileManagerGroup.FileExist( this, path );
-
-        public bool GetReplacePath( string path, out string replacePath ) => IFileManagerGroup.GetReplacePath( this, path, out replacePath );
-
         public override void SetLastFocusedManager( FileManagerBase manager ) {
             if( manager is M m ) LastFocusedManager = m;
         }
 
-        public virtual void Reset( bool pluginClosing ) {
+        public override void Reset( bool pluginClosing ) {
             Dragging = null;
             WindowId = 0;
             DocumentId = 0;
@@ -129,9 +119,9 @@ namespace VfxEditor.FileManager {
             LastFocusedManager = AddManager();
         }
 
-        public bool AnyWindowsOpen() => Managers.Any( x => x.IsOpen );
+        public override bool AnyWindowsOpen() => Managers.Any( x => x.IsOpen );
 
-        public void Show() {
+        public override void Show() {
             Managers.ForEach( x => x.Show() );
         }
 
@@ -190,10 +180,10 @@ namespace VfxEditor.FileManager {
 
         private M ImportManager => LastFocusedManager ?? Managers[0];
 
-        public bool CanImport( string path ) => ImportManager.CanImport( path );
+        public override bool CanImport( string path ) => ImportManager.CanImport( path );
 
         public override void OpenSource( SelectResult result ) => ImportManager.OpenAsNewDocumentAndShow( result );
 
-        public void PenumbraImport( SelectResult selectedFile, SelectResult replacedFile ) => ImportManager.PenumbraImport( selectedFile, replacedFile );
+        public override void PenumbraImport( SelectResult selectedFile, SelectResult replacedFile ) => ImportManager.PenumbraImport( selectedFile, replacedFile );
     }
 }

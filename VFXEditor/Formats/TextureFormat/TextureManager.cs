@@ -141,8 +141,6 @@ namespace VfxEditor.Formats.TextureFormat {
 
         public bool GetReplacePath( string path, out string replacePath ) => IFileManagerGroup.GetReplacePath( this, path, out replacePath );
 
-        public bool DoDebug( string path ) => path.Contains( ".atex" ) || path.Contains( ".tex" );
-
         // Not already converted, file exists and can be converted, not already replaced
         public bool CanConvertToCustom( string path ) =>
             !string.IsNullOrEmpty( path ) && Dalamud.GameFileExists( path ) && !Plugin.PenumbraIpc.PenumbraFileExists( path, out var _ ) && !GetReplacePath( path, out var _ );

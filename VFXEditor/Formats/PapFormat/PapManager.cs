@@ -1,17 +1,13 @@
 using VfxEditor.FileManager;
-using VfxEditor.Formats.PapFormat;
+using VfxEditor.Select;
 using VfxEditor.Select.Formats;
-using VfxEditor.Utils;
 
 namespace VfxEditor.Formats.PapFormat {
-    public class PapManager : FileManager<PapDocument, PapFile, WorkspaceMetaBasic> {
-        public PapManager( PapManagerGroup group ) : base( group ) {
-            SourceSelect = new PapSelectDialog( "Pap Select [LOADED]", this, true );
-            ReplaceSelect = new PapSelectDialog( "Pap Select [REPLACED]", this, false );
-        }
+    public class PapManager : FileManager<PapDocument, PapFile> {
+        public PapManager( PapManagerGroup group ) : base( group ) { }
 
         protected override PapDocument GetNewDocument() => new( this, NewWriteLocation );
 
-        protected override PapDocument GetWorkspaceDocument( WorkspaceMetaBasic data, string localPath ) => new( this, NewWriteLocation, localPath, data );
+        protected override SelectDialog CreateSelectDialog( string title, bool isSource ) => new PapSelectDialog( title, this, isSource );
     }
 }

@@ -1,10 +1,9 @@
 using System;
 using VfxEditor.FileManager;
 using VfxEditor.Interop.Havok;
-using VfxEditor.Utils;
 
 namespace VfxEditor.Formats.SklbFormat {
-    public class SklbManagerGroup : FileManagerGroup<SklbManager, SklbDocument, SklbFile, WorkspaceMetaBasic> {
+    public class SklbManagerGroup : FileManagerGroup<SklbManager, SklbDocument, SklbFile> {
         public SklbManagerGroup() : base( "Sklb Editor", "Sklb" ) { }
 
         protected override SklbManager GetNewManager() => new( this );

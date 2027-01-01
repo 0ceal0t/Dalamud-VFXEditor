@@ -1,16 +1,13 @@
 using VfxEditor.FileManager;
+using VfxEditor.Select;
 using VfxEditor.Select.Formats;
-using VfxEditor.Utils;
 
 namespace VfxEditor.Formats.SkpFormat {
-    public unsafe class SkpManager : FileManager<SkpDocument, SkpFile, WorkspaceMetaBasic> {
-        public SkpManager( SkpManagerGroup group ) : base( group ) {
-            SourceSelect = new SkpSelectDialog( "Skp Select [LOADED]", this, true );
-            ReplaceSelect = new SkpSelectDialog( "Skp Select [REPLACED]", this, false );
-        }
+    public unsafe class SkpManager : FileManager<SkpDocument, SkpFile> {
+        public SkpManager( SkpManagerGroup group ) : base( group ) { }
 
         protected override SkpDocument GetNewDocument() => new( this, NewWriteLocation );
 
-        protected override SkpDocument GetWorkspaceDocument( WorkspaceMetaBasic data, string localPath ) => new( this, NewWriteLocation, localPath, data );
+        protected override SelectDialog CreateSelectDialog( string title, bool isSource ) => new SkpSelectDialog( title, this, isSource );
     }
 }

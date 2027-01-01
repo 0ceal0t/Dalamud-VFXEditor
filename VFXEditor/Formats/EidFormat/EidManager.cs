@@ -1,14 +1,10 @@
 using VfxEditor.FileManager;
-using VfxEditor.Formats.EidFormat;
+using VfxEditor.Select;
 using VfxEditor.Select.Formats;
-using VfxEditor.Utils;
 
 namespace VfxEditor.Formats.EidFormat {
-    public unsafe class EidManager : FileManager<EidDocument, EidFile, WorkspaceMetaBasic> {
+    public unsafe class EidManager : FileManager<EidDocument, EidFile> {
         public EidManager( EidManagerGroup group ) : base( group ) {
-            SourceSelect = new EidSelectDialog( "Eid Select [LOADED]", this, true );
-            ReplaceSelect = new EidSelectDialog( "Eid Select [REPLACED]", this, false );
-
             /*if( Plugin.ClientState?.LocalPlayer != null ) {
                 var a = ( GameObject* )Plugin.ClientState.LocalPlayer.Address;
                 var b = a->DrawObject;
@@ -45,6 +41,6 @@ namespace VfxEditor.Formats.EidFormat {
 
         protected override EidDocument GetNewDocument() => new( this, NewWriteLocation );
 
-        protected override EidDocument GetWorkspaceDocument( WorkspaceMetaBasic data, string localPath ) => new( this, NewWriteLocation, localPath, data );
+        protected override SelectDialog CreateSelectDialog( string title, bool isSource ) => new EidSelectDialog( title, this, isSource );
     }
 }

@@ -5,20 +5,18 @@ using System.Linq;
 using VfxEditor.Data;
 using VfxEditor.Data.Command;
 using VfxEditor.FileManager;
-using VfxEditor.Formats.AvfxFormat;
+using VfxEditor.Select;
 using VfxEditor.Select.Formats;
-using VfxEditor.Utils;
 
 namespace VfxEditor.Formats.AvfxFormat {
-    public class AvfxManager : FileManager<AvfxDocument, AvfxFile, WorkspaceMetaAdvanced> {
-        public AvfxManager( AvfxManagerGroup group ) : base( group ) {
-            SourceSelect = new VfxSelectDialog( "File Select [LOADED]", this, true );
-            ReplaceSelect = new VfxSelectDialog( "File Select [REPLACED]", this, false );
-        }
+    public class AvfxManager : FileManager<AvfxDocument, AvfxFile> {
+        public AvfxManager( AvfxManagerGroup group ) : base( group ) { }
 
         protected override AvfxDocument GetNewDocument() => new( this, NewWriteLocation );
 
-        protected override AvfxDocument GetWorkspaceDocument( WorkspaceMetaAdvanced data, string localPath ) => new( this, NewWriteLocation, localPath, data );
+        protected override string SelectDialogTitle => "File Select";
+
+        protected override SelectDialog CreateSelectDialog( string title, bool isSource ) => new VfxSelectDialog( title, this, isSource );
 
         protected override void DrawEditMenuItems() {
             if( ImGui.BeginMenu( "Templates" ) ) {

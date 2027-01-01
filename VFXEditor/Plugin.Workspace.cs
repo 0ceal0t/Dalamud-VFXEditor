@@ -11,7 +11,6 @@ using System.Threading;
 using System.Threading.Tasks;
 using VfxEditor.Data;
 using VfxEditor.FileBrowser;
-using VfxEditor.FileManager;
 using VfxEditor.FileManager.Interfaces;
 using VfxEditor.Interop.Penumbra;
 using VfxEditor.Select;
@@ -85,7 +84,7 @@ namespace VfxEditor {
                     foreach( var group in Groups.Where( x => x != null ) ) {
                         var isOpen = group.AnyWindowsOpen();
                         group.Reset( false );
-                        if( group is FileManagerGroupBase g ) g.AddDefaultDocument();
+                        group.AddDefaultDocument();
                         if( isOpen ) group.Show();
                     }
 

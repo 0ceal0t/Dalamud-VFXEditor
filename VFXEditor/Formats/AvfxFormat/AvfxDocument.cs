@@ -14,9 +14,6 @@ using VfxEditor.Utils;
 
 namespace VfxEditor.Formats.AvfxFormat {
     public class AvfxDocument : FileManagerMetaDocument<AvfxFile> {
-        public override string Id => "Vfx";
-        public override string Extension => "avfx";
-
         private static int PreviewCounter = 0;
         private readonly string SpawnPath = $"vfx/vfxeditor/preview_{Interlocked.Increment( ref PreviewCounter )}.avfx";
         protected override string PreviewPath => SpawnPath;
@@ -24,8 +21,6 @@ namespace VfxEditor.Formats.AvfxFormat {
         private bool SpawnDisabled => File == null;
 
         public AvfxDocument( AvfxManager manager, string writeLocation ) : base( manager, writeLocation ) { }
-
-        public AvfxDocument( AvfxManager manager, string writeLocation, string localPath, WorkspaceMetaAdvanced data ) : base( manager, writeLocation, localPath, data ) { }
 
         public override void CheckKeybinds() {
             base.CheckKeybinds();
@@ -54,7 +49,7 @@ namespace VfxEditor.Formats.AvfxFormat {
         }
 
         public void OpenTemplate( string path ) =>
-            SetSource( new SelectResult( SelectResultType.Local, "", "[TEMPLATE]", Path.Combine( Plugin.RootLocation, "Files", path ) ) );
+            SetSource( new SelectResult( SelectResultType.Local, "", "[TEMPLATE]", Path.Combine( Plugin.RootLocation, "Files", path ) ), addRecent: false );
 
         // ========= DRAWING =============
 

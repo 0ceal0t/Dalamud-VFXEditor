@@ -40,9 +40,9 @@ namespace VfxEditor.FileManager {
 
         public ManagerConfiguration GetConfig() => Configuration;
 
-        public void ShowSource() => SourceSelect?.Show();
+        public void ShowSource() => SourceSelect.Show();
 
-        public void ShowReplace() => ReplaceSelect?.Show();
+        public void ShowReplace() => ReplaceSelect.Show();
 
         public abstract bool SetSource( SelectResult result );
 

@@ -8,10 +8,7 @@ using VfxEditor.Spawn;
 using VfxEditor.Utils;
 
 namespace VfxEditor.Formats.TmbFormat {
-    public class TmbDocument : FileManagerBasicDocument<TmbFile> {
-        public override string Id => "Tmb";
-        public override string Extension => "tmb";
-
+    public class TmbDocument : FileManagerDocument<TmbFile> {
         private string AnimationPath = "";
         private uint CachedAnimationId = 0;
         private uint AnimationId {
@@ -27,8 +24,6 @@ namespace VfxEditor.Formats.TmbFormat {
         private bool AnimationDisabled => string.IsNullOrEmpty( ReplacePath ) || AnimationId == 0;
 
         public TmbDocument( TmbManager manager, string writeLocation ) : base( manager, writeLocation ) { }
-
-        public TmbDocument( TmbManager manager, string writeLocation, string localPath, WorkspaceMetaBasic data ) : base( manager, writeLocation, localPath, data ) { }
 
         protected override TmbFile FileFromReader( BinaryReader reader, string sourcePath, bool verify ) => new( reader, verify );
 

@@ -1,16 +1,13 @@
 using VfxEditor.FileManager;
+using VfxEditor.Select;
 using VfxEditor.Select.Formats;
-using VfxEditor.Utils;
 
 namespace VfxEditor.Formats.KdbFormat {
-    public class KdbManager : FileManager<KdbDocument, KdbFile, WorkspaceMetaBasic> {
-        public KdbManager( KdbManagerGroup group ) : base( group ) {
-            SourceSelect = new KdbSelectDialog( "Kdb Select [LOADED]", this, true );
-            ReplaceSelect = new KdbSelectDialog( "Kdb Select [REPLACED]", this, false );
-        }
+    public class KdbManager : FileManager<KdbDocument, KdbFile> {
+        public KdbManager( KdbManagerGroup group ) : base( group ) { }
 
         protected override KdbDocument GetNewDocument() => new( this, NewWriteLocation );
 
-        protected override KdbDocument GetWorkspaceDocument( WorkspaceMetaBasic data, string localPath ) => new( this, NewWriteLocation, localPath, data );
+        protected override SelectDialog CreateSelectDialog( string title, bool isSource ) => new KdbSelectDialog( title, this, isSource );
     }
 }

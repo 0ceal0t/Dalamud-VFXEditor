@@ -1,17 +1,13 @@
 using VfxEditor.FileManager;
-using VfxEditor.Formats.SklbFormat;
+using VfxEditor.Select;
 using VfxEditor.Select.Formats;
-using VfxEditor.Utils;
 
 namespace VfxEditor.Formats.SklbFormat {
-    public class SklbManager : FileManager<SklbDocument, SklbFile, WorkspaceMetaBasic> {
-        public SklbManager( SklbManagerGroup group ) : base( group ) {
-            SourceSelect = new SklbSelectDialog( "Sklb Select [LOADED]", this, true );
-            ReplaceSelect = new SklbSelectDialog( "Sklb Select [REPLACED]", this, false );
-        }
+    public class SklbManager : FileManager<SklbDocument, SklbFile> {
+        public SklbManager( SklbManagerGroup group ) : base( group ) { }
 
         protected override SklbDocument GetNewDocument() => new( this, NewWriteLocation );
 
-        protected override SklbDocument GetWorkspaceDocument( WorkspaceMetaBasic data, string localPath ) => new( this, NewWriteLocation, localPath, data );
+        protected override SelectDialog CreateSelectDialog( string title, bool isSource ) => new SklbSelectDialog( title, this, isSource );
     }
 }

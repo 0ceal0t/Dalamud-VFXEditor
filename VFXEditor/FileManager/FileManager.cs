@@ -12,13 +12,13 @@ using VfxEditor.Ui.Export;
 using VfxEditor.Utils;
 
 namespace VfxEditor.FileManager {
-    public abstract partial class FileManager<D, F, S> : FileManagerBase where D : FileManagerDocument<F, S> where F : FileManagerFile {
+    public abstract partial class FileManager<D, F> : FileManagerBase where D : FileManagerDocument<F> where F : FileManagerFile {
         public D ActiveDocument { get; protected set; }
         public F? ActiveFile => ActiveDocument?.File;
 
         public override string NewWriteLocation => Path.Combine( Plugin.Configuration.WriteLocation, $"{FormatName}Temp{Group.NewDocumentId}.{Extension}" ).Replace( '\\', '/' );
 
-        private readonly FileManagerDocumentWindow<D, F, S> DocumentWindow;
+        private readonly FileManagerDocumentWindow<D, F> DocumentWindow;
         public readonly List<D> Documents = [];
 
         private bool UseWindowColor = false;
@@ -26,20 +26,20 @@ namespace VfxEditor.FileManager {
 
         public FileManager( FileManagerGroupBase group ) : base( group ) {
             DocumentWindow = new( Title, this );
+            SourceSelect = CreateSelectDialog( $"{SelectDialogTitle} [LOADED]", true );
+            ReplaceSelect = CreateSelectDialog( $"{SelectDialogTitle} [REPLACED]", false );
         }
+
+        protected virtual string SelectDialogTitle => $"{FormatName} Select";
+
+        // Called while the manager is still being constructed
+        protected abstract SelectDialog CreateSelectDialog( string title, bool isSource );
 
         // ===================
 
-        public override bool SetSource( SelectResult result ) {
-            if( ActiveDocument?.SetSource( result ) != true ) return false;
-            Plugin.Configuration.AddRecent( Configuration.RecentItems, result );
-            return true;
-        }
+        public override bool SetSource( SelectResult result ) => ActiveDocument?.SetSource( result ) == true;
 
-        public override void SetReplace( SelectResult result ) {
-            ActiveDocument?.SetReplace( result );
-            Plugin.Configuration.AddRecent( Configuration.RecentItems, result );
-        }
+        public override void SetReplace( SelectResult result ) => ActiveDocument?.SetReplace( result );
 
         private void CheckKeybinds() {
             if( !ImGui.IsWindowFocused( ImGuiFocusedFlags.RootAndChildWindows ) ) return;
@@ -76,8 +76,8 @@ namespace VfxEditor.FileManager {
             if( ActiveDocument == document ) ActiveDocument = Documents.Count > 0 ? Documents[0] : null;
 
             if( ActiveDocument == null ) {
-                SourceSelect?.Hide();
-                ReplaceSelect?.Hide();
+                SourceSelect.Hide();
+                ReplaceSelect.Hide();
             }
 
             PenumbraTempMod.MarkDirty();
@@ -116,19 +116,18 @@ namespace VfxEditor.FileManager {
 
         public IEnumerable<IFileDocument> GetDocuments() => Documents;
 
-        public void WorkspaceImport( S item, string loadLocation, string path ) {
-            var newDocument = GetWorkspaceDocument( item, Path.Combine( loadLocation, path ) );
+        public void WorkspaceImport( WorkspaceMetaDocument meta, string localPath ) {
+            var newDocument = GetNewDocument();
+            newDocument.LoadWorkspace( meta, localPath );
             ActiveDocument = newDocument;
             Documents.Add( newDocument );
         }
 
-        protected abstract D GetWorkspaceDocument( S data, string localPath );
-
         public virtual void Reset( bool pluginClosing ) {
             Documents.ForEach( x => x.Dispose() );
             Documents.Clear();
-            SourceSelect?.Hide();
-            ReplaceSelect?.Hide();
+            SourceSelect.Hide();
+            ReplaceSelect.Hide();
 
             ActiveDocument = null;
             DocumentWindow.Reset();

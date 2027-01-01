@@ -1,17 +1,13 @@
 using VfxEditor.FileManager;
-using VfxEditor.Formats.TmbFormat;
+using VfxEditor.Select;
 using VfxEditor.Select.Formats;
-using VfxEditor.Utils;
 
 namespace VfxEditor.Formats.TmbFormat {
-    public partial class TmbManager : FileManager<TmbDocument, TmbFile, WorkspaceMetaBasic> {
-        public TmbManager( TmbManagerGroup group ) : base( group ) {
-            SourceSelect = new TmbSelectDialog( "Tmb Select [LOADED]", this, true );
-            ReplaceSelect = new TmbSelectDialog( "Tmb Select [REPLACED]", this, false );
-        }
+    public partial class TmbManager : FileManager<TmbDocument, TmbFile> {
+        public TmbManager( TmbManagerGroup group ) : base( group ) { }
 
         protected override TmbDocument GetNewDocument() => new( this, NewWriteLocation );
 
-        protected override TmbDocument GetWorkspaceDocument( WorkspaceMetaBasic data, string localPath ) => new( this, NewWriteLocation, localPath, data );
+        protected override SelectDialog CreateSelectDialog( string title, bool isSource ) => new TmbSelectDialog( title, this, isSource );
     }
 }

@@ -2,24 +2,18 @@ using VfxEditor.FileManager.Interfaces;
 using VfxEditor.Utils;
 
 namespace VfxEditor.FileManager {
-    public abstract class FileManagerMetaDocument<R> : FileManagerDocument<R, WorkspaceMetaAdvanced> where R : FileManagerFile, IWorkspaceItemFile {
+    public abstract class FileManagerMetaDocument<R> : FileManagerDocument<R> where R : FileManagerFile, IWorkspaceItemFile {
         protected FileManagerMetaDocument( FileManagerBase manager, string writeLocation ) : base( manager, writeLocation ) { }
 
-        protected FileManagerMetaDocument( FileManagerBase manager, string writeLocation, string localPath, WorkspaceMetaAdvanced data ) : this( manager, writeLocation ) {
-            LoadWorkspace( localPath, data.RelativeLocation, data.Name, data.Source, data.Replace, data.Disabled );
-            if( File != null ) new WorkspaceItemMeta( data.Renaming, data.Position ).ApplyTo( File.GetWorkspaceItems() );
+        public override void LoadWorkspace( WorkspaceMetaDocument meta, string localPath ) {
+            base.LoadWorkspace( meta, localPath );
+            if( File != null ) new WorkspaceItemMeta( meta.Renaming, meta.Position ).ApplyTo( File.GetWorkspaceItems() );
         }
 
-        public override WorkspaceMetaAdvanced GetWorkspaceMeta( string newPath, int windowIdx ) {
+        protected override WorkspaceMetaDocument GetWorkspaceMeta( string newPath, int windowIdx ) {
             var items = new WorkspaceItemMeta( File.GetWorkspaceItems() );
-            return new() {
-                Name = Name,
-                RelativeLocation = newPath,
-                Replace = Replace,
-                Source = Source,
+            return base.GetWorkspaceMeta( newPath, windowIdx ) with {
                 Renaming = items.Renaming,
-                Disabled = Disabled,
-                WindowIndex = windowIdx,
                 Position = items.Position
             };
         }

@@ -8,10 +8,9 @@ using System.Linq;
 using VfxEditor.FileManager;
 using VfxEditor.Formats.MtrlFormat.Stm;
 using VfxEditor.Formats.TextureFormat;
-using VfxEditor.Utils;
 
 namespace VfxEditor.Formats.MtrlFormat {
-    public class MtrlManagerGroup : FileManagerGroup<MtrlManager, MtrlDocument, MtrlFile, WorkspaceMetaBasic> {
+    public class MtrlManagerGroup : FileManagerGroup<MtrlManager, MtrlDocument, MtrlFile> {
         public readonly TextureDataFile TileDiffuseFile;
         public readonly TextureDataFile TileNormalFile;
         public readonly TextureDataFile SphereFile;

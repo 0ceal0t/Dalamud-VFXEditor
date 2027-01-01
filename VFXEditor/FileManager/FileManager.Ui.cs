@@ -8,7 +8,7 @@ using VfxEditor.Data.Copy;
 using VfxEditor.Utils;
 
 namespace VfxEditor.FileManager {
-    public abstract partial class FileManager<D, F, S> : FileManagerBase where D : FileManagerDocument<F, S> where F : FileManagerFile {
+    public abstract partial class FileManager<D, F> : FileManagerBase where D : FileManagerDocument<F> where F : FileManagerFile {
         protected virtual void DrawEditMenuItems() { }
 
         public override void DrawBody() {

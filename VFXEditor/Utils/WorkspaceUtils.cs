@@ -7,14 +7,18 @@ using System.Numerics;
 using VfxEditor.Select;
 
 namespace VfxEditor.Utils {
-    public struct WorkspaceMetaAdvanced {
+    public struct WorkspaceMetaDocument {
         public string Name;
         public SelectResult Source;
         public SelectResult Replace;
         public bool Disabled;
-        public Dictionary<string, string> Renaming;
         public string RelativeLocation;
         public int? WindowIndex;
+
+        // Only used by formats with items that can be renamed or moved
+        [JsonProperty( NullValueHandling = NullValueHandling.Ignore )]
+        public Dictionary<string, string> Renaming;
+        [JsonProperty( NullValueHandling = NullValueHandling.Ignore )]
         public Dictionary<string, Vector2> Position;
     }
 
@@ -24,15 +28,6 @@ namespace VfxEditor.Utils {
         public string ReplacePath;
         public bool IsFolder;
         public WorkspaceMetaTex[] Children;
-    }
-
-    public struct WorkspaceMetaBasic {
-        public string Name;
-        public SelectResult Source;
-        public SelectResult Replace;
-        public bool Disabled;
-        public string RelativeLocation;
-        public int? WindowIndex;
     }
 
     public struct WorkspaceWindow {

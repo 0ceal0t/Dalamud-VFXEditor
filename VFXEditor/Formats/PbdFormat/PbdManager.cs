@@ -1,16 +1,13 @@
 using VfxEditor.FileManager;
+using VfxEditor.Select;
 using VfxEditor.Select.Formats;
-using VfxEditor.Utils;
 
 namespace VfxEditor.Formats.PbdFormat {
-    public class PbdManager : FileManager<PbdDocument, PbdFile, WorkspaceMetaBasic> {
-        public PbdManager( PbdManagerGroup group ) : base( group ) {
-            SourceSelect = new PbdSelectDialog( "Pbd Select [LOADED]", this, true );
-            ReplaceSelect = new PbdSelectDialog( "Pbd Select [REPLACED]", this, false );
-        }
+    public class PbdManager : FileManager<PbdDocument, PbdFile> {
+        public PbdManager( PbdManagerGroup group ) : base( group ) { }
 
         protected override PbdDocument GetNewDocument() => new( this, NewWriteLocation );
 
-        protected override PbdDocument GetWorkspaceDocument( WorkspaceMetaBasic data, string localPath ) => new( this, NewWriteLocation, localPath, data );
+        protected override SelectDialog CreateSelectDialog( string title, bool isSource ) => new PbdSelectDialog( title, this, isSource );
     }
 }

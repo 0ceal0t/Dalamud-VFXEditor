@@ -35,9 +35,7 @@ namespace VfxEditor {
             PenumbraTempMod.Tick();
 
             WindowSystem.Draw();
-            foreach( var group in Groups ) {
-                if( group is FileManagerGroupBase g ) g.Draw();
-            }
+            foreach( var group in Groups.OfType<FileManagerGroupBase>() ) group.Draw();
 
             TrackerManager.Draw();
 
@@ -175,9 +173,7 @@ namespace VfxEditor {
         }
 
         public static void AddDefaultDocuments() {
-            foreach( var group in Groups ) {
-                if( group is FileManagerGroupBase g ) g.AddDefaultDocument();
-            }
+            foreach( var group in Groups ) group.AddDefaultDocument();
         }
     }
 }

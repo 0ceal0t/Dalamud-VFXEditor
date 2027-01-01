@@ -1,16 +1,13 @@
 using VfxEditor.FileManager;
+using VfxEditor.Select;
 using VfxEditor.Select.Formats;
-using VfxEditor.Utils;
 
 namespace VfxEditor.Formats.AtchFormat {
-    public unsafe class AtchManager : FileManager<AtchDocument, AtchFile, WorkspaceMetaBasic> {
-        public AtchManager( AtchManagerGroup group ) : base( group ) {
-            SourceSelect = new AtchSelectDialog( "Atch Select [LOADED]", this, true );
-            ReplaceSelect = new AtchSelectDialog( "Atch Select [REPLACED]", this, false );
-        }
+    public unsafe class AtchManager : FileManager<AtchDocument, AtchFile> {
+        public AtchManager( AtchManagerGroup group ) : base( group ) { }
 
         protected override AtchDocument GetNewDocument() => new( this, NewWriteLocation );
 
-        protected override AtchDocument GetWorkspaceDocument( WorkspaceMetaBasic data, string localPath ) => new( this, NewWriteLocation, localPath, data );
+        protected override SelectDialog CreateSelectDialog( string title, bool isSource ) => new AtchSelectDialog( title, this, isSource );
     }
 }

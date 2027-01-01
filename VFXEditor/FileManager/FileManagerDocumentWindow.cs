@@ -7,12 +7,12 @@ using VfxEditor.Ui;
 using VfxEditor.Utils;
 
 namespace VfxEditor.FileManager {
-    public class FileManagerDocumentWindow<T, R, S> : DalamudWindow where T : FileManagerDocument<R, S> where R : FileManagerFile {
+    public class FileManagerDocumentWindow<T, R> : DalamudWindow where T : FileManagerDocument<R> where R : FileManagerFile {
         private T DraggingItem;
-        private readonly FileManager<T, R, S> Manager;
+        private readonly FileManager<T, R> Manager;
         private static bool ShowSourceColumn => Plugin.Configuration.DocumentPopoutShowSource;
 
-        public FileManagerDocumentWindow( string name, FileManager<T, R, S> manager ) : base( $"{name} [DOCUMENTS]##{manager.WindowId}", false, new( 600, 400 ), manager.WindowSystem ) {
+        public FileManagerDocumentWindow( string name, FileManager<T, R> manager ) : base( $"{name} [DOCUMENTS]##{manager.WindowId}", false, new( 600, 400 ), manager.WindowSystem ) {
             Manager = manager;
         }
 
