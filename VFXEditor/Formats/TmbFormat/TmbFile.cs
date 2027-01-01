@@ -6,12 +6,14 @@ using System.Linq;
 using VfxEditor.Data.Command;
 using VfxEditor.FileManager;
 using VfxEditor.Formats.TmbFormat.Actor;
+using VfxEditor.Formats.TmbFormat.Components.Timeline;
 using VfxEditor.Formats.TmbFormat.Entries;
 using VfxEditor.Formats.TmbFormat.Root;
 using VfxEditor.Formats.TmbFormat.Tmfcs;
 using VfxEditor.Formats.TmbFormat.Track;
 using VfxEditor.Formats.TmbFormat.Utils;
 using VfxEditor.Ui.Components.SplitViews;
+using VfxEditor.Ui.Components.Timeline;
 using VfxEditor.Utils;
 
 // Rework based on https://github.com/AsgardXIV/XAT
@@ -31,6 +33,7 @@ namespace VfxEditor.Formats.TmbFormat {
 
         private TmbEntry DraggingEntry = null;
 
+        private readonly TmbTimelineCanvas TimelineCanvas;
         private readonly List<Tmtr> UnusedTracks;
         private readonly UiSplitView<Tmtr> UnusedTrackView;
 
@@ -39,6 +42,7 @@ namespace VfxEditor.Formats.TmbFormat {
         public TmbFile( BinaryReader binaryReader, CommandManager manager, bool verify ) : base( manager ) {
             ActorsDropdown = new( this );
             TmfcDropdown = new( this );
+            TimelineCanvas = new( this );
 
             var startPos = binaryReader.BaseStream.Position;
             var reader = new TmbReader( binaryReader );
@@ -113,6 +117,10 @@ namespace VfxEditor.Formats.TmbFormat {
 
             using var tabBar = ImRaii.TabBar( "Tabs", ImGuiTabBarFlags.NoCloseWithMiddleMouseButton );
             if( !tabBar ) return;
+
+            using( var tab = ImRaii.TabItem( "Timeline" ) ) {
+                if( tab ) TimelineCanvas.Draw();
+            }
 
             DrawParameters();
 

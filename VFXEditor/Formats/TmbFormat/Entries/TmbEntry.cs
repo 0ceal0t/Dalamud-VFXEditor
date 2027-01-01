@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Numerics;
 using VfxEditor.FileBrowser;
+using VfxEditor.Formats.TmbFormat.Components.Timeline;
 using VfxEditor.Formats.TmbFormat.Track;
 using VfxEditor.Formats.TmbFormat.Utils;
 using VfxEditor.Parsing;
@@ -15,13 +16,18 @@ namespace VfxEditor.Formats.TmbFormat.Entries {
         public abstract string DisplayName { get; }
         public virtual DangerLevel Danger => DangerLevel.None;
 
+        public string Text => string.IsNullOrEmpty( DisplayName ) ? Magic : $"{DisplayName} ({Magic})";
+
+        public readonly TmbEntryRow Row;
         private readonly List<ParsedBase> Parsed;
 
         public TmbEntry( TmbFile file ) : base( file ) {
+            Row = new( this );
             Parsed = GetParsed();
         }
 
         public TmbEntry( TmbFile file, TmbReader reader ) : base( file, reader ) {
+            Row = new( this );
             Parsed = GetParsed();
             foreach( var item in Parsed ) item.Read( reader );
         }
@@ -33,40 +39,46 @@ namespace VfxEditor.Formats.TmbFormat.Entries {
             color.Push( ImGuiCol.HeaderHovered, col * new Vector4( 0.75f, 0.75f, 0.75f, 1f ), isColored );
             color.Push( ImGuiCol.HeaderActive, col * new Vector4( 0.75f, 0.75f, 0.75f, 1f ), isColored );
 
-            if( ImGui.CollapsingHeader( string.IsNullOrEmpty( DisplayName ) ? Magic : $"{DisplayName} ({Magic})" ) ) {
+            if( ImGui.CollapsingHeader( Text ) ) {
                 if( isColored ) color.Pop( 2 );
 
                 DragDrop();
 
                 using var indent = ImRaii.PushIndent();
 
-                using( var style = ImRaii.PushStyle( ImGuiStyleVar.ItemSpacing, new Vector2( 4, 4 ) ) )
-                using( var font = ImRaii.PushFont( UiBuilder.IconFont ) ) {
-                    if( UiUtils.RemoveButton( FontAwesomeIcon.Trash.ToIconString() ) ) {
-                        track.DeleteEntry( this );
-                        return true;
-                    }
-
-                    ImGui.SameLine();
-                    if( ImGui.Button( FontAwesomeIcon.Save.ToIconString() ) ) {
-                        SaveDialog();
-                    }
-                    UiUtils.Tooltip( "Export entry" );
-
-                    ImGui.SameLine();
-                    if( ImGui.Button( FontAwesomeIcon.Copy.ToIconString() ) ) {
-                        track.DuplicateEntry( this );
-                        return true;
-                    }
-                    UiUtils.Tooltip( "Duplicate entry" );
-                }
-
-                DrawBody();
+                if( DrawContents( track ) ) return true;
 
                 ImGui.SetCursorPosY( ImGui.GetCursorPosY() + 2 );
             }
             else DragDrop();
 
+            return false;
+        }
+
+        // True if the list of entries was modified
+        public bool DrawContents( Tmtr track ) {
+            using( var style = ImRaii.PushStyle( ImGuiStyleVar.ItemSpacing, new Vector2( 4, 4 ) ) )
+            using( var font = ImRaii.PushFont( UiBuilder.IconFont ) ) {
+                if( UiUtils.RemoveButton( FontAwesomeIcon.Trash.ToIconString() ) ) {
+                    track.DeleteEntry( this );
+                    return true;
+                }
+
+                ImGui.SameLine();
+                if( ImGui.Button( FontAwesomeIcon.Save.ToIconString() ) ) {
+                    SaveDialog();
+                }
+                UiUtils.Tooltip( "Export entry" );
+
+                ImGui.SameLine();
+                if( ImGui.Button( FontAwesomeIcon.Copy.ToIconString() ) ) {
+                    track.DuplicateEntry( this );
+                    return true;
+                }
+                UiUtils.Tooltip( "Duplicate entry" );
+            }
+
+            DrawBody();
             return false;
         }
 

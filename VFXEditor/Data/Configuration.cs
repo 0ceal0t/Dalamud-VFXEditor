@@ -305,8 +305,8 @@ namespace VfxEditor.Data {
                 DrawKeybinds();
                 ImGui.EndTabItem();
             }
-            if( ImGui.BeginTabItem( "Node Graph" ) ) {
-                DrawNodeGraph();
+            if( ImGui.BeginTabItem( "Views" ) ) {
+                DrawViews();
                 ImGui.EndTabItem();
             }
             if( ImGui.BeginTabItem( "File Browser" ) ) {
@@ -315,14 +315,6 @@ namespace VfxEditor.Data {
             }
             if( ImGui.BeginTabItem( "3D Preview" ) ) {
                 Draw3DView();
-                ImGui.EndTabItem();
-            }
-            if( ImGui.BeginTabItem( "Vfx" ) ) {
-                DrawVfx();
-                ImGui.EndTabItem();
-            }
-            if( ImGui.BeginTabItem( "Tmb" ) ) {
-                DrawTmb();
                 ImGui.EndTabItem();
             }
             if( ImGui.BeginTabItem( "File Editors" ) ) {
@@ -402,9 +394,51 @@ namespace VfxEditor.Data {
             if( SpawnOnTargetKeybind.Draw( "Spawn on Target (Vfx only)" ) ) Save();
         }
 
-        private void DrawNodeGraph() {
-            using var child = ImRaii.Child( "NodeGraph" );
+        private void DrawViews() {
+            using var child = ImRaii.Child( "Views" );
 
+            DrawView( "Timelines", DrawTimelines );
+            DrawView( "Curve Editor", DrawCurveEditor );
+            DrawView( "Lua", DrawLua );
+            DrawView( "Node Graph", DrawNodeGraph );
+        }
+
+        // Collapsing headers don't push an id, and some of the settings have the same name
+        private static void DrawView( string name, Action draw ) {
+            if( !ImGui.CollapsingHeader( name, ImGuiTreeNodeFlags.DefaultOpen ) ) return;
+
+            using var _ = ImRaii.PushId( name );
+            using var indent = ImRaii.PushIndent( 10f );
+            draw();
+        }
+
+        private void DrawTimelines() {
+            if( ImGui.ColorEdit4( "Selected Color", ref TimelineSelectedColor ) ) Save();
+            if( ImGui.ColorEdit4( "Bar Color", ref TimelineBarColor ) ) Save();
+        }
+
+        private void DrawCurveEditor() {
+            if( ImGui.ColorEdit4( "Line Color", ref CurveEditorLineColor ) ) Save();
+            if( ImGui.ColorEdit4( "Point Color", ref CurveEditorPointColor ) ) Save();
+            if( ImGui.ColorEdit4( "Primary Selected Color", ref CurveEditorPrimarySelectedColor ) ) Save();
+            if( ImGui.ColorEdit4( "Selected Color", ref CurveEditorSelectedColor ) ) Save();
+
+            if( ImGui.InputInt( "Line Width", ref CurveEditorLineWidth ) ) Save();
+            if( ImGui.InputInt( "Color Ring Width", ref CurveEditorColorRingSize ) ) Save();
+            if( ImGui.InputInt( "Point Size", ref CurveEditorPointSize ) ) Save();
+            if( ImGui.InputInt( "Primary Selected Size", ref CurveEditorPrimarySelectedSize ) ) Save();
+            if( ImGui.InputInt( "Selected Size", ref CurveEditorSelectedSize ) ) Save();
+            if( ImGui.InputInt( "Grab Distance", ref CurveEditorGrabbingDistance ) ) Save();
+        }
+
+        private void DrawLua() {
+            if( ImGui.ColorEdit4( "Parentheses Color", ref LuaParensColor ) ) Save();
+            if( ImGui.ColorEdit4( "Function Color", ref LuaFunctionColor ) ) Save();
+            if( ImGui.ColorEdit4( "Literal Color", ref LuaLiteralColor ) ) Save();
+            if( ImGui.ColorEdit4( "Variable Color", ref LuaVariableColor ) ) Save();
+        }
+
+        private void DrawNodeGraph() {
             if( ImGui.ColorEdit4( "Node Background Color", ref NodeGraphNodeColor, ImGuiColorEditFlags.NoAlpha ) ) Save();
             if( ImGui.ColorEdit4( "Selected Node Outline Color", ref NodeGraphOutlineColor, ImGuiColorEditFlags.NoAlpha ) ) Save();
             if( ImGui.ColorEdit4( "Grid Color", ref NodeGraphGridColor, ImGuiColorEditFlags.NoAlpha ) ) Save();
@@ -420,46 +454,6 @@ namespace VfxEditor.Data {
             if( !ImGui.DragFloat( label, ref value, 0.1f, min, max, "%.1f" ) ) return false;
             value = Math.Clamp( value, min, max ); // typed values can be out of range
             return true;
-        }
-
-        private void DrawVfx() {
-            using var child = ImRaii.Child( "Vfx" );
-
-            if( ImGui.CollapsingHeader( "Curve Editor", ImGuiTreeNodeFlags.DefaultOpen ) ) {
-                using var indent = ImRaii.PushIndent( 10f );
-
-                if( ImGui.ColorEdit4( "Line Color", ref CurveEditorLineColor ) ) Save();
-                if( ImGui.ColorEdit4( "Point Color", ref CurveEditorPointColor ) ) Save();
-                if( ImGui.ColorEdit4( "Primary Selected Color", ref CurveEditorPrimarySelectedColor ) ) Save();
-                if( ImGui.ColorEdit4( "Selected Color", ref CurveEditorSelectedColor ) ) Save();
-
-                if( ImGui.InputInt( "Line Width", ref CurveEditorLineWidth ) ) Save();
-                if( ImGui.InputInt( "Color Ring Width", ref CurveEditorColorRingSize ) ) Save();
-                if( ImGui.InputInt( "Point Size", ref CurveEditorPointSize ) ) Save();
-                if( ImGui.InputInt( "Primary Selected Size", ref CurveEditorPrimarySelectedSize ) ) Save();
-                if( ImGui.InputInt( "Selected Size", ref CurveEditorSelectedSize ) ) Save();
-                if( ImGui.InputInt( "Grab Distance", ref CurveEditorGrabbingDistance ) ) Save();
-            }
-
-            if( ImGui.CollapsingHeader( "Timeline Editor", ImGuiTreeNodeFlags.DefaultOpen ) ) {
-                using var indent = ImRaii.PushIndent( 10f );
-
-                if( ImGui.ColorEdit4( "Selected Color", ref TimelineSelectedColor ) ) Save();
-                if( ImGui.ColorEdit4( "Bar Color", ref TimelineBarColor ) ) Save();
-            }
-        }
-
-        private void DrawTmb() {
-            using var child = ImRaii.Child( "Tmb" );
-
-            if( ImGui.CollapsingHeader( "Lua", ImGuiTreeNodeFlags.DefaultOpen ) ) {
-                using var indent = ImRaii.PushIndent( 10f );
-
-                if( ImGui.ColorEdit4( "Parentheses Color", ref LuaParensColor ) ) Save();
-                if( ImGui.ColorEdit4( "Function Color", ref LuaFunctionColor ) ) Save();
-                if( ImGui.ColorEdit4( "Literal Color", ref LuaLiteralColor ) ) Save();
-                if( ImGui.ColorEdit4( "Variable Color", ref LuaVariableColor ) ) Save();
-            }
         }
 
         private void DrawFileBrowser() {

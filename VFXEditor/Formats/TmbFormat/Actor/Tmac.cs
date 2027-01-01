@@ -4,6 +4,7 @@ using System.Linq;
 using VfxEditor.Data.Command;
 using VfxEditor.Data.Command.ListCommands;
 using VfxEditor.Formats.TmbFormat.Base;
+using VfxEditor.Formats.TmbFormat.Components.Timeline;
 using VfxEditor.Formats.TmbFormat.Entries;
 using VfxEditor.Formats.TmbFormat.Track;
 using VfxEditor.Formats.TmbFormat.Utils;
@@ -23,6 +24,7 @@ namespace VfxEditor.Formats.TmbFormat.Actor {
         private readonly ParsedInt Unk2 = new( "Unknown 2" );
 
         public readonly List<Tmtr> Tracks = [];
+        public readonly TmbActorRow Row;
         private readonly TmbTrackSplitView TrackView;
 
         public DangerLevel MaxDanger => Tracks.Count == 0 ? DangerLevel.None : Tracks.Select( x => x.MaxDanger ).Max();
@@ -30,6 +32,7 @@ namespace VfxEditor.Formats.TmbFormat.Actor {
         private readonly List<int> TempIds;
 
         public Tmac( TmbFile file ) : base( file ) {
+            Row = new( this );
             TrackView = new( this );
         }
 
@@ -39,6 +42,7 @@ namespace VfxEditor.Formats.TmbFormat.Actor {
             Unk2.Read( reader );
             TempIds = reader.ReadOffsetTimeline();
 
+            Row = new( this );
             TrackView = new( this );
         }
 
@@ -107,7 +111,7 @@ namespace VfxEditor.Formats.TmbFormat.Actor {
         }
 
         public void DeleteChildren( List<ICommand> commands, TmbFile file ) {
-            foreach( var track in Tracks ) {
+            foreach( var track in new List<Tmtr>( Tracks ) ) {
                 commands.Add( new ListRemoveCommand<Tmtr>( Tracks, track ) );
                 commands.Add( new ListRemoveCommand<Tmtr>( file.AllTracks, track ) );
                 track.DeleteAllEntries( commands );

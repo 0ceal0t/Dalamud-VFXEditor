@@ -18,18 +18,19 @@ namespace VfxEditor.Formats.TmbFormat.Actor {
 
         protected override bool DoColor( Tmac item, out Vector4 color ) => TmbEntry.DoColor( item.MaxDanger, out color );
 
-        protected override void DrawControls() => DrawNewDeleteControls( OnNew, OnDelete );
+        protected override void DrawControls() => DrawNewDeleteControls( () => Add(), Delete );
 
-        private void OnNew() {
+        public Tmac Add() {
             var newActor = new Tmac( File );
             var commands = new List<ICommand> {
                 new ListAddCommand<Tmac>( Items, newActor ),
                 new ListAddCommand<Tmac>( File.HeaderTmal.Actors, newActor )
             };
             CommandManager.Add( new CompoundCommand( commands, File.RefreshIds ) );
+            return newActor;
         }
 
-        private void OnDelete( Tmac item ) {
+        public void Delete( Tmac item ) {
             var commands = new List<ICommand> {
                 new ListRemoveCommand<Tmac>( Items, item ),
                 new ListRemoveCommand<Tmac>( File.HeaderTmal.Actors, item )

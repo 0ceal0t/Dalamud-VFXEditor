@@ -17,6 +17,7 @@ using VfxEditor.Ui.Interfaces;
 namespace VfxEditor.Formats.AvfxFormat.Timeline.Items {
     public class AvfxTimelineItem : AvfxWorkspaceSubItem {
         public readonly AvfxTimeline Timeline;
+        public readonly AvfxTimelineItemRow Row;
 
         public readonly AvfxBool Enabled = new( "Enabled", "bEna" );
         public readonly AvfxInt StartTime = new( "Start Time", "StTm" );
@@ -37,6 +38,7 @@ namespace VfxEditor.Formats.AvfxFormat.Timeline.Items {
 
         public AvfxTimelineItem( AvfxTimeline timeline, bool initNodeSelects ) {
             Timeline = timeline;
+            Row = new( this );
 
             Parsed = [
                 Enabled,

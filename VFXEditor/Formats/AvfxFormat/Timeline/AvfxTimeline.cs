@@ -9,7 +9,6 @@ using VfxEditor.Formats.AvfxFormat.Nodes;
 using VfxEditor.Formats.AvfxFormat.Nodes.Select;
 using VfxEditor.Formats.AvfxFormat.Timeline.Clips;
 using VfxEditor.Formats.AvfxFormat.Timeline.Items;
-using VfxEditor.Formats.AvfxFormat.Timeline.Sequencer;
 using VfxEditor.Ui.Interfaces;
 
 namespace VfxEditor.Formats.AvfxFormat.Timeline {
@@ -32,7 +31,7 @@ namespace VfxEditor.Formats.AvfxFormat.Timeline {
         public readonly AvfxNodeSelect<AvfxBinder> BinderSelect;
 
         public readonly UiTimelineClipSplitView ClipSplit;
-        public readonly UiTimelineItemSequencer ItemSplit;
+        public readonly AvfxTimelineCanvas ItemCanvas;
         private readonly List<IUiItem> Display;
 
         public AvfxTimeline( AvfxFile file, AvfxNodeGroupSet groupSet ) : base( file, NAME, AvfxNodeGroupSet.TimelineColor ) {
@@ -54,7 +53,7 @@ namespace VfxEditor.Formats.AvfxFormat.Timeline {
             BinderSelect = new( this, "Binder Select", groupSet.Binders, BinderIdx );
 
             ClipSplit = new( Clips, this );
-            ItemSplit = new( Items, this );
+            ItemCanvas = new( Items, this );
         }
 
         public override void ReadContents( BinaryReader reader, int size ) {
@@ -80,7 +79,7 @@ namespace VfxEditor.Formats.AvfxFormat.Timeline {
             }
 
             ClipSplit.UpdateIdx();
-            ItemSplit.UpdateIdx();
+            ItemCanvas.UpdateIdx();
         }
 
         public override void WriteContents( BinaryWriter writer ) {
@@ -113,7 +112,7 @@ namespace VfxEditor.Formats.AvfxFormat.Timeline {
             DrawParameters();
 
             using( var tab = ImRaii.TabItem( "Items" ) ) {
-                if( tab ) ItemSplit.Draw();
+                if( tab ) ItemCanvas.Draw();
             }
 
             using( var tab = ImRaii.TabItem( "Clips" ) ) {

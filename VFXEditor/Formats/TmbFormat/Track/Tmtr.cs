@@ -9,6 +9,7 @@ using System.Numerics;
 using VfxEditor.Data.Command;
 using VfxEditor.Data.Command.ListCommands;
 using VfxEditor.FileBrowser;
+using VfxEditor.Formats.TmbFormat.Components.Timeline;
 using VfxEditor.Formats.TmbFormat.Entries;
 using VfxEditor.Formats.TmbFormat.Utils;
 using VfxEditor.Parsing;
@@ -22,6 +23,7 @@ namespace VfxEditor.Formats.TmbFormat.Track {
         public override int Size => 0x18;
         public override int ExtraSize => !LuaAssigned.Value ? 0 : 8 + ( 12 * LuaEntries.Count );
 
+        public readonly TmbTrackRow Row;
         public readonly List<TmbEntry> Entries = [];
         private readonly List<int> TempIds;
         public DangerLevel MaxDanger => Entries.Count == 0 ? DangerLevel.None : Entries.Select( x => x.Danger ).Max();
@@ -36,9 +38,12 @@ namespace VfxEditor.Formats.TmbFormat.Track {
 
         private const string TimeName = "Time (Unused)";
 
-        public Tmtr( TmbFile file ) : base( file, TimeName ) { }
+        public Tmtr( TmbFile file ) : base( file, TimeName ) {
+            Row = new( this );
+        }
 
         public Tmtr( TmbFile file, TmbReader reader ) : base( file, reader, TimeName ) {
+            Row = new( this );
             TempIds = reader.ReadOffsetTimeline();
 
             reader.ReadAtOffset( ( binaryReader ) => {
@@ -183,7 +188,7 @@ namespace VfxEditor.Formats.TmbFormat.Track {
             return ms.ToArray();
         }
 
-        private void DrawNewPopup() {
+        public void DrawNewPopup() {
             using var _ = ImRaii.PushId( "NewEntry" );
 
             using( var font = ImRaii.PushFont( UiBuilder.IconFont ) ) {

@@ -36,7 +36,7 @@ namespace VfxEditor.Formats.AvfxFormat {
         public readonly UiModelView ModelView;
         public readonly UiParticleView ParticleView;
         public readonly UiTextureView TextureView;
-        public readonly UiTimelineView TimelineView;
+        public readonly AvfxTimelineView TimelineView;
         public readonly UiScheduleView ScheduleView;
         public readonly UiBinderView BinderView;
         public readonly AvfxGraphView GraphView;
@@ -56,7 +56,7 @@ namespace VfxEditor.Formats.AvfxFormat {
             BinderView = new UiBinderView( this, NodeGroupSet.Binders );
             EmitterView = new UiEmitterView( this, NodeGroupSet.Emitters );
             EffectorView = new UiEffectorView( this, NodeGroupSet.Effectors );
-            TimelineView = new UiTimelineView( this, NodeGroupSet.Timelines );
+            TimelineView = new AvfxTimelineView( this, NodeGroupSet.Timelines );
             TextureView = new UiTextureView( this, NodeGroupSet.Textures );
             ModelView = new UiModelView( this, NodeGroupSet.Models );
             ScheduleView = new UiScheduleView( this, NodeGroupSet.Schedulers );
