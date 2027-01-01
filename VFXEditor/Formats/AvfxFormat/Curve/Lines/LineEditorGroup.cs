@@ -54,20 +54,15 @@ namespace VfxEditor.Formats.AvfxFormat.Curve.Lines {
         private bool IsColor => Curves.Count == 1 && Curves[0].IsColor;
         private AvfxCurveData? ColorCurve => IsColor ? Curves[0] : null;
 
-        private readonly List<(AvfxCurveData, AvfxCurveKey)> Selected = [];
-        private (AvfxCurveData?, AvfxCurveKey?) SelectedPrimary => Selected.Count == 0 ? (null, null) : Selected[0];
-
-        private AvfxCurveKey? PrimaryKey => SelectedPrimary.Item2;
+        private readonly List<AvfxCurveKey> Selected = [];
+        private AvfxCurveKey? PrimaryKey => Selected.Count == 0 ? null : Selected[0];
 
         private bool PrevClickState = false;
         private DateTime PrevClickTime = DateTime.Now;
 
         private bool Editing = false;
-        private DateTime LastEditTime = DateTime.Now;
 
         private ImPlotPoint SavedPoint = new();
-
-        private static readonly Dictionary<string, List<(KeyType, Vector4)>> CopiedKeys = [];
 
         public LineEditorGroup( AvfxCurveData curve, AvfxFile file = null ) {
             File = file;
@@ -91,7 +86,7 @@ namespace VfxEditor.Formats.AvfxFormat.Curve.Lines {
             DrawEditor();
         }
 
-        public void DrawTable() {
+        private void DrawTable() {
             var height = ( ImGui.GetFrameHeightWithSpacing() + 3 ) * ( Curves.Count + 1 );
 
             using var _ = ImRaii.PushId( "##Table" );
@@ -153,6 +148,8 @@ namespace VfxEditor.Formats.AvfxFormat.Curve.Lines {
         }
 
         private void DrawControls( out bool fit ) {
+            var canPaste = LineEditorClipboard.CanPaste( IsColor );
+
             using( var style = ImRaii.PushStyle( ImGuiStyleVar.ItemSpacing, ImGui.GetStyle().ItemInnerSpacing ) )
             using( var font = ImRaii.PushFont( UiBuilder.IconFont ) ) {
                 fit = ImGui.Button( $"{FontAwesomeIcon.ExpandArrowsAlt.ToIconString()}" );
@@ -163,11 +160,11 @@ namespace VfxEditor.Formats.AvfxFormat.Curve.Lines {
                 UiUtils.Tooltip( "Copy keys" );
 
                 ImGui.SameLine();
-                if( UiUtils.DisabledButton( $"{FontAwesomeIcon.Paste.ToIconString()}", CopiedKeys.Count > 0 ) ) Paste();
+                if( UiUtils.DisabledButton( $"{FontAwesomeIcon.Paste.ToIconString()}", canPaste ) ) Paste();
                 UiUtils.Tooltip( "Paste keys (adds to existing keys)" );
 
                 ImGui.SameLine();
-                if( UiUtils.DisabledButton( $"{FontAwesomeIcon.ArrowRightToBracket.ToIconString()}", CopiedKeys.Count > 0 ) ) Replace();
+                if( UiUtils.DisabledButton( $"{FontAwesomeIcon.ArrowRightToBracket.ToIconString()}", canPaste ) ) Replace();
                 UiUtils.Tooltip( "Replace keys with copied keys" );
 
                 ImGui.SameLine();
@@ -190,28 +187,7 @@ namespace VfxEditor.Formats.AvfxFormat.Curve.Lines {
 
             ImGui.SameLine();
             UiUtils.IconText( FontAwesomeIcon.InfoCircle, true );
-            if( ImGui.IsItemHovered() ) {
-                ImGui.BeginTooltip();
-
-                var color = UiUtils.PARSED_GREEN;
-                using( ImRaii.PushStyle( ImGuiStyleVar.ItemSpacing, new Vector2( ImGui.GetStyle().ItemInnerSpacing.X, ImGui.GetStyle().ItemSpacing.Y ) ) ) {
-                    ImGui.TextColored( color, "Ctrl+Left Click" );
-                    ImGui.SameLine();
-                    ImGui.Text( "to add a new point" );
-
-                    ImGui.TextColored( color, "Left Click" );
-                    ImGui.SameLine();
-                    ImGui.Text( "to selected a point" );
-
-                    ImGui.Text( "Hold" );
-                    ImGui.SameLine();
-                    ImGui.TextColored( color, "Shift" );
-                    ImGui.SameLine();
-                    ImGui.Text( "to select multiple points" );
-                }
-
-                ImGui.EndTooltip();
-            }
+            if( ImGui.IsItemHovered() ) DrawHelp();
 
             foreach( var curve in AssignedCurves ) {
                 foreach( var (key, idx) in curve.Keys.WithIndex() ) {
@@ -229,12 +205,35 @@ namespace VfxEditor.Formats.AvfxFormat.Curve.Lines {
             }
         }
 
-        public unsafe void DrawEditor() {
+        private static void DrawHelp() {
+            ImGui.BeginTooltip();
+
+            var color = UiUtils.PARSED_GREEN;
+            using( ImRaii.PushStyle( ImGuiStyleVar.ItemSpacing, new Vector2( ImGui.GetStyle().ItemInnerSpacing.X, ImGui.GetStyle().ItemSpacing.Y ) ) ) {
+                ImGui.TextColored( color, "Ctrl+Left Click" );
+                ImGui.SameLine();
+                ImGui.Text( "to add a new point" );
+
+                ImGui.TextColored( color, "Left Click" );
+                ImGui.SameLine();
+                ImGui.Text( "to select a point" );
+
+                ImGui.Text( "Hold" );
+                ImGui.SameLine();
+                ImGui.TextColored( color, "Shift" );
+                ImGui.SameLine();
+                ImGui.Text( "to select multiple points" );
+            }
+
+            ImGui.EndTooltip();
+        }
+
+        public void DrawEditor() {
             DrawControls( out var fit );
 
             using var _ = ImRaii.PushId( "##Lines" );
 
-            Selected.RemoveAll( x => !Curves.Contains( x.Item1 ) || !x.Item1.Keys.Contains( x.Item2 ) );
+            Selected.RemoveAll( x => !Curves.Contains( x.Curve ) || !x.Curve.IsAssigned() || !x.Curve.Keys.Contains( x ) );
 
             if( !DrawOnce ) {
                 fit = true;
@@ -245,97 +244,7 @@ namespace VfxEditor.Formats.AvfxFormat.Curve.Lines {
             if( fit ) ImPlot.SetNextAxesToFit();
             ImPlot.PushStyleVar( ImPlotStyleVar.FitPadding, new Vector2( 0.5f, 0.5f ) );
             using( var plot = ImRaii.Plot( $"##CurveEditor{RenderId}", new Vector2( -1, height ), ImPlotFlags.NoMenus | ImPlotFlags.NoTitle ) ) {
-                if( plot ) {
-                    if( IsColor ) {
-                        ImPlot.SetupAxisLimits( ImAxis.Y1, -1, 1, ImPlotCond.Always );
-                        ImPlot.SetupAxisLimitsConstraints( ImAxis.X1, 0, double.MaxValue - 1 );
-                    }
-
-                    ImPlot.SetupLegend( ImPlotLocation.NorthWest, ImPlotLegendFlags.NoButtons );
-                    ImPlot.SetupAxes( "Frame", "", ImPlotAxisFlags.None, IsColor ? ImPlotAxisFlags.Lock | ImPlotAxisFlags.NoGridLines | ImPlotAxisFlags.NoDecorations | ImPlotAxisFlags.NoLabel : ImPlotAxisFlags.NoLabel );
-
-                    var clickState = IsHovering() && ImGui.IsMouseDown( ImGuiMouseButton.Left );
-
-                    var draggingAnyPoint = false;
-                    var dragPointId = 0;
-                    var limits = ImPlot.GetPlotLimits();
-                    foreach( var (curve, curveIdx) in Curves.WithIndex() ) {
-                        if( !curve.IsAssigned() || curve.Keys.Count == 0 ) continue;
-
-                        curve.GetDrawLine( limits.X.Min, limits.X.Max, out var _xs, out var _ys, out var preXs, out var preYs, out var postXs, out var postYs );
-                        var lineColor = GetLineColor( curve, curveIdx );
-
-                        var behaviorColor = lineColor with { W = lineColor.W * 0.35f };
-                        PlotLine( $"##Pre{curveIdx}", preXs, preYs, behaviorColor );
-                        PlotLine( $"##Post{curveIdx}", postXs, postYs, behaviorColor );
-
-                        ImPlot.HideNextItem( false, ImPlotCond.Once );
-                        PlotLine( curve.Name, _xs, _ys, lineColor );
-
-                        DrawGradient();
-
-                        foreach( var (key, keyIdx) in curve.Keys.WithIndex() ) {
-                            dragPointId++;
-
-                            var isSelected = Selected.Any( x => x.Item2 == key );
-                            var isPrimarySelected = PrimaryKey == key;
-
-                            var pointSize = isPrimarySelected ? Plugin.Configuration.CurveEditorPrimarySelectedSize : ( isSelected ? Plugin.Configuration.CurveEditorSelectedSize : Plugin.Configuration.CurveEditorPointSize );
-                            if( IsColor ) ImPlot.GetPlotDrawList().AddCircleFilled( ImPlot.PlotToPixels( key.Point ), pointSize + Plugin.Configuration.CurveEditorColorRingSize, Invert( key.Color ) );
-
-                            var x = key.DisplayX;
-                            var y = key.DisplayY;
-
-                            // Dragging point
-                            if( ImPlot.DragPoint( dragPointId, ref x, ref y, IsColor ? new Vector4( key.Color, 1 ) : lineColor, pointSize, ImPlotDragToolFlags.Delayed ) ) {
-                                if( !isSelected ) {
-                                    Selected.Clear();
-                                    Selected.Add( (curve, key) );
-                                }
-
-                                if( !Editing ) {
-                                    Editing = true;
-                                    Selected.ForEach( x => x.Item2.StartDragging() );
-                                }
-                                LastEditTime = DateTime.Now;
-
-                                var diffX = x - key.DisplayX;
-                                var diffY = y - key.DisplayY;
-                                foreach( var selected in Selected ) {
-                                    selected.Item2.DisplayX += diffX;
-                                    selected.Item2.DisplayY += diffY;
-                                }
-
-                                draggingAnyPoint = true;
-                            }
-                        }
-                    }
-
-                    if( Editing && !draggingAnyPoint && ( DateTime.Now - LastEditTime ).TotalMilliseconds > 200 ) {
-                        Editing = false;
-                        var commands = new List<ICommand>();
-                        Selected.ForEach( x => x.Item2.StopDragging( commands ) );
-                        CommandManager.Add( new CompoundCommand( commands, OnUpdate ) );
-                    }
-
-                    // Selecting point [Left Click]
-                    // want to ignore if going to drag points around, so only process if click+release is less than 200 ms
-                    var processClick = !clickState && PrevClickState && ( DateTime.Now - PrevClickTime ).TotalMilliseconds < 200;
-                    if( !draggingAnyPoint && processClick && !ImGui.GetIO().KeyCtrl && IsHovering() && !ImGui.IsAnyItemActive() && ImGui.IsWindowFocused() ) SingleSelect();
-
-                    // Inserting point [Ctrl + Left Click]
-                    if( ImGui.IsMouseClicked( ImGuiMouseButton.Left ) && ImGui.GetIO().KeyCtrl && IsHovering() && ImGui.IsWindowFocused() ) NewPoint();
-                    using( var popup = ImRaii.Popup( "NewPointPopup" ) ) {
-                        if( popup ) {
-                            foreach( var curve in AssignedCurves ) {
-                                if( ImGui.Selectable( curve.GetText() ) ) NewPoint( curve, SavedPoint );
-                            }
-                        }
-                    }
-
-                    if( clickState && !PrevClickState ) PrevClickTime = DateTime.Now;
-                    PrevClickState = clickState;
-                }
+                if( plot ) DrawPlot();
             }
 
             ImPlot.PopStyleVar( 1 );
@@ -344,27 +253,136 @@ namespace VfxEditor.Formats.AvfxFormat.Curve.Lines {
             PrimaryKey?.Draw( this );
         }
 
-        private void SingleSelect() {
-            var mousePos = ImGui.GetMousePos();
-            foreach( var curve in AssignedCurves ) {
-                foreach( var key in curve.Keys ) {
-                    if( ( ImPlot.PlotToPixels( key.Point ) - mousePos ).Length() < Plugin.Configuration.CurveEditorGrabbingDistance ) {
-                        if( !ImGui.GetIO().KeyShift ) Selected.Clear();
-                        if( !Selected.Contains( (curve, key) ) ) Selected.Add( (curve, key) );
-                        return;
+        private void DrawPlot() {
+            if( IsColor ) {
+                ImPlot.SetupAxisLimits( ImAxis.Y1, -1, 1, ImPlotCond.Always );
+                ImPlot.SetupAxisLimitsConstraints( ImAxis.X1, 0, double.MaxValue - 1 );
+            }
+
+            ImPlot.SetupLegend( ImPlotLocation.NorthWest, ImPlotLegendFlags.NoButtons );
+            ImPlot.SetupAxes( "Frame", "", ImPlotAxisFlags.None, IsColor ? ImPlotAxisFlags.Lock | ImPlotAxisFlags.NoGridLines | ImPlotAxisFlags.NoDecorations | ImPlotAxisFlags.NoLabel : ImPlotAxisFlags.NoLabel );
+
+            var clickState = IsHovering() && ImGui.IsMouseDown( ImGuiMouseButton.Left );
+
+            var draggingAnyPoint = false;
+            var dragPointId = 0;
+            var limits = ImPlot.GetPlotLimits();
+            foreach( var (curve, curveIdx) in Curves.WithIndex() ) {
+                if( !curve.IsAssigned() || curve.Keys.Count == 0 ) continue;
+
+                var lineColor = GetLineColor( curve, curveIdx );
+                DrawCurve( curve, curveIdx, limits, lineColor );
+                DrawGradient();
+                foreach( var key in curve.Keys ) draggingAnyPoint |= DrawKey( key, ++dragPointId, lineColor );
+            }
+
+            var stoppedDragging = Editing && !draggingAnyPoint;
+            if( stoppedDragging ) StopDragging();
+
+            // Selecting point [Left Click]
+            // want to ignore if going to drag points around, so only process if click+release is less than 200 ms
+            var processClick = !clickState && PrevClickState && ( DateTime.Now - PrevClickTime ).TotalMilliseconds < 200;
+            if( !draggingAnyPoint && !stoppedDragging && processClick && !ImGui.GetIO().KeyCtrl && IsHovering() && !ImGui.IsAnyItemActive() && ImGui.IsWindowFocused() ) SingleSelect();
+
+            // Inserting point [Ctrl + Left Click]
+            if( ImGui.IsMouseClicked( ImGuiMouseButton.Left ) && ImGui.GetIO().KeyCtrl && IsHovering() && ImGui.IsWindowFocused() ) NewPoint();
+            using( var popup = ImRaii.Popup( "NewPointPopup" ) ) {
+                if( popup ) {
+                    foreach( var curve in AssignedCurves ) {
+                        if( ImGui.Selectable( curve.GetText() ) ) NewPoint( curve, SavedPoint );
                     }
                 }
             }
 
-            if( !ImGui.GetIO().KeyShift ) Selected.Clear(); // nothing clicked, clear everything
+            if( clickState && !PrevClickState ) PrevClickTime = DateTime.Now;
+            PrevClickState = clickState;
+        }
+
+        private static void DrawCurve( AvfxCurveData curve, int curveIdx, ImPlotRect limits, Vector4 lineColor ) {
+            curve.GetDrawLine( limits.X.Min, limits.X.Max, out var xs, out var ys, out var preXs, out var preYs, out var postXs, out var postYs );
+
+            var behaviorColor = lineColor with { W = lineColor.W * 0.35f };
+            PlotLine( $"##Pre{curveIdx}", preXs, preYs, behaviorColor, ImPlotItemFlags.NoFit );
+            PlotLine( $"##Post{curveIdx}", postXs, postYs, behaviorColor, ImPlotItemFlags.NoFit );
+
+            ImPlot.HideNextItem( false, ImPlotCond.Once );
+            PlotLine( curve.Name, xs, ys, lineColor );
+        }
+
+        // Returns true if the point is being dragged
+        private bool DrawKey( AvfxCurveKey key, int dragPointId, Vector4 lineColor ) {
+            var isSelected = Selected.Contains( key );
+
+            var pointSize = PrimaryKey == key ? Plugin.Configuration.CurveEditorPrimarySelectedSize : ( isSelected ? Plugin.Configuration.CurveEditorSelectedSize : Plugin.Configuration.CurveEditorPointSize );
+            if( IsColor ) ImPlot.GetPlotDrawList().AddCircleFilled( ImPlot.PlotToPixels( key.Point ), pointSize + Plugin.Configuration.CurveEditorColorRingSize, Invert( key.Color ) );
+
+            var x = key.DisplayX;
+            var y = key.DisplayY;
+            if( !ImPlot.DragPoint( dragPointId, ref x, ref y, IsColor ? new Vector4( key.Color, 1 ) : lineColor, pointSize, ImPlotDragToolFlags.Delayed ) ) return false;
+
+            if( !isSelected ) Select( key );
+            if( !Editing ) {
+                Editing = true;
+                Selected.ForEach( x => x.StartDragging() );
+            }
+            MoveSelected( x - key.DisplayX, y - key.DisplayY );
+            return true;
+        }
+
+        private void MoveSelected( double diffX, double diffY ) {
+            diffX = Math.Round( diffX );
+            diffX = Math.Min( diffX, short.MaxValue - Selected.Max( x => x.DisplayX ) );
+            diffX = Math.Max( diffX, -Selected.Min( x => x.DisplayX ) );
+            foreach( var key in Selected ) {
+                key.DisplayX += diffX;
+                key.DisplayY += diffY;
+            }
+        }
+
+        private void StopDragging() {
+            Editing = false;
+            var commands = new List<ICommand>();
+            Selected.ForEach( x => x.StopDragging( commands ) );
+            CommandManager.Add( new CompoundCommand( commands, OnUpdate ) );
+        }
+
+        private void SingleSelect() {
+            var mousePos = ImGui.GetMousePos();
+            AvfxCurveKey? closest = null;
+            var closestDistance = ( float )Plugin.Configuration.CurveEditorGrabbingDistance;
+            foreach( var key in AssignedCurves.SelectMany( x => x.Keys ) ) {
+                var distance = ( ImPlot.PlotToPixels( key.Point ) - mousePos ).Length();
+                if( distance >= closestDistance ) continue;
+                closestDistance = distance;
+                closest = key;
+            }
+
+            if( !ImGui.GetIO().KeyShift ) Selected.Clear();
+            if( closest != null && !Selected.Contains( closest ) ) Selected.Add( closest );
+        }
+
+        public int SelectedCount => Selected.Count;
+
+        public void Select( AvfxCurveKey key ) {
+            Selected.Clear();
+            Selected.Add( key );
+        }
+
+        public void DeleteSelected() {
+            if( Selected.Count == 0 ) return;
+            var commands = new List<ICommand>();
+            foreach( var key in Selected ) commands.Add( new ListRemoveCommand<AvfxCurveKey>( key.Curve.Keys, key ) );
+            Selected.Clear();
+            CommandManager.Add( new CompoundCommand( commands, OnUpdate ) );
         }
 
         private void NewPoint() {
             var point = ImPlot.GetPlotMousePos();
+            if( !AssignedCurves.Any() ) return;
             if( AssignedCurves.Count() == 1 ) NewPoint( AssignedCurves.First(), point ); // only one possible curve
             else {
-                var selectedCurves = Selected.Select( x => x.Item1 ).Distinct(); // add to currently selected curve
-                if( selectedCurves.Count() == 1 ) NewPoint( selectedCurves.First(), point );
+                var selectedCurves = Selected.Select( x => x.Curve ).Distinct(); // add to currently selected curve
+                if( selectedCurves.Count() == 1 && AssignedCurves.All( x => x.Keys.Count > 0 ) ) NewPoint( selectedCurves.First(), point );
                 else { // need to create popup to pick
                     SavedPoint = point;
                     ImGui.OpenPopup( "NewPointPopup" );
@@ -373,19 +391,10 @@ namespace VfxEditor.Formats.AvfxFormat.Curve.Lines {
         }
 
         private void NewPoint( AvfxCurveData curve, ImPlotPoint point ) {
-            var time = Math.Round( point.X );
-            var insertIdx = 0;
-            foreach( var key in curve.Keys ) {
-                if( key.DisplayX > time ) break;
-                insertIdx++;
-            }
-
-            CommandManager.Add( new ListAddCommand<AvfxCurveKey>(
-                curve.Keys,
-                new AvfxCurveKey( curve, KeyType.Linear, ( int )time, 1, 1, IsColor ? 1.0f : ( float )curve.ToRadians( point.Y ) ),
-                insertIdx,
-                ( _, _ ) => OnUpdate()
-            ) );
+            var time = ( int )Math.Clamp( Math.Round( point.X ), 0, short.MaxValue );
+            var newKey = new AvfxCurveKey( curve, KeyType.Linear, time, 1, 1, IsColor ? 1.0f : ( float )curve.ToRadians( point.Y ) );
+            CommandManager.Add( new ListAddCommand<AvfxCurveKey>( curve.Keys, newKey, curve.GetInsertIdx( time ), ( _, _ ) => OnUpdate() ) );
+            Select( newKey );
         }
 
         public void OnUpdate() {
@@ -393,7 +402,7 @@ namespace VfxEditor.Formats.AvfxFormat.Curve.Lines {
             UpdateRender();
         }
 
-        public void DrawGradient() {
+        private void DrawGradient() {
             if( !IsColor || ColorCurve!.Keys.Count < 2 ) return;
 
             Plugin.DirectXManager.GradientRenderer.UpdateTexture( RenderId, File.GradientInstance, UpdateRender );
@@ -418,10 +427,10 @@ namespace VfxEditor.Formats.AvfxFormat.Curve.Lines {
             _ => LineColors[curveIdx % LineColors.Length],
         };
 
-        private static void PlotLine( string label, double[] xs, double[] ys, Vector4 color ) {
+        private static void PlotLine( string label, double[] xs, double[] ys, Vector4 color, ImPlotItemFlags flags = ImPlotItemFlags.None ) {
             if( xs.Length == 0 ) return;
             ImPlot.SetNextLineStyle( color, Plugin.Configuration.CurveEditorLineWidth );
-            ImPlot.PlotLine( label, ref xs[0], ref ys[0], xs.Length );
+            ImPlot.PlotLine( label, ref xs[0], ref ys[0], xs.Length, ( ImPlotLineFlags )flags );
         }
 
         private static uint Invert( Vector3 color ) =>
@@ -435,34 +444,23 @@ namespace VfxEditor.Formats.AvfxFormat.Curve.Lines {
             return false;
         }
 
-        private void Copy() {
-            CopiedKeys.Clear();
-            foreach( var curve in AssignedCurves ) CopiedKeys.Add( curve.GetAvfxName(), [.. curve.Keys.Select( x => x.CopyPasteData )] );
-        }
+        private void Copy() => LineEditorClipboard.Copy( AssignedCurves, IsColor );
 
         private void Paste() => PerformOnCopiedKeys( ( commands, keys, curve ) => {
             foreach( var key in keys ) {
-                commands.Add( new ListAddCommand<AvfxCurveKey>( curve.Keys, new( curve, key ) ) );
+                var newKey = new AvfxCurveKey( curve, key );
+                commands.Add( new ListAddCommand<AvfxCurveKey>( curve.Keys, newKey, curve.GetInsertIdx( newKey.Time.Value ) ) );
             }
         } );
 
         private void Replace() => PerformOnCopiedKeys( ( commands, keys, curve ) => {
-            commands.Add( new ListSetCommand<AvfxCurveKey>( curve.Keys, [.. keys.Select( x => new AvfxCurveKey( curve, x ) )] ) );
+            commands.Add( new ListSetCommand<AvfxCurveKey>( curve.Keys, keys.Select( x => new AvfxCurveKey( curve, x ) ) ) );
         } );
 
         private void PerformOnCopiedKeys( Action<List<ICommand>, List<(KeyType, Vector4)>, AvfxCurveData> action ) {
             var commands = new List<ICommand>();
-            if( CopiedKeys.Count == 0 || !AssignedCurves.Any() ) return;
-            if( CopiedKeys.Count == 1 && AssignedCurves.Count() == 1 ) {
-                action( commands, CopiedKeys.First().Value, AssignedCurves.First() );
-            }
-            else {
-                foreach( var (name, keys) in CopiedKeys ) {
-                    if( !AssignedCurves.FindFirst( x => x.GetAvfxName() == name, out var curve ) ) continue;
-                    action( commands, keys, curve );
-                }
-            }
-            CommandManager.Add( new CompoundCommand( commands, OnUpdate ) );
+            foreach( var (curve, keys) in LineEditorClipboard.GetMatches( [.. AssignedCurves], IsColor ) ) action( commands, keys, curve );
+            if( commands.Count > 0 ) CommandManager.Add( new CompoundCommand( commands, OnUpdate ) );
         }
 
         private void Clear() {

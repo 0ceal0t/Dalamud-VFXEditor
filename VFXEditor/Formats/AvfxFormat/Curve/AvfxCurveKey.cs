@@ -21,7 +21,7 @@ using static VfxEditor.Formats.AvfxFormat.Base.Enums;
 namespace VfxEditor.Formats.AvfxFormat.Curve {
     public class AvfxCurveKey {
         public static readonly KeyType[] KeyTypeOptions = Enum.GetValues<KeyType>();
-        private readonly AvfxCurveData Curve;
+        public readonly AvfxCurveData Curve;
         private bool IsColor => Curve.IsColor;
 
         private bool Editing = false;
@@ -109,16 +109,17 @@ namespace VfxEditor.Formats.AvfxFormat.Curve {
             using( var style = ImRaii.PushStyle( ImGuiStyleVar.ItemSpacing, ImGui.GetStyle().ItemInnerSpacing ) ) {
                 // Delete
                 if( UiUtils.RemoveButton( FontAwesomeIcon.Trash.ToIconString() ) ) {
-                    CommandManager.Add( new ListRemoveCommand<AvfxCurveKey>( Curve.Keys, this, ( _, _ ) => editor.OnUpdate() ) );
+                    editor.DeleteSelected();
                     return;
                 }
-                UiUtils.Tooltip( "Delete" );
+                UiUtils.Tooltip( editor.SelectedCount > 1 ? "Delete selected points" : "Delete" );
 
                 // Duplicate
                 ImGui.SameLine();
                 if( ImGui.Button( FontAwesomeIcon.Copy.ToIconString() ) ) {
                     var newKey = new AvfxCurveKey( Curve, Type.Value, Time.Value + 1, Data.Value.X, Data.Value.Y, Data.Value.Z );
                     CommandManager.Add( new ListAddCommand<AvfxCurveKey>( Curve.Keys, newKey, Curve.Keys.IndexOf( this ) + 1, ( _, _ ) => editor.OnUpdate() ) );
+                    editor.Select( newKey );
                 }
                 UiUtils.Tooltip( "Duplicate" );
 
@@ -161,8 +162,8 @@ namespace VfxEditor.Formats.AvfxFormat.Curve {
             else {
                 ImGui.TableSetupColumn( "Time" );
                 ImGui.TableSetupColumn( "Type" );
-                ImGui.TableSetupColumn( "In Weight" );
                 ImGui.TableSetupColumn( "Out Weight" );
+                ImGui.TableSetupColumn( "In Weight" );
                 ImGui.TableSetupColumn( "Value" );
                 ImGui.TableHeadersRow();
 
@@ -177,15 +178,11 @@ namespace VfxEditor.Formats.AvfxFormat.Curve {
                 Type.Draw();
 
                 var converted = Converted;
-                var inWeight = converted.X;
-                var outWeight = converted.Y;
+                var outWeight = converted.X;
+                var inWeight = converted.Y;
                 var value = converted.Z;
 
                 var edited = false;
-
-                ImGui.TableNextColumn();
-                ImGui.SetNextItemWidth( -1 );
-                edited |= ImGui.InputFloat( "##InWeight", ref inWeight );
 
                 ImGui.TableNextColumn();
                 ImGui.SetNextItemWidth( -1 );
@@ -193,10 +190,14 @@ namespace VfxEditor.Formats.AvfxFormat.Curve {
 
                 ImGui.TableNextColumn();
                 ImGui.SetNextItemWidth( -1 );
+                edited |= ImGui.InputFloat( "##InWeight", ref inWeight );
+
+                ImGui.TableNextColumn();
+                ImGui.SetNextItemWidth( -1 );
                 edited |= ImGui.InputFloat( "##Value", ref value );
                 if( edited ) {
                     CommandManager.Add( new CompoundCommand( [
-                        new ParsedSimpleCommand<Vector3>( Data, new Vector3( inWeight, outWeight, (float)Curve.ToRadians( value ) )  )
+                        new ParsedSimpleCommand<Vector3>( Data, new Vector3( outWeight, inWeight, (float)Curve.ToRadians( value ) )  )
                     ], onChangeAction: editor.OnUpdate ) );
                 }
             }

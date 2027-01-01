@@ -59,10 +59,10 @@ namespace VfxEditor.Formats.AvfxFormat.Curve {
         public override void DrawBody() { } // should not be drawing this
 
         public void Sort( List<ICommand> commands ) {
-            var sorted = new List<AvfxCurveKey>( Keys );
-            sorted.Sort( ( x, y ) => x.Time.Value.CompareTo( y.Time.Value ) );
-            commands.Add( new ListSetCommand<AvfxCurveKey>( Keys, sorted, Cleanup ) );
+            commands.Add( new ListSetCommand<AvfxCurveKey>( Keys, Keys.OrderBy( x => x.Time.Value ), Cleanup ) ); // keeps the order of keys with the same time
         }
+
+        public int GetInsertIdx( int time ) => Keys.TakeWhile( x => x.Time.Value <= time ).Count();
 
         public double ToRadians( double value ) {
             if( Type != CurveType.Angle || !Plugin.Configuration.UseDegreesForAngles ) return value;
