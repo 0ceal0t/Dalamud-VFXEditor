@@ -51,6 +51,7 @@ namespace VfxEditor.Formats.KdbFormat.Nodes {
 
         public double Coeff { get; private set; }
         public uint Unknown { get; private set; }
+        public int ConnectionId { get; private set; }
 
         public ConnectionType SourceType { get; private set; }
         public ConnectionType TargetType { get; private set; }
@@ -58,17 +59,16 @@ namespace VfxEditor.Formats.KdbFormat.Nodes {
         // jank stuff for writing stuff
         private readonly KdbNode SourceNode;
         private readonly KdbNode TargetNode;
-        private readonly int ConnectionIdx;
 
         public KdbConnection(
             ParsedFnvHash name, KdbNode sourceNode, KdbNode targetNode,
-            int connectionIdx, ConnectionType sourceType, ConnectionType targetType, double coeff, uint unknown ) {
+            int connectionId, ConnectionType sourceType, ConnectionType targetType, double coeff, uint unknown ) {
             NameHash.Value = name.Value;
             NameHash.NameOffset = name.NameOffset;
 
             SourceNode = sourceNode;
             TargetNode = targetNode;
-            ConnectionIdx = connectionIdx;
+            ConnectionId = connectionId;
             SourceType = sourceType;
             TargetType = targetType;
             Coeff = coeff;
@@ -97,7 +97,7 @@ namespace VfxEditor.Formats.KdbFormat.Nodes {
             TargetIdx = reader.ReadInt32();
             TargetType = ( ConnectionType )reader.ReadUInt32();
 
-            reader.ReadUInt32(); // index of connection to input, if there are multiple
+            ConnectionId = reader.ReadInt32();
 
             reader.ReadUInt32(); // 0
             reader.ReadUInt32(); // 0
@@ -119,7 +119,7 @@ namespace VfxEditor.Formats.KdbFormat.Nodes {
             writer.Write( TargetIdx );
             writer.Write( ( uint )TargetType );
 
-            writer.Write( ConnectionIdx );
+            writer.Write( ConnectionId );
 
             writer.Write( 0 );
             writer.Write( 0 );

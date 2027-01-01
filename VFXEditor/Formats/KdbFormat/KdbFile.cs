@@ -147,7 +147,7 @@ namespace VfxEditor.Formats.KdbFormat {
                     }
 
                     var ignoreStart = ( int )reader.BaseStream.Position;
-                    FileUtils.PadTo( reader, 8 );
+                    if( nodes.Count > 0 ) FileUtils.PadTo( reader, nodes[0].BodyAlignment );
                     VerifyIgnore.Add( (ignoreStart, ( int )reader.BaseStream.Position) );
 
                     foreach( var node in nodes.Where( x => x is not KdbConnection ) ) NodeGraph.AddToCanvas( node, false );
@@ -172,7 +172,7 @@ namespace VfxEditor.Formats.KdbFormat {
                             connectionMissing = true;
                             Dalamud.Error( $"{connection.TargetType} for {targetNode.Type} should accept multiple inputs" );
                         }
-                        targetSlot.Connect( sourceSlot, node.NameHash, connection.Coeff, connection.Unknown );
+                        targetSlot.Connect( sourceSlot, node.NameHash, connection.Coeff, connection.Unknown, connection.ConnectionId );
                     }
 
                     NodeGraph.Canvas.Organize();
@@ -264,12 +264,12 @@ namespace VfxEditor.Formats.KdbFormat {
 
             foreach( var node in Nodes ) {
                 foreach( var slot in node.Inputs ) {
-                    foreach( var (_connectedSlot, idx) in slot.GetConnections().WithIndex() ) {
+                    foreach( var _connectedSlot in slot.GetConnections() ) {
                         var connectedSlot = ( KdbSlot )_connectedSlot;
-                        var data = slot.Data.TryGetValue( connectedSlot, out var _data ) ? _data : new();
+                        var data = slot.GetData( connectedSlot );
                         var connection = new KdbConnection(
                             data.Name, ( KdbNode )connectedSlot.Node, ( KdbNode )slot.Node,
-                            idx, connectedSlot.Type, slot.Type, data.Coeff.Value, data.Unknown.Value );
+                            data.Id.Value, connectedSlot.Type, slot.Type, data.Coeff.Value, data.Unknown.Value );
                         allNodes.Add( connection );
                         connections.Add( connection );
                     }
@@ -286,9 +286,8 @@ namespace VfxEditor.Formats.KdbFormat {
                 node.Write( writer, nodePositions );
             }
 
-            FileUtils.PadTo( writer, 8 );
-
             foreach( var node in allNodes ) {
+                FileUtils.PadTo( writer, node.BodyAlignment );
                 UpdatePlaceholder( nodePositions[node], writer.BaseStream.Position, writer );
                 node.WriteBody( writer );
             }

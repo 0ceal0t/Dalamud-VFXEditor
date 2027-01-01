@@ -36,6 +36,7 @@ namespace VfxEditor.Formats.KdbFormat.Nodes {
 
     public abstract class KdbNode : Node<KdbSlot> { // TODO: body stuff
         public abstract KdbNodeType Type { get; }
+        public virtual int BodyAlignment => 8;
         public readonly ParsedFnvHash NameHash = new( "Name" );
         public readonly ParsedUIntHex Unknown1 = new( "Unknown 1" );
         public readonly ParsedUIntHex Unknown2 = new( "Unknown 2" );
