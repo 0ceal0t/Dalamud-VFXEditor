@@ -1,19 +1,17 @@
 using System;
-using System.Collections.Generic;
 using System.Numerics;
 using VfxEditor.Formats.TmbFormat.Entries;
 using VfxEditor.Formats.TmbFormat.Track;
 using VfxEditor.Ui.Components.Timeline;
 
 namespace VfxEditor.Formats.TmbFormat.Components.Timeline {
-    public class TmbEntryRow : TimelineDotRow, ITimelineItem {
+    public class TmbEntryRow : TimelineDotRow {
         private readonly TmbEntry Entry;
 
         private Tmtr Track => Entry.File.AllTracks.Find( x => x.Entries.Contains( Entry ) );
 
         public TmbEntryRow( TmbEntry entry ) {
             Entry = entry;
-            Items = [this];
         }
 
         public override string Text => Entry.Text;
@@ -22,11 +20,9 @@ namespace VfxEditor.Formats.TmbFormat.Components.Timeline {
 
         protected override Vector4? TextColor => DangerColor;
 
-        protected override Vector4? GetColor( ITimelineItem item ) => DangerColor;
+        protected override Vector4? Color => DangerColor;
 
-        public override IReadOnlyList<ITimelineItem> Items { get; }
-
-        public TimelineRange Range {
+        public override TimelineRange Range {
             get => new( Entry.Time.Value, 1 );
             set => Entry.Time.Value = Math.Min( value.Start, short.MaxValue );
         }
@@ -35,6 +31,6 @@ namespace VfxEditor.Formats.TmbFormat.Components.Timeline {
 
         public override void Remove() => Track?.DeleteEntry( Entry );
 
-        public override void DrawSelected( ITimelineItem item ) => Entry.DrawBody();
+        public override void DrawSelected() => Entry.DrawBody();
     }
 }

@@ -33,7 +33,7 @@ namespace VfxEditor.Formats.AvfxFormat.Timeline.Items {
             item.StartTime.Value = 0;
 
             CommandManager.Add( new ListAddCommand<AvfxTimelineItem>( Items, item, OnItemAddedOrRemoved ) );
-            Select( item.Row, item.Row );
+            Select( item.Row );
         }
 
         public void Remove( AvfxTimelineItem item ) => CommandManager.Add( new ListRemoveCommand<AvfxTimelineItem>( Items, item, OnItemAddedOrRemoved ) );

@@ -40,7 +40,5 @@ namespace VfxEditor.Ui.Components.Timeline {
         public Vector2 ToScreen( float frame, float y ) => new( FrameToX( frame ), Min.Y + y * Height );
 
         public bool IsHovered( Vector2 min, Vector2 max ) => CanInteract && UiUtils.MouseOver( min, max );
-
-        public bool IsClicked( Vector2 min, Vector2 max ) => IsHovered( min, max ) && ImGui.IsMouseClicked( ImGuiMouseButton.Left );
     }
 }

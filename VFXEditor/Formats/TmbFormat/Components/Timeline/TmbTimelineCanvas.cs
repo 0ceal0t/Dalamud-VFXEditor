@@ -19,7 +19,7 @@ namespace VfxEditor.Formats.TmbFormat.Components.Timeline {
 
         protected override void OnAdd() {
             var actor = File.ActorsDropdown.Add();
-            Select( actor.Row, null );
+            Select( actor.Row );
         }
     }
 }

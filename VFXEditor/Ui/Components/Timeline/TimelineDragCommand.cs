@@ -2,19 +2,19 @@ using VfxEditor.Data.Command;
 
 namespace VfxEditor.Ui.Components.Timeline {
     public class TimelineDragCommand : ICommand {
-        private readonly ITimelineItem Item;
+        private readonly TimelineItemRow Row;
         private readonly TimelineRange State;
         private readonly TimelineRange PrevState;
 
-        public TimelineDragCommand( ITimelineItem item, TimelineRange prevState, TimelineRange state ) {
-            Item = item;
+        public TimelineDragCommand( TimelineItemRow row, TimelineRange prevState, TimelineRange state ) {
+            Row = row;
             State = state;
             PrevState = prevState;
-            Item.Range = State;
+            Row.Range = State;
         }
 
-        public void Redo() => Item.Range = State;
+        public void Redo() => Row.Range = State;
 
-        public void Undo() => Item.Range = PrevState;
+        public void Undo() => Row.Range = PrevState;
     }
 }

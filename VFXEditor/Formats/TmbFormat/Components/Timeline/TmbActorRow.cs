@@ -27,6 +27,6 @@ namespace VfxEditor.Formats.TmbFormat.Components.Timeline {
 
         public override void OnAdd() => Actor.AddTrack();
 
-        public override void DrawSelected( ITimelineItem item ) => Actor.Draw();
+        public override void DrawSelected() => Actor.Draw();
     }
 }

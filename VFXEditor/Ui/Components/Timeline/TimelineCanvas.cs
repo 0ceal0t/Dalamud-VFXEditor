@@ -1,4 +1,5 @@
 using Dalamud.Bindings.ImGui;
+using Dalamud.Interface;
 using Dalamud.Interface.Utility.Raii;
 using System;
 using System.Collections.Generic;
@@ -10,21 +11,21 @@ using VfxEditor.Utils;
 
 namespace VfxEditor.Ui.Components.Timeline {
     public abstract class TimelineCanvas : IUiItem {
-        private record class Hit( TimelineRow Row, ITimelineItem Item, TimelineRange Range, TimelineDragPart Part );
+        private record class Hit( TimelineItemRow Row, TimelineRange Range, TimelineDragPart Part );
 
-        protected virtual float HeaderHeight => 20f;
+        protected virtual float HeaderHeight => 25f;
         protected virtual float LegendWidth => 200f;
         private const float MinHeight = 100f;
         private const float ScrollBarHeight = 14f;
         private const float IndentWidth = 16f;
+        private const float CellPadding = 2f;
 
         public readonly TimelineViewport Viewport = new();
         private readonly TimelineScrollBar ScrollBar = new();
 
         public TimelineRow SelectedRow { get; protected set; }
-        public ITimelineItem SelectedItem { get; protected set; }
 
-        private Hit Hovered; // From the previous frame, since later items are drawn on top of earlier ones
+        private Hit Hovered; // From the previous frame
         private Hit NextHovered;
         private Hit DragHit;
         private TimelineRange CurrentDragRange;
@@ -50,19 +51,18 @@ namespace VfxEditor.Ui.Components.Timeline {
 
         protected virtual void DrawOverlay( TimelineContext ctx ) { }
 
-        public virtual void Select( TimelineRow row, ITimelineItem item ) {
+        public virtual void Select( TimelineRow row ) {
             SelectedRow = row;
-            SelectedItem = item;
         }
 
-        public void ClearSelected() => Select( null, null );
+        public void ClearSelected() => Select( null );
 
-        public TimelineDragPart? GetActivePart( ITimelineItem item ) {
+        public TimelineDragPart? GetActivePart( TimelineItemRow row ) {
             var hit = DragHit ?? Hovered;
-            return hit?.Item == item ? hit?.Part : null;
+            return hit?.Row == row ? hit?.Part : null;
         }
 
-        public void SetHovered( TimelineRow row, ITimelineItem item, TimelineDragPart part ) => NextHovered = new( row, item, item.Range, part );
+        public void SetHovered( TimelineItemRow row, TimelineDragPart part ) => NextHovered = new( row, row.Range, part );
 
         public void RemoveAfterDraw( TimelineRow row ) => ToRemove = row;
 
@@ -86,7 +86,7 @@ namespace VfxEditor.Ui.Components.Timeline {
             }
 
             if( LastAdd != null && !GetAllRows().Contains( LastAdd ) ) LastAdd = null;
-            LastAdd?.DrawAddPopup();
+            LastAdd?.DrawAddPopup( this );
 
             if( SelectedRow != null && !GetAllRows().Contains( SelectedRow ) ) ClearSelected();
 
@@ -94,7 +94,7 @@ namespace VfxEditor.Ui.Components.Timeline {
 
             ImGui.SetCursorPosY( ImGui.GetCursorPosY() + 5 );
             using var child = ImRaii.Child( "Child" );
-            SelectedRow.DrawSelected( SelectedItem );
+            SelectedRow.DrawSelected();
         }
 
         private void UpdateSplit() {
@@ -124,8 +124,6 @@ namespace VfxEditor.Ui.Components.Timeline {
             UpdateFrames( contentWidth - LegendWidth );
             UpdatePanning( pos, pos + new Vector2( width, height ) );
 
-            ImGui.GetWindowDrawList().AddRectFilled( pos, pos + new Vector2( width, height ), TimelineColors.Background );
-
             ScrollBar.Draw( Viewport, LegendWidth, ScrollBarHeight );
             DrawHeader( contentWidth );
 
@@ -140,7 +138,7 @@ namespace VfxEditor.Ui.Components.Timeline {
         private void UpdateFrames( float width ) {
             var min = 0;
             var max = 1;
-            foreach( var range in GetAllRows().SelectMany( x => x.Ranges ) ) {
+            foreach( var range in GetAllRows().OfType<TimelineItemRow>().Select( x => x.Range ) ) {
                 min = Math.Min( min, range.Start );
                 max = Math.Max( max, range.End );
             }
@@ -168,23 +166,33 @@ namespace VfxEditor.Ui.Components.Timeline {
         private void DrawHeader( float width ) {
             var min = ImGui.GetCursorScreenPos();
             var max = min + new Vector2( width, HeaderHeight );
-            ImGui.InvisibleButton( "Header", max - min );
+            var ctx = new TimelineContext( this, ImGui.GetWindowDrawList(), min, max, LegendWidth, 0, false );
+            ctx.DrawList.AddRectFilled( min, max, ImGui.GetColorU32( ImGuiCol.TableHeaderBg ) );
 
-            var ctx = new TimelineContext( this, ImGui.GetWindowDrawList(), min, max, LegendWidth, 0, ImGui.IsItemHovered() );
-            ctx.DrawList.AddRectFilled( min, max, TimelineColors.Header );
-            if( CanAdd && TimelineRow.DrawAddRemove( ctx, new Vector2( ctx.LegendMax.X - 28, ctx.Min.Y + 2 ), true ) ) OnAdd();
+            if( CanAdd ) {
+                var size = HeaderHeight - 2;
+                ImGui.SetCursorScreenPos( new Vector2( ctx.LegendMax.X - size - CellPadding, min.Y + 1 ) );
+                if( TimelineRow.DrawIconButton( FontAwesomeIcon.Plus, TimelineColors.Button, new Vector2( size ) ) ) OnAdd();
+            }
+            ImGui.SetCursorScreenPos( min );
+            ImGui.Dummy( max - min );
 
             ctx.DrawList.PushClipRect( ctx.ContentMin, max, true );
             var labelStep = Viewport.GetLabelStep( 150 );
             foreach( var frame in GetTicks( labelStep ) ) {
                 var isLabel = frame % labelStep == 0;
                 var x = MathF.Floor( ctx.FrameToX( frame ) );
-                var top = isLabel ? 4 : ( frame % ( labelStep / 2 ) == 0 ? 10 : 14 );
+                var top = HeaderHeight - ( isLabel ? 16 : ( frame % ( labelStep / 2 ) == 0 ? 10 : 6 ) );
                 ctx.DrawList.AddLine( new Vector2( x, min.Y + top ), new Vector2( x, max.Y - 1 ), TimelineColors.HeaderLine, 1 );
                 if( isLabel ) ctx.DrawList.AddText( new Vector2( x + 3, min.Y ), TimelineColors.HeaderText, $"{frame}" );
             }
             ctx.DrawList.PopClipRect();
+
+            DrawDivider( ctx.DrawList, ctx.ContentMin.X, min.Y, max.Y );
         }
+
+        private static void DrawDivider( ImDrawListPtr drawList, float x, float minY, float maxY ) =>
+            drawList.AddRectFilled( new Vector2( x - 1, minY ), new Vector2( x, maxY ), ImGui.GetColorU32( ImGuiCol.TableBorderStrong ) );
 
         private IEnumerable<int> GetTicks( int labelStep ) {
             var step = labelStep / 10;
@@ -196,28 +204,19 @@ namespace VfxEditor.Ui.Components.Timeline {
 
         private void DrawRows( List<TimelineRowEntry<TimelineRow>> rows, float width, float visibleMin, float visibleMax ) {
             var heights = rows.Select( x => x.Row.Height ).ToList();
-            var arrowWidth = rows.Any( x => x.HasSubRows ) ? IndentWidth : 0; // Keep everything lined up, even if only some rows have arrows
 
             var min = ImGui.GetCursorScreenPos();
             var max = min + new Vector2( width, Math.Max( heights.Sum(), 1 ) );
-            ImGui.InvisibleButton( "Rows", max - min );
-
-            var canInteract = ImGui.IsItemHovered() && DragHit == null;
-            var drawList = ImGui.GetWindowDrawList();
-            var all = new TimelineContext( this, drawList, min, max, LegendWidth, 0, canInteract );
             var mouse = ImGui.GetIO().MousePos;
 
-            // ===== BACKGROUND =======
+            ImGui.SetCursorScreenPos( min with { X = min.X + LegendWidth } );
+            ImGui.InvisibleButton( "Content", max - min - new Vector2( LegendWidth, 0 ) );
+            var canInteract = ImGui.IsItemHovered() && DragHit == null;
 
-            var y = min.Y;
-            for( var i = 0; i < rows.Count; i++ ) {
-                var rowMin = new Vector2( min.X, y );
-                var rowMax = new Vector2( max.X, y + heights[i] );
-                y = rowMax.Y;
+            var drawList = ImGui.GetWindowDrawList();
+            var all = new TimelineContext( this, drawList, min, max, LegendWidth, 0, canInteract );
 
-                drawList.AddRectFilled( rowMin + new Vector2( 0, 1 ), rowMax, ( i & 1 ) == 1 ? TimelineColors.RowAlternate : TimelineColors.Row );
-                if( canInteract && mouse.Y >= rowMin.Y && mouse.Y < rowMax.Y ) drawList.AddRectFilled( rowMin + new Vector2( 0, 1 ), rowMax, TimelineColors.RowHovered );
-            }
+            DrawLegend( rows, heights, min, width, visibleMin, visibleMax );
 
             drawList.PushClipRect( all.ContentMin, max, true );
             foreach( var frame in GetTicks( Viewport.GetLabelStep( 150 ) ) ) {
@@ -229,9 +228,9 @@ namespace VfxEditor.Ui.Components.Timeline {
             // ====== ROWS =========
 
             NextHovered = null;
-            y = min.Y;
+            var y = min.Y;
             for( var i = 0; i < rows.Count; i++ ) {
-                var (row, depth, hasSubRows) = rows[i];
+                var row = rows[i].Row;
                 var rowMin = new Vector2( min.X, y );
                 var rowMax = new Vector2( max.X, y + heights[i] );
                 y = rowMax.Y;
@@ -243,21 +242,10 @@ namespace VfxEditor.Ui.Components.Timeline {
 
                 if( rowMax.Y < visibleMin || rowMin.Y > visibleMax ) continue;
 
-                var indent = depth * IndentWidth + arrowWidth;
                 var rowHovered = canInteract && mouse.Y >= rowMin.Y && mouse.Y < rowMax.Y;
-                var ctx = new TimelineContext( this, drawList, rowMin, rowMax, LegendWidth, indent, rowHovered );
-
-                using var _ = ImRaii.PushId( i );
-
-                drawList.PushClipRect( rowMin, ctx.LegendMax, true );
-                var overArrow = hasSubRows && DrawArrow( row, ctx );
-                row.DrawLegend( overArrow ? new( this, drawList, rowMin, rowMax, LegendWidth, indent, false ) : ctx );
-                drawList.PopClipRect();
+                var ctx = new TimelineContext( this, drawList, rowMin, rowMax, LegendWidth, 0, rowHovered );
 
                 drawList.PushClipRect( ctx.ContentMin, rowMax, true );
-                if( row == SelectedRow ) {
-                    drawList.AddRectFilled( ctx.ContentMin, rowMax, ImGui.GetColorU32( Plugin.Configuration.TimelineSelectedColor * new Vector4( 1, 1, 1, 0.75f ) ), 1 );
-                }
                 row.DrawContent( ctx );
                 drawList.PopClipRect();
             }
@@ -266,22 +254,50 @@ namespace VfxEditor.Ui.Components.Timeline {
             DrawOverlay( all );
             drawList.PopClipRect();
 
+            DrawDivider( drawList, all.ContentMin.X, visibleMin, visibleMax );
+
             ScrollToSelected = false;
             UpdateDragging( all );
         }
 
-        private bool DrawArrow( TimelineRow row, TimelineContext ctx ) {
-            var min = new Vector2( ctx.LegendMin.X - IndentWidth, ctx.Min.Y );
-            var max = new Vector2( ctx.LegendMin.X, ctx.Max.Y );
-            var hovered = ctx.IsHovered( min, max );
-            var color = hovered ? ImGui.GetColorU32( Plugin.Configuration.TimelineSelectedColor ) : TimelineColors.Arrow;
+        private void DrawLegend( List<TimelineRowEntry<TimelineRow>> rows, List<float> heights, Vector2 min, float width, float visibleMin, float visibleMax ) {
+            if( rows.Count == 0 ) return;
 
-            var center = ( min + max ) / 2 + new Vector2( 1, 0 );
-            if( row.IsExpanded ) ctx.DrawList.AddTriangleFilled( center + new Vector2( -4, -2 ), center + new Vector2( 4, -2 ), center + new Vector2( 0, 3 ), color );
-            else ctx.DrawList.AddTriangleFilled( center + new Vector2( -2, -4 ), center + new Vector2( 3, 0 ), center + new Vector2( -2, 4 ), color );
+            using var padding = ImRaii.PushStyle( ImGuiStyleVar.CellPadding, new Vector2( CellPadding, 0 ) );
+            ImGui.SetCursorScreenPos( min );
+            using var table = ImRaii.Table( "Legend", 4, ImGuiTableFlags.RowBg | ImGuiTableFlags.NoSavedSettings, new Vector2( width, 0 ) );
+            if( !table ) return;
 
-            if( ctx.IsClicked( min, max ) ) row.IsExpanded = !row.IsExpanded;
-            return hovered;
+            var buttonSize = heights.Min() - 2;
+            ImGui.TableSetupColumn( "Text", ImGuiTableColumnFlags.WidthStretch );
+            ImGui.TableSetupColumn( "Add", ImGuiTableColumnFlags.WidthFixed, rows.Any( x => x.Row.CanAdd ) ? buttonSize : 1 );
+            ImGui.TableSetupColumn( "Remove", ImGuiTableColumnFlags.WidthFixed, rows.Any( x => x.Row.CanRemove ) ? buttonSize : 1 );
+            ImGui.TableSetupColumn( "Content", ImGuiTableColumnFlags.WidthFixed, Math.Max( width - LegendWidth - CellPadding, 1 ) ); // Empty, only for the row backgrounds
+
+            var arrowWidth = rows.Any( x => x.HasSubRows ) ? IndentWidth : 0; // Keep everything lined up, even if only some rows have arrows
+            var y = min.Y;
+            for( var i = 0; i < rows.Count; i++ ) {
+                var (row, depth, hasSubRows) = rows[i];
+                var rowMin = new Vector2( min.X, y );
+                var rowMax = new Vector2( min.X + width, y + heights[i] );
+                y = rowMax.Y;
+
+                ImGui.TableNextRow( ImGuiTableRowFlags.None, heights[i] );
+                if( rowMax.Y < visibleMin || rowMin.Y > visibleMax ) continue;
+
+                using var _ = ImRaii.PushId( i );
+                ImGui.TableNextColumn();
+                var ctx = new TimelineContext( this, ImGui.GetWindowDrawList(), rowMin, rowMax, LegendWidth, depth * IndentWidth + arrowWidth, false );
+                if( hasSubRows ) DrawArrow( row, ctx );
+                row.DrawLegend( ctx );
+            }
+        }
+
+        private static void DrawArrow( TimelineRow row, TimelineContext ctx ) {
+            ImGui.SetCursorScreenPos( ctx.LegendMin + new Vector2( -IndentWidth + CellPadding, 1 ) );
+            using var _ = ImRaii.PushId( "Arrow" );
+            var icon = row.IsExpanded ? FontAwesomeIcon.CaretDown : FontAwesomeIcon.CaretRight;
+            if( TimelineRow.DrawIconButton( icon, TimelineColors.Arrow, new Vector2( IndentWidth, ctx.Height - 2 ) ) ) row.IsExpanded = !row.IsExpanded;
         }
 
         private void UpdateDragging( TimelineContext ctx ) {
@@ -293,7 +309,7 @@ namespace VfxEditor.Ui.Components.Timeline {
                     if( IsEmptyClicked( ctx ) ) ClearSelected();
                     return;
                 }
-                if( ImGui.IsMouseDoubleClicked( ImGuiMouseButton.Left ) ) Hovered.Row.OnDoubleClick( Hovered.Item );
+                if( ImGui.IsMouseDoubleClicked( ImGuiMouseButton.Left ) ) Hovered.Row.OnDoubleClick();
                 if( !ImGui.IsMouseClicked( ImGuiMouseButton.Left ) ) return;
 
                 DragHit = Hovered;
@@ -308,14 +324,14 @@ namespace VfxEditor.Ui.Components.Timeline {
             var range = DragHit.Range.Drag( DragHit.Part, DragMoved ? ( int )MathF.Round( frame - DragFrame ) : 0 );
             if( range != CurrentDragRange ) {
                 CurrentDragRange = range;
-                DragHit.Item.Range = range;
+                DragHit.Row.Range = range;
             }
 
             if( ImGui.IsMouseDown( ImGuiMouseButton.Left ) ) return;
             var dragged = DragHit;
             DragHit = null;
-            if( !DragMoved ) Select( dragged.Row, dragged.Item );
-            else if( CurrentDragRange != dragged.Range ) CommandManager.Add( new TimelineDragCommand( dragged.Item, dragged.Range, CurrentDragRange ) );
+            if( !DragMoved ) Select( dragged.Row );
+            else if( CurrentDragRange != dragged.Range ) CommandManager.Add( new TimelineDragCommand( dragged.Row, dragged.Range, CurrentDragRange ) );
         }
 
         private static bool IsEmptyClicked( TimelineContext ctx ) {

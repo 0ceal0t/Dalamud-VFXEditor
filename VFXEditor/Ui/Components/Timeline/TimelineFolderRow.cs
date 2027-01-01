@@ -21,6 +21,6 @@ namespace VfxEditor.Ui.Components.Timeline {
             ctx.DrawList.AddRectFilled( new Vector2( start, y - 1 ), new Vector2( end, y + 2 ), ImGui.GetColorU32( Plugin.Configuration.TimelineBarColor with { W = 0.25f } ) );
         }
 
-        private static IEnumerable<TimelineRange> GetAllRanges( TimelineRow row ) => row.SubRows.SelectMany( x => x.Ranges.Concat( GetAllRanges( x ) ) );
+        private static IEnumerable<TimelineRange> GetAllRanges( TimelineRow row ) => row.SubRows.SelectMany( x => x is TimelineItemRow item ? [item.Range] : GetAllRanges( x ) );
     }
 }

@@ -119,7 +119,7 @@ namespace VfxEditor.Formats.TmbFormat.Track {
             if( UiUtils.IconButton( FontAwesomeIcon.Plus, "New" ) ) ImGui.OpenPopup( "NewEntryPopup" );
 
             if( ImGui.BeginPopup( "NewEntryPopup" ) ) {
-                DrawNewPopup();
+                DrawNewPopup( out var _ );
                 ImGui.EndPopup();
             }
         }
@@ -140,11 +140,13 @@ namespace VfxEditor.Formats.TmbFormat.Track {
             commands.Add( new ListAddCommand<TmbEntry>( File.AllEntries, entry, AllEntriesIdx ) );
         }
 
-        private void AddEntry( Type type ) {
+        private TmbEntry AddEntry( Type type ) {
             var constructor = type.GetConstructor( [typeof( TmbFile )] );
             var commands = new List<ICommand>();
-            AddEntry( commands, ( TmbEntry )constructor.Invoke( [File] ) );
+            var entry = ( TmbEntry )constructor.Invoke( [File] );
+            AddEntry( commands, entry );
             CommandManager.Add( new CompoundCommand( commands, File.RefreshIds ) );
+            return entry;
         }
 
         public void DeleteEntry( TmbEntry entry ) {
@@ -188,8 +190,10 @@ namespace VfxEditor.Formats.TmbFormat.Track {
             return ms.ToArray();
         }
 
-        public void DrawNewPopup() {
+        public bool DrawNewPopup( out TmbEntry entry ) {
             using var _ = ImRaii.PushId( "NewEntry" );
+            var ret = false;
+            entry = null;
 
             using( var font = ImRaii.PushFont( UiBuilder.IconFont ) ) {
                 if( ImGui.Button( FontAwesomeIcon.Upload.ToIconString() ) ) ImportDialog();
@@ -221,8 +225,13 @@ namespace VfxEditor.Formats.TmbFormat.Track {
 
                 ImGui.TextDisabled( option.Key );
                 ImGui.SameLine();
-                if( ImGui.Selectable( $"{option.Value.DisplayName}##{option.Key}", false, ImGuiSelectableFlags.SpanAllColumns ) ) AddEntry( option.Value.Type );
+                if( ImGui.Selectable( $"{option.Value.DisplayName}##{option.Key}", false, ImGuiSelectableFlags.SpanAllColumns ) ) {
+                    ret = true;
+                    entry = AddEntry( option.Value.Type );
+                }
             }
+
+            return ret;
         }
 
         private void ImportDialog() {

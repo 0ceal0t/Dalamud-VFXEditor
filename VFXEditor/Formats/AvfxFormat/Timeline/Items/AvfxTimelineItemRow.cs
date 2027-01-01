@@ -28,8 +28,8 @@ namespace VfxEditor.Formats.AvfxFormat.Timeline.Items {
 
         public override void Remove() => Item.Timeline.ItemCanvas.Remove( Item );
 
-        public override void OnDoubleClick( ITimelineItem item ) => AvfxFile.SelectItem( Item.Timeline.File.EmitterView, Item.Emitter );
+        public override void OnDoubleClick() => AvfxFile.SelectItem( Item.Timeline.File.EmitterView, Item.Emitter );
 
-        public override void DrawSelected( ITimelineItem item ) => Item.Draw();
+        public override void DrawSelected() => Item.Draw();
     }
 }

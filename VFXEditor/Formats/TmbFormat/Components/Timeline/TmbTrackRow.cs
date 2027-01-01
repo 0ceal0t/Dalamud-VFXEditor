@@ -32,11 +32,14 @@ namespace VfxEditor.Formats.TmbFormat.Components.Timeline {
 
         public override void OnAdd() => ImGui.OpenPopup( "TimelineNewEntry" );
 
-        public override void DrawAddPopup() {
+        public override void DrawAddPopup( TimelineCanvas canvas ) {
             using var popup = ImRaii.Popup( "TimelineNewEntry" );
-            if( popup ) Track.DrawNewPopup();
+            if( !popup || !Track.DrawNewPopup( out var entry ) ) return;
+
+            IsExpanded = true; // Otherwise the new entry would be hidden
+            canvas.Select( entry.Row );
         }
 
-        public override void DrawSelected( ITimelineItem item ) => Track.Draw();
+        public override void DrawSelected() => Track.Draw();
     }
 }

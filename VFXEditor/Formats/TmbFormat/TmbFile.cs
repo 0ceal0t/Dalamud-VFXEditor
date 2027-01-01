@@ -33,7 +33,7 @@ namespace VfxEditor.Formats.TmbFormat {
 
         private TmbEntry DraggingEntry = null;
 
-        private readonly TmbTimelineCanvas TimelineCanvas;
+        public readonly TmbTimelineCanvas TimelineCanvas;
         private readonly List<Tmtr> UnusedTracks;
         private readonly UiSplitView<Tmtr> UnusedTrackView;
 
