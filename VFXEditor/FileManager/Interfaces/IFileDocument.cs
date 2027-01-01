@@ -17,6 +17,8 @@ namespace VfxEditor.FileManager.Interfaces {
 
         bool CanExport();
 
+        bool CanSaveToWorkspace();
+
         void TextoolsExport( BinaryWriter writer, List<TTMPL_Simple> simplePartsOut, ref int modOffset );
 
         void PenumbraExportManipulations( List<object> manipulationsOut );

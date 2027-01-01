@@ -1,6 +1,5 @@
 using Dalamud.Interface.Windowing;
 using VfxEditor.Data;
-using VfxEditor.Data.Copy;
 using VfxEditor.FileManager.Interfaces;
 using VfxEditor.Select;
 using VfxEditor.Ui;
@@ -15,8 +14,6 @@ namespace VfxEditor.FileManager {
         public readonly int WindowId;
 
         public readonly ManagerConfiguration Configuration;
-
-        public readonly CopyManager Copy = new();
 
         public readonly WindowSystem WindowSystem = new();
 

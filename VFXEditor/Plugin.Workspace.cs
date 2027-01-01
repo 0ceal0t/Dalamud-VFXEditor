@@ -216,16 +216,16 @@ namespace VfxEditor {
                 return false;
             }
 
-            var offsets = new Dictionary<IFileManager, int>(); // Number of documents before import
+            var existingDocuments = new Dictionary<IFileManager, HashSet<IFileDocument>>(); // Before import
             var meta = JObject.Parse( File.ReadAllText( metaPath ) );
             foreach( var manager in Managers.Where( x => x != null ) ) {
                 if( reset ) manager.Reset( false );
-                offsets[manager] = manager.GetDocuments().Count();
+                existingDocuments[manager] = [.. manager.GetDocuments()];
                 manager.WorkspaceImport( meta, loadLocation );
             }
 
             if( reset ) ExportDialog.Reset();
-            PenumbraExportDialog.WorkspaceImport( meta, offsets );
+            PenumbraExportDialog.WorkspaceImport( meta, existingDocuments );
 
             FileBrowserManager.Dispose();
 

@@ -1,6 +1,7 @@
 using Dalamud.Interface.Windowing;
 using Newtonsoft.Json.Linq;
 using System.Collections.Generic;
+using VfxEditor.Data.Copy;
 using VfxEditor.FileManager.Interfaces;
 using VfxEditor.Select;
 using VfxEditor.Utils;
@@ -14,6 +15,8 @@ namespace VfxEditor.FileManager {
         public readonly string WorkspacePath;
 
         public readonly WindowSystem WindowSystem = new();
+
+        public readonly CopyManager Copy = new(); // Shared, so that values can be copied between windows
 
         public int WindowId { get; protected set; } = 0;
         public int NewWindowId => WindowId++;

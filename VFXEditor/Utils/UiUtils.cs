@@ -406,16 +406,14 @@ namespace VfxEditor.Utils {
 
         public static float AngleUpDownSize => 17 + ImGui.GetStyle().ItemSpacing.Y;
 
-        public static readonly HashSet<Type> ForceOpenTabs = [];
+        public static void ForceOpenTab<T>() => CommandManager.Current?.ForceOpenTabs.Add( typeof( T ) );
 
         public static unsafe bool BeginTabItem<T>( string label ) {
             var labelBytes = Encoding.UTF8.GetBytes( label );
             var labelRef = stackalloc byte[labelBytes.Length + 1];
             Marshal.Copy( labelBytes, 0, new IntPtr( labelRef ), labelBytes.Length );
 
-            var type = typeof( T );
-            var forceOpen = ForceOpenTabs.Contains( type );
-            if( forceOpen ) ForceOpenTabs.Remove( type );
+            var forceOpen = CommandManager.Current?.ForceOpenTabs.Remove( typeof( T ) ) == true;
             return ImGuiNative.BeginTabItem( labelRef, null, forceOpen ? ImGuiTabItemFlags.SetSelected : ImGuiTabItemFlags.None ) == 1;
         }
     }

@@ -14,7 +14,7 @@ namespace VfxEditor.FileManager {
         public override void DrawBody() {
             if( ImGui.IsWindowFocused( ImGuiFocusedFlags.RootAndChildWindows ) ) Manager.SetLastFocusedWindow( this );
 
-            using var copy = new CopyRaii( Copy );
+            using var copy = new CopyRaii( Manager.Copy );
             using var command = new CommandRaii( ActiveFile?.Command );
 
             CheckKeybinds();

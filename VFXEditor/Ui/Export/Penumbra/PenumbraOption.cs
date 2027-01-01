@@ -18,12 +18,12 @@ namespace VfxEditor.Ui.Export.Penumbra {
         public PenumbraOption() { }
 
         // Used for workspace imports
-        public PenumbraOption( PenumbraOptionStruct workspaceOption, bool isDefault, Dictionary<IFileManager, int> offsets ) : this() {
+        public PenumbraOption( PenumbraOptionStruct workspaceOption, bool isDefault, Dictionary<IFileManager, HashSet<IFileDocument>> existingDocuments ) : this() {
             Name = workspaceOption.Name;
             Default = isDefault;
             Priority = workspaceOption.Priority;
             Hidden = workspaceOption.Layout != null && workspaceOption.Layout.Contains( "Hide" );
-            CategorySet.WorkspaceImport( workspaceOption.Files, offsets );
+            CategorySet.WorkspaceImport( workspaceOption.Files, existingDocuments );
         }
 
         public void Draw() {

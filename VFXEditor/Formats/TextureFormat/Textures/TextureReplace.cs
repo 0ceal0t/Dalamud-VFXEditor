@@ -121,6 +121,8 @@ namespace VfxEditor.Formats.TextureFormat.Textures {
 
         public bool CanExport() => true;
 
+        public bool CanSaveToWorkspace() => true;
+
         // ===========================
 
         public void DrawBody() {

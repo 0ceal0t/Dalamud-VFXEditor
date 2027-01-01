@@ -1,6 +1,7 @@
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface;
 using Dalamud.Interface.Utility.Raii;
+using System;
 using System.Collections.Generic;
 using System.Numerics;
 using VfxEditor.Data.Command;
@@ -45,6 +46,8 @@ namespace VfxEditor.Data.Command {
         private readonly FileManagerFile File;
 
         private readonly List<ICommand> PasteCommands = [];
+
+        public readonly HashSet<Type> ForceOpenTabs = [];
 
         public CommandManager( FileManagerFile file ) {
             File = file;

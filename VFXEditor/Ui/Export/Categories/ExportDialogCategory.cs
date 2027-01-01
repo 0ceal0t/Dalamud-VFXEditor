@@ -80,22 +80,23 @@ namespace VfxEditor.Ui.Export.Categories {
 
         private bool DoExport( IFileDocument item ) => item.CanExport() && ( ToExport.TryGetValue( item, out var _checked ) ? _checked : ExportAll );
 
-        public void WorkspaceImport( Dictionary<string, string> files, Dictionary<IFileManager, int> offsets ) {
+        public void WorkspaceImport( Dictionary<string, string> files, Dictionary<IFileManager, HashSet<IFileDocument>> existingDocuments ) {
             if( !files.TryGetValue( Manager.GetId(), out var data ) ) return;
             var indexes = JsonConvert.DeserializeObject<int[]>( data );
             if( indexes == null ) return;
-            var documents = Manager.GetDocuments().ToList();
-            var offset = offsets.TryGetValue( Manager, out var managerOffset ) ? managerOffset : 0;
+            // When appending, new documents aren't always at the end since they can be added to any of the open windows
+            var existing = existingDocuments.GetValueOrDefault( Manager );
+            var documents = Manager.GetDocuments().Where( x => existing?.Contains( x ) != true ).ToList();
             foreach( var index in indexes ) {
                 // Documents whose files failed to load are skipped, so an index may no longer exist
-                var documentIdx = index + offset;
-                if( documentIdx >= 0 && documentIdx < documents.Count ) ToExport[documents[documentIdx]] = true;
+                if( index >= 0 && index < documents.Count ) ToExport[documents[index]] = true;
             }
         }
 
         public void WorkspaceExport( Dictionary<string, string> files ) {
             var indexes = new List<int>();
-            foreach( var (item, idx) in Manager.GetDocuments().WithIndex() ) {
+            // Indexes need to match the documents which will exist once the workspace is loaded again
+            foreach( var (item, idx) in Manager.GetDocuments().Where( x => x.CanSaveToWorkspace() ).WithIndex() ) {
                 if( DoExport( item ) ) indexes.Add( idx );
             }
             files[Manager.GetId()] = JsonConvert.SerializeObject( indexes.ToArray() );

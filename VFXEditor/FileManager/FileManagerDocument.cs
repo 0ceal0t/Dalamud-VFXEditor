@@ -192,6 +192,8 @@ namespace VfxEditor.FileManager {
 
         public bool CanExport() => File != null && !string.IsNullOrEmpty( ReplacePath );
 
+        public bool CanSaveToWorkspace() => File != null;
+
         public virtual void PenumbraExportManipulations( List<object> manipulationsOut ) { }
 
         public virtual void PenumbraExport( string modFolder, string groupOption, Dictionary<string, string> filesOut ) {
@@ -222,7 +224,7 @@ namespace VfxEditor.FileManager {
         };
 
         public void WorkspaceExport( List<WorkspaceMetaDocument> meta, string rootPath, string newPath, int windowIdx ) {
-            if( File == null ) return;
+            if( !CanSaveToWorkspace() ) return;
 
             var newFullPath = Path.Combine( rootPath, newPath );
             System.IO.File.WriteAllBytes( newFullPath, File.ToBytes() );

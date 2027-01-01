@@ -117,6 +117,7 @@ namespace VfxEditor.DirectX.Model {
 
             var topLeft = ImGui.GetItemRectMin();
             var bottomRight = ImGui.GetItemRectMax();
+            var imageHovered = ImGui.IsItemHovered(); // false if covered by another window
             LastSize = bottomRight - topLeft;
             LastMid = topLeft + LastSize / 2f;
 
@@ -125,12 +126,12 @@ namespace VfxEditor.DirectX.Model {
             var topRight = pos + new Vector2( LastSize.X - 5, 5 );
 
             using( var font = ImRaii.PushFont( UiBuilder.IconFont ) ) {
-                if( DrawButton( FontAwesomeIcon.Cog.ToIconString(), new Vector2( 25, 25 ), topRight - new Vector2( 25, 0 ) ) ) ImGui.OpenPopup( "Popup" );
+                if( DrawButton( FontAwesomeIcon.Cog.ToIconString(), new Vector2( 25, 25 ), topRight - new Vector2( 25, 0 ), imageHovered ) ) ImGui.OpenPopup( "Popup" );
             }
 
             topRight += new Vector2( -30, 0 );
 
-            if( DrawButton( "Reset", new Vector2( 43, 25 ), topRight - new Vector2( 43, 0 ) ) ) {
+            if( DrawButton( "Reset", new Vector2( 43, 25 ), topRight - new Vector2( 43, 0 ), imageHovered ) ) {
                 LastMousePos = default;
                 Yaw = default;
                 Pitch = default;
@@ -189,9 +190,9 @@ namespace VfxEditor.DirectX.Model {
 
         protected static float Clamp( float value, float min, float max ) => value > max ? max : value < min ? min : value;
 
-        private static bool DrawButton( string text, Vector2 size, Vector2 topLeft ) {
+        private static bool DrawButton( string text, Vector2 size, Vector2 topLeft, bool imageHovered ) {
             var drawList = ImGui.GetWindowDrawList();
-            var hovered = UiUtils.MouseOver( topLeft, topLeft + size );
+            var hovered = imageHovered && UiUtils.MouseOver( topLeft, topLeft + size );
             drawList.AddRectFilled( topLeft, topLeft + size, ImGui.GetColorU32( hovered ? ImGuiCol.ButtonHovered : ImGuiCol.Button ), ImGui.GetStyle().FrameRounding );
             drawList.AddText( topLeft + ImGui.GetStyle().FramePadding, ImGui.GetColorU32( ImGuiCol.Text ), text );
             if( hovered && ImGui.IsMouseClicked( ImGuiMouseButton.Left ) ) return true;

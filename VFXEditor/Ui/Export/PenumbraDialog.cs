@@ -280,7 +280,7 @@ namespace VfxEditor.Ui.Export {
             meta["penumbra"] = JsonConvert.SerializeObject( data );
         }
 
-        public void WorkspaceImport( JObject meta, Dictionary<IFileManager, int> offsets ) {
+        public void WorkspaceImport( JObject meta, Dictionary<IFileManager, HashSet<IFileDocument>> existingDocuments ) {
             if( !meta.ContainsKey( "penumbra" ) ) return;
             var data = JsonConvert.DeserializeObject<PenumbraWorkspace>( meta["penumbra"].ToString() );
             if( data?.Meta == null ) return;
@@ -292,8 +292,8 @@ namespace VfxEditor.Ui.Export {
             Website = data.Meta.Website;
             ModTags = string.Join( ", ", data.Meta.ModTags ?? [] );
 
-            DefaultMod.WorkspaceImport( data.DefaultMod.Files, offsets );
-            Groups.AddRange( data.Groups.Select( x => new PenumbraGroup( x, offsets ) ) );
+            DefaultMod.WorkspaceImport( data.DefaultMod.Files, existingDocuments );
+            Groups.AddRange( data.Groups.Select( x => new PenumbraGroup( x, existingDocuments ) ) );
         }
     }
 }

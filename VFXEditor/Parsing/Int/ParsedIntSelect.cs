@@ -54,7 +54,7 @@ namespace VfxEditor.Parsing.Int {
                 using var dimmed = ImRaii.PushStyle( ImGuiStyleVar.Alpha, 0.5f, selected == null );
                 if( ImGui.Button( FontAwesomeIcon.Share.ToIconString() ) ) {
                     view.SetSelected( selected );
-                    UiUtils.ForceOpenTabs.Add( typeof( T ) );
+                    UiUtils.ForceOpenTab<T>();
                 }
                 UiUtils.Tooltip( "Navigate to selected item" );
             }

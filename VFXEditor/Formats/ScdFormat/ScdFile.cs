@@ -224,11 +224,14 @@ namespace VfxEditor.Formats.ScdFormat {
             Audio.ForEach( x => x.Dispose() );
         }
 
+        private static readonly object ImportLock = new();
+
         public async void Import( string path, ScdAudioEntry entry ) {
             try {
                 var newEntry = await Task.Run( () => {
                     if( !entry.Data.GetImportActions().TryGetValue( Path.GetExtension( path ).Replace( ".", "" ), out var importFunc ) ) return null;
-                    var result = importFunc( path, entry );
+                    ScdAudioEntry result;
+                    lock( ImportLock ) result = importFunc( path, entry );
                     if( result != null ) SetDefaultLoop( entry, result );
                     return result;
                 } );

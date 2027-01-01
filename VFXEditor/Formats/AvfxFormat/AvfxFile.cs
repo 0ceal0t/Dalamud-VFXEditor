@@ -120,7 +120,7 @@ namespace VfxEditor.Formats.AvfxFormat {
         public static void SelectItem<T>( IAvfxNodeView<T> view, T item ) where T : AvfxNode {
             if( item == null ) return;
             view.SetSelected( item );
-            UiUtils.ForceOpenTabs.Add( typeof( T ) );
+            UiUtils.ForceOpenTab<T>();
         }
 
         // As a single undo step. Schedulers can't be removed

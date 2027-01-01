@@ -22,7 +22,7 @@ namespace VfxEditor.Ui.Export.Penumbra {
         }
 
         // Used for workspace imports
-        public PenumbraGroup( PenumbraGroupStruct workspaceGroup, Dictionary<IFileManager, int> offsets ) : this() {
+        public PenumbraGroup( PenumbraGroupStruct workspaceGroup, Dictionary<IFileManager, HashSet<IFileDocument>> existingDocuments ) : this() {
             Name = workspaceGroup.Name;
             Type = workspaceGroup.Type;
             Priority = workspaceGroup.Priority;
@@ -30,7 +30,7 @@ namespace VfxEditor.Ui.Export.Penumbra {
 
             foreach( var (option, idx) in workspaceGroup.Options.WithIndex() ) {
                 var isDefault = ( ( workspaceGroup.DefaultSettings >> idx ) & 1u ) == 1u;
-                Options.Add( new( option, isDefault, offsets ) );
+                Options.Add( new( option, isDefault, existingDocuments ) );
             }
         }
 
