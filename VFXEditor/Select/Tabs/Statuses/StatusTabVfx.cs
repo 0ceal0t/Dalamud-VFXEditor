@@ -21,12 +21,10 @@ namespace VfxEditor.Select.Tabs.Statuses {
         // ===== DRAWING ======
 
         protected override void DrawSelected() {
-            var paths = new Dictionary<string, string>() {
-                { "Hit", Selected.HitPath },
-            };
+            var paths = new List<SelectPath> { new( "Hit", Selected.HitPath ) };
 
             foreach( var (path, idx) in Selected.LoopPaths.WithIndex() ) {
-                paths[$"Loop {idx + 1}"] = path;
+                paths.Add( new( $"Loop {idx + 1}", path ) );
             }
 
             Dialog.DrawPaths( paths, Selected.Name, SelectResultType.GameStatus );

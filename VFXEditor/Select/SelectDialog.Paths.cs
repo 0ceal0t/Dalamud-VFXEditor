@@ -14,14 +14,14 @@ namespace VfxEditor.Select {
 
         public void DrawBgmSituation( string name, BgmSituationStruct situation, SelectResultType resultType ) {
             if( situation.IsSituation ) {
-                DrawPaths( new Dictionary<string, string>() {
-                    { "Day", situation.DayPath },
-                    { "Night", situation.NightPath },
-                    { "Battle", situation.BattlePath },
-                    { "Daybreak", situation.DaybreakPath }
-                }, name, resultType );
+                DrawPaths( [
+                    new( "Day", situation.DayPath ),
+                    new( "Night", situation.NightPath ),
+                    new( "Battle", situation.BattlePath ),
+                    new( "Daybreak", situation.DaybreakPath )
+                ], name, resultType );
             }
-            else DrawPaths( situation.Path, name, resultType );
+            else DrawPath( situation.Path, name, resultType );
         }
 
         public static bool DrawIcon( uint iconId, Vector2 size ) {
@@ -42,28 +42,11 @@ namespace VfxEditor.Select {
 
         // ========= HEADERS ========
 
-        public void DrawPaths( Dictionary<string, List<string>> items, string resultName, SelectResultType resultType )
-            => DrawPaths( items.ToDictionary( x => (x.Key, 0u), x => x.Value ), resultName, resultType );
+        public void DrawPathGroups( IEnumerable<SelectPathGroup> groups, string resultName, SelectResultType resultType ) {
+            foreach( var (label, paths, iconId) in groups ) {
+                if( paths.Count == 0 ) continue;
 
-        public void DrawPaths( Dictionary<(string, uint), List<string>> items, string resultName, SelectResultType resultType )
-            => DrawPaths( items.ToDictionary( x => x.Key, x => x.Value.WithIndex().Select( y => ($"#{y.Index}", 0u, y.Value) ) ), resultName, resultType );
-
-        public void DrawPaths( Dictionary<string, Dictionary<string, string>> items, string resultName, SelectResultType resultType )
-            => DrawPaths( items.ToDictionary( x => (x.Key, 0u), x => x.Value ), resultName, resultType );
-
-        public void DrawPaths( Dictionary<(string, uint), Dictionary<string, string>> items, string resultName, SelectResultType resultType )
-            => DrawPaths( items.ToDictionary( x => x.Key, x => x.Value.Select( y => (y.Key, 0u, y.Value) ) ), resultName, resultType );
-
-        public void DrawPaths( Dictionary<string, List<(string, uint, string)>> items, string resultName, SelectResultType resultType )
-            => DrawPaths( items.ToDictionary( x => (x.Key, 0u), x => x.Value.Select( x => x ) ), resultName, resultType );
-
-        public void DrawPaths( Dictionary<(string, uint), IEnumerable<(string, uint, string)>> items, string resultName, SelectResultType resultType ) {
-            if( items == null || items.Count == 0 ) return;
-
-            foreach( var ((name, iconId), paths) in items ) {
-                if( !paths.Any() ) continue;
-
-                using var _ = ImRaii.PushId( name );
+                using var _ = ImRaii.PushId( label );
 
                 var showIcon = DrawIcon( iconId, new( 40, 40 ) );
                 if( showIcon ) {
@@ -72,42 +55,19 @@ namespace VfxEditor.Select {
                 }
 
                 using var style = ImRaii.PushStyle( ImGuiStyleVar.FramePadding, ImGui.GetStyle().FramePadding with { Y = 12f }, showIcon );
-                if( ImGui.CollapsingHeader( name, ImGuiTreeNodeFlags.DefaultOpen ) ) {
+                if( ImGui.CollapsingHeader( label, ImGuiTreeNodeFlags.DefaultOpen ) ) {
                     style.Dispose();
                     DrawPaths( paths, resultName, resultType );
                 }
             }
         }
 
-        // ========= INDEXED TABLE ===========
-
-        public void DrawPaths( Dictionary<string, string> named, IEnumerable<string> indexed, string resultName, SelectResultType resultType )
-            => DrawPaths( named.Select( x => (x.Key, x.Value) ), indexed, resultName, resultType );
-
-        public void DrawPaths( IEnumerable<(string, string)> named, IEnumerable<string> indexed, string resultName, SelectResultType resultType ) {
-            var paths = named.Select( x => (x.Item1, 0u, x.Item2) ).ToList();
-            paths.AddRange( indexed.WithIndex().Select( x => ($"#{x.Index}", 0u, x.Value) ) );
-            DrawPaths( paths, resultName, resultType );
-        }
-
-        public void DrawPaths( IEnumerable<string> paths, string resultName, SelectResultType resultType )
-            => DrawPaths( paths.WithIndex().Select( x => ($"#{x.Index}", 0u, x.Value) ), resultName, resultType );
-
-        // ========= SINGLE ===============
-
-        public void DrawPaths( string path, string resultName, SelectResultType resultType )
-            => DrawPaths( [(null, 0, path)], resultName, resultType );
-
         // ========= TABLE ================
 
-        public void DrawPaths( Dictionary<string, string> paths, string resultName, SelectResultType resultType )
-            => DrawPaths( paths.Select( x => (x.Key, 0u, x.Value) ), resultName, resultType );
+        public void DrawPath( string path, string resultName, SelectResultType resultType ) => DrawPaths( [new( null, path )], resultName, resultType );
 
-        public void DrawPaths( IEnumerable<(string, string)> paths, string resultName, SelectResultType resultType )
-            => DrawPaths( paths.Select( x => (x.Item1, 0u, x.Item2) ), resultName, resultType );
-
-        public void DrawPaths( IEnumerable<(string, uint, string)> paths, string resultName, SelectResultType resultType ) {
-            if( paths == null || !paths.Any() ) return;
+        public void DrawPaths( IReadOnlyCollection<SelectPath> paths, string resultName, SelectResultType resultType ) {
+            if( paths.Count == 0 ) return;
 
             using var _ = ImRaii.PushId( resultName );
             using var style = ImRaii.PushStyle( ImGuiStyleVar.CellPadding, new Vector2( 4, 4 ) );
@@ -123,22 +83,22 @@ namespace VfxEditor.Select {
             ImGui.TableSetupColumn( "##Controls", ImGuiTableColumnFlags.None );
             ImGui.TableSetupColumn( "##Play", ImGuiTableColumnFlags.None );
 
-            ImGui.TableSetColumnEnabled( 0, paths.Where( x => x.Item2 > 0 ).Any() ); // show icon?
+            ImGui.TableSetColumnEnabled( 0, paths.Any( x => x.Icon > 0 ) ); // show icon?
             ImGui.TableSetColumnEnabled( 4, CanPlay && resultType != SelectResultType.Local ); // show play button?
 
-            foreach( var ((name, iconId, path), idx) in paths.WithIndex() ) {
+            foreach( var ((label, path, iconId), idx) in paths.WithIndex() ) {
                 using var __ = ImRaii.PushId( idx );
                 DrawPathRow(
                     iconId,
-                    name,
+                    label,
                     path,
-                    string.IsNullOrEmpty( name ) ? resultName : ( name.StartsWith( '#' ) ? $"{resultName} {name}" : $"{resultName} ({name})" ),
+                    string.IsNullOrEmpty( label ) ? resultName : ( label.StartsWith( '#' ) ? $"{resultName} {label}" : $"{resultName} ({label})" ),
                     resultType
                 );
             }
         }
 
-        public void DrawPathRow( uint iconId, string label, string path, string resultName, SelectResultType resultType ) {
+        private void DrawPathRow( uint iconId, string label, string path, string resultName, SelectResultType resultType ) {
             if( string.IsNullOrEmpty( path ) || path.Contains( "BGM_Null" ) ) return;
 
             var displayPath = path;
@@ -147,6 +107,7 @@ namespace VfxEditor.Select {
                 displayPath = split[0];
                 path = split[1];
             }
+            var result = SelectResult.FromItem( resultType, resultName, path );
 
             ImGui.TableNextRow();
 
@@ -154,7 +115,7 @@ namespace VfxEditor.Select {
             DrawIcon( iconId, new( 40, 40 ) );
 
             ImGui.TableNextColumn(); // Favorite + name
-            DrawFavorite( path, resultName, resultType );
+            DrawFavorite( result );
             if( !string.IsNullOrEmpty( label ) ) {
                 ImGui.SameLine();
                 ImGui.Text( label );
@@ -171,11 +132,11 @@ namespace VfxEditor.Select {
             using var font = ImRaii.PushFont( UiBuilder.IconFont );
 
             ImGui.TableNextColumn(); // Controls
-            if( ImGui.Button( FontAwesomeIcon.Check.ToIconString() ) ) Invoke( SelectUiUtils.GetSelectResult( path, resultType, resultName ) );
+            if( ImGui.Button( FontAwesomeIcon.Check.ToIconString() ) ) Invoke( result );
             UiUtils.Tooltip( "Select this file" );
             if( HasAddAction ) {
                 ImGui.SameLine();
-                if( ImGui.Button( FontAwesomeIcon.Plus.ToIconString() ) ) InvokeAddAction( SelectUiUtils.GetSelectResult( path, resultType, resultName ) );
+                if( ImGui.Button( FontAwesomeIcon.Plus.ToIconString() ) ) InvokeAddAction( result );
                 UiUtils.Tooltip( "Open as new document" );
             }
 

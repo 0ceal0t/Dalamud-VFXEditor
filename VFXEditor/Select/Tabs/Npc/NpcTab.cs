@@ -1,37 +1,13 @@
 using Dalamud.Bindings.ImGui;
-using FFXIVClientStructs.FFXIV.Client.Graphics.Scene;
 using Lumina.Excel.Sheets;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Reflection.Metadata.Ecma335;
-using System.Xml.Linq;
-using VfxEditor.Select.Base;
 
 namespace VfxEditor.Select.Tabs.Npc {
-    public struct NpcFilesStruct {
-        public List<string> vfx;
-        public List<string> tmb;
-        public List<string> pap;
-
-        public NpcFilesStruct() {
-            vfx = [];
-            tmb = [];
-            pap = [];
-        }
-    }
-
-    public abstract class NpcTab : SelectTab<NpcRow, List<string>> {
-        private static Dictionary<string, NpcFilesStruct> NpcFiles = [];
-
-        private readonly SelectResultType ResultType;
-
-        public NpcTab( SelectDialog dialog, string name, SelectResultType resultType ) : base( dialog, name, "Npc" ) {
-            ResultType = resultType;
-        }
-
-        public NpcTab( SelectDialog dialog, string name ) : this( dialog, name, SelectResultType.GameNpc ) { }
+    public abstract class NpcTab : NpcTabBase<NpcRow> {
+        public NpcTab( SelectDialog dialog, string name ) : base( dialog, name, "Npc" ) { }
 
         // ===== LOADING =====
 
@@ -64,26 +40,14 @@ namespace VfxEditor.Select.Tabs.Npc {
                 Items.Add( new NpcRow( modelcharaRow, currentmodel ) );
             }
 
-            NpcFiles = JsonConvert.DeserializeObject<Dictionary<string, NpcFilesStruct>>( File.ReadAllText( SelectDataUtils.NpcFilesPath ) );
+            LoadNpcFiles();
         }
-
-        public override void LoadSelection( NpcRow item, out List<string> loaded ) {
-            var files = NpcFiles.TryGetValue( item.ModelString, out var paths ) ? paths : new NpcFilesStruct();
-            GetLoadedFiles( item, files, out loaded );
-        }
-
-        protected abstract void GetLoadedFiles( NpcRow item, NpcFilesStruct files, out List<string> loaded );
 
         // ===== DRAWING ======
 
-        protected override bool CheckMatch( NpcRow item, string searchInput ) =>
-            SelectUiUtils.Matches( item.Name, searchInput ) || SelectUiUtils.Matches( item.ModelString, searchInput );
-
-        protected override void DrawExtra() => SelectUiUtils.NpcThankYou();
-
         protected override void DrawSelected() {
             ImGui.TextDisabled( "Variant: " + Selected.Variant );
-            Dialog.DrawPaths( Loaded, Selected.Name, ResultType );
+            base.DrawSelected();
         }
 
         // ====== UTILS ===========

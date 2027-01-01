@@ -1,3 +1,4 @@
+using Newtonsoft.Json;
 using System;
 
 namespace VfxEditor.Select {
@@ -35,6 +36,17 @@ namespace VfxEditor.Select {
             DisplayString = displayString;
             Path = path;
         }
+
+        public static SelectResult FromLocal( string path ) => new( SelectResultType.Local, path, $"[LOCAL] {path}", path );
+
+        public static SelectResult FromGamePath( string path ) => new( SelectResultType.GamePath, path, $"[GAME] {path}", path );
+
+        public static SelectResult FromItem( SelectResultType type, string name, string path ) => new( type, name, $"{GetPrefix( type )} {name}", path );
+
+        public static string GetPrefix( SelectResultType type ) => $"[{type.ToString().ToUpperInvariant().Replace( "GAME", "" )}]";
+
+        [JsonIgnore]
+        public string ShortName => string.IsNullOrEmpty( Name ) ? DisplayString.Split( "]" )[^1] : Name;
 
         public bool CompareTo( SelectResult other ) => Type == other.Type && DisplayString == other.DisplayString && Path == other.Path;
     }

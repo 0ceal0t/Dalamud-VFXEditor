@@ -7,7 +7,7 @@ namespace VfxEditor.Select.Tabs.Common {
         public readonly string Path;
         public readonly int RowId;
 
-        public CommonRow( int rowId, string path, string name, ushort icon ) {
+        public CommonRow( int rowId, string path, string name, ushort icon = 0 ) {
             RowId = rowId;
             Path = path;
             Name = name;

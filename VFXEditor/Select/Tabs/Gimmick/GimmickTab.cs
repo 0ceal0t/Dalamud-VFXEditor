@@ -1,5 +1,3 @@
-using Dalamud.Bindings.ImGui;
-using Dalamud.Interface.Utility.Raii;
 using Lumina.Excel.Sheets;
 using System.Collections.Generic;
 using System.Linq;
@@ -29,13 +27,9 @@ namespace VfxEditor.Select.Tabs.Gimmick {
         // ===== DRAWING ======
 
         protected override void DrawSelected() {
-            ImGui.Text( "TMB:" );
-            ImGui.SameLine();
-            SelectUiUtils.DisplayPath( Selected.TmbPath );
+            SelectUiUtils.DisplaySourcePath( "TMB", Selected.TmbPath );
 
-            ImGui.SetCursorPosY( ImGui.GetCursorPosY() + 5 );
-
-            Dialog.DrawPaths( Loaded.Paths, Selected.Name, SelectResultType.GameGimmick );
+            Dialog.DrawPaths( SelectPath.Indexed( Loaded.Paths ), Selected.Name, SelectResultType.GameGimmick );
         }
     }
 }

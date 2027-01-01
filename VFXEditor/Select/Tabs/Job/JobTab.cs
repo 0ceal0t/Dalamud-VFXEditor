@@ -1,16 +1,17 @@
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Utility.Raii;
 using System.Collections.Generic;
+using System.Linq;
 using VfxEditor.Select.Base;
 
 namespace VfxEditor.Select.Tabs.Job {
     public class SelectedJob {
         // Race -> Idle, MoveA, MoveB
-        public Dictionary<string, Dictionary<string, string>> General;
+        public List<SelectPathGroup> General;
         // Race -> Start, Loop
-        public Dictionary<string, Dictionary<string, string>> Poses;
+        public List<SelectPathGroup> Poses;
         // Race -> Auto1, Auto2, ...
-        public Dictionary<string, Dictionary<string, string>> AutoAttack;
+        public List<SelectPathGroup> AutoAttack;
     }
 
     public class JobTab : SelectTab<JobRow, SelectedJob> {
@@ -21,9 +22,9 @@ namespace VfxEditor.Select.Tabs.Job {
         }
 
         public override void LoadSelection( JobRow item, out SelectedJob loaded ) {
-            var general = new Dictionary<string, Dictionary<string, string>>();
-            var poses = new Dictionary<string, Dictionary<string, string>>();
-            var autoAttack = new Dictionary<string, Dictionary<string, string>>();
+            var general = new List<SelectPathGroup>();
+            var poses = new List<SelectPathGroup>();
+            var autoAttack = new List<SelectPathGroup>();
 
             var jobId = item.Id;
             var movementJobId = SelectDataUtils.JobMovementOverride.TryGetValue( item.Name, out var _movement ) ? _movement : jobId;
@@ -40,12 +41,12 @@ namespace VfxEditor.Select.Tabs.Job {
                 var movePathB = SelectDataUtils.GetSkeletonPath( skeleton, $"{movementJobId}/resident/move_b.pap" );
                 var drawPath = SelectDataUtils.GetSkeletonPath( skeleton, $"{drawJobId}/resident/sub.pap" );
 
-                var raceGeneral = new Dictionary<string, string>();
-                if( Dalamud.DataManager.FileExists( idlePath ) ) raceGeneral.Add( "Idle", idlePath );
-                if( Dalamud.DataManager.FileExists( movePathA ) ) raceGeneral.Add( "Move A", movePathA );
-                if( Dalamud.DataManager.FileExists( movePathB ) ) raceGeneral.Add( "Move B", movePathB );
-                if( Dalamud.DataManager.FileExists( drawPath ) ) raceGeneral.Add( "Draw Weapon", drawPath );
-                general.Add( race.Name, raceGeneral );
+                general.Add( new( race.Name, SelectDataUtils.FileExistsFilter( [
+                    new( "Idle", idlePath ),
+                    new( "Move A", movePathA ),
+                    new( "Move B", movePathB ),
+                    new( "Draw Weapon", drawPath )
+                ] ) ) );
 
                 // Pose
 
@@ -53,10 +54,10 @@ namespace VfxEditor.Select.Tabs.Job {
                 var loop = SelectDataUtils.GetSkeletonPath( skeleton, $"{jobId}/emote/b_pose01_loop.pap" );
 
                 if( Dalamud.DataManager.FileExists( start ) && Dalamud.DataManager.FileExists( loop ) ) {
-                    poses.Add( race.Name, new Dictionary<string, string>() {
-                        { "Start", start },
-                        { "Loop", loop }
-                    } );
+                    poses.Add( new( race.Name, [
+                        new( "Start", start ),
+                        new( "Loop", loop )
+                    ] ) );
                 }
 
                 // Auto
@@ -70,12 +71,7 @@ namespace VfxEditor.Select.Tabs.Job {
                     if( Dalamud.DataManager.FileExists( autoShotPath ) ) autoPaths.Add( autoShotPath );
                 }
 
-                var raceAutos = new Dictionary<string, string>();
-                for( var i = 0; i < autoPaths.Count; i++ ) {
-                    raceAutos.Add( $"Auto-Attack {i + 1}", autoPaths[i] );
-                }
-
-                autoAttack.Add( race.Name, raceAutos );
+                autoAttack.Add( new( race.Name, [.. autoPaths.Select( ( path, idx ) => new SelectPath( $"Auto-Attack {idx + 1}", path ) )] ) );
             }
 
             loaded = new() {
@@ -90,15 +86,15 @@ namespace VfxEditor.Select.Tabs.Job {
             if( !tabBar ) return;
 
             if( ImGui.BeginTabItem( "General" ) ) {
-                Dialog.DrawPaths( Loaded.General, Selected.Name, SelectResultType.GameJob );
+                Dialog.DrawPathGroups( Loaded.General, Selected.Name, SelectResultType.GameJob );
                 ImGui.EndTabItem();
             }
             if( ImGui.BeginTabItem( "Poses" ) ) {
-                Dialog.DrawPaths( Loaded.Poses, Selected.Name, SelectResultType.GameJob );
+                Dialog.DrawPathGroups( Loaded.Poses, Selected.Name, SelectResultType.GameJob );
                 ImGui.EndTabItem();
             }
             if( ImGui.BeginTabItem( "Auto-Attack" ) ) {
-                Dialog.DrawPaths( Loaded.AutoAttack, Selected.Name, SelectResultType.GameJob );
+                Dialog.DrawPathGroups( Loaded.AutoAttack, Selected.Name, SelectResultType.GameJob );
                 ImGui.EndTabItem();
             }
         }

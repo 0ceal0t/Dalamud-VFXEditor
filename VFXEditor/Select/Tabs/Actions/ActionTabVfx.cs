@@ -1,21 +1,21 @@
 using Dalamud.Bindings.ImGui;
-using Dalamud.Interface.Utility.Raii;
 using Lumina.Excel.Sheets;
-using System.Collections.Generic;
 using System.Linq;
 using VfxEditor.Select.Base;
 
 namespace VfxEditor.Select.Tabs.Actions {
     public class ActionTabVfx : SelectTab<ActionRowVfx, ParsedPaths> {
-        public ActionTabVfx( SelectDialog dialog, string name ) : this( dialog, name, "Action-Vfx" ) { }
+        private readonly bool NonPlayer;
 
-        public ActionTabVfx( SelectDialog dialog, string name, string stateId ) : base( dialog, name, stateId ) { }
+        public ActionTabVfx( SelectDialog dialog, string name, bool nonPlayer = false ) : base( dialog, name, nonPlayer ? "Action-Vfx-NonPlayer" : "Action-Vfx" ) {
+            NonPlayer = nonPlayer;
+        }
 
         // ===== LOADING =====
 
         public override void LoadData() {
             var sheet = Dalamud.DataManager.GetExcelSheet<Action>()
-                .Where( x => !string.IsNullOrEmpty( x.Name.ExtractText() ) && ( x.IsPlayerAction || x.ClassJob.ValueNullable != null ) );
+                .Where( x => !string.IsNullOrEmpty( x.Name.ExtractText() ) && ActionRow.IsPlayer( x ) != NonPlayer );
             foreach( var item in sheet ) {
                 var action = new ActionRowVfx( item );
                 Items.Add( action );
@@ -35,18 +35,14 @@ namespace VfxEditor.Select.Tabs.Actions {
         // ===== DRAWING ======
 
         protected override void DrawSelected() {
-            if( !string.IsNullOrEmpty( Loaded.OriginalPath ) ) {
-                ImGui.Text( "TMB:" );
-                ImGui.SameLine();
-                SelectUiUtils.DisplayPath( Loaded.OriginalPath );
-            }
+            if( !string.IsNullOrEmpty( Loaded.OriginalPath ) ) SelectUiUtils.DisplaySourcePath( "TMB", Loaded.OriginalPath );
+            else ImGui.SetCursorPosY( ImGui.GetCursorPosY() + 5 );
 
-            ImGui.SetCursorPosY( ImGui.GetCursorPosY() + 5 );
-
-            Dialog.DrawPaths( new Dictionary<string, string>() {
-                { "Cast", Selected.CastVfxPath },
-                { "Start", Selected.StartVfxPath }
-            }, string.IsNullOrEmpty( Loaded.OriginalPath ) ? [] : Loaded.Paths, Selected.Name, SelectResultType.GameAction );
+            Dialog.DrawPaths( [
+                new( "Cast", Selected.CastVfxPath ),
+                new( "Start", Selected.StartVfxPath ),
+                .. SelectPath.Indexed( Loaded.Paths ) // empty if there is no TMB
+            ], Selected.Name, SelectResultType.GameAction );
         }
     }
 }

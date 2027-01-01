@@ -11,7 +11,7 @@ namespace VfxEditor.Select.Tabs.Actions {
 
         public override void LoadData() {
             var sheet = Dalamud.DataManager.GetExcelSheet<Action>()
-                .Where( x => !string.IsNullOrEmpty( x.Name.ExtractText() ) && ( x.IsPlayerAction || x.ClassJob.ValueNullable != null ) );
+                .Where( x => !string.IsNullOrEmpty( x.Name.ExtractText() ) && ActionRow.IsPlayer( x ) );
 
             foreach( var item in sheet ) Items.Add( new ActionRow( item ) );
         }
@@ -22,10 +22,8 @@ namespace VfxEditor.Select.Tabs.Actions {
             var path = Dalamud.TextureProvider.GetIconPath( new( Selected.Icon, hiRes: false ) );
             var hdPath = Dalamud.TextureProvider.GetIconPath( new( Selected.Icon, hiRes: true ) );
 
-            var paths = new Dictionary<string, string> {
-                { "Icon", path }
-            };
-            if( Dalamud.DataManager.FileExists( hdPath ) ) paths.Add( "HD Icon", hdPath );
+            var paths = new List<SelectPath> { new( "Icon", path ) };
+            if( Dalamud.DataManager.FileExists( hdPath ) ) paths.Add( new( "HD Icon", hdPath ) );
             Dialog.DrawPaths( paths, Selected.Name, SelectResultType.GameAction );
         }
     }

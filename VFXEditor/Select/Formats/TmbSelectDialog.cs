@@ -16,7 +16,7 @@ namespace VfxEditor.Select.Formats {
         public TmbSelectDialog( string id, TmbManager manager, bool isSourceDialog ) : base( id, "tmb", manager, isSourceDialog ) {
             GameTabs.AddRange( [
                 new ActionTabTmb( this, "Action" ),
-                new ActionTabTmbNonPlayer( this, "Non-Player Action" ),
+                new ActionTabTmb( this, "Non-Player Action", nonPlayer: true ),
                 new EmoteTabTmb( this, "Emote" ),
                 new NpcTabTmb( this, "Npc" ),
                 new NpcIDTabTmb( this, "NpcID" ),

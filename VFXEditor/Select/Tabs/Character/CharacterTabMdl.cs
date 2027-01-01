@@ -6,11 +6,11 @@ using VfxEditor.Select.Base;
 
 namespace VfxEditor.Select.Tabs.Character {
     public class SelectedMdl {
-        public List<(string, uint, string)> Faces;
-        public List<(string, string)> Bodies;
-        public List<(string, uint, string)> Hairs;
-        public List<(string, uint, string)> Ears;
-        public List<(string, uint, string)> Tails;
+        public List<SelectPath> Faces;
+        public List<SelectPath> Bodies;
+        public List<SelectPath> Hairs;
+        public List<SelectPath> Ears;
+        public List<SelectPath> Tails;
     }
 
     public class CharacterTabMdl : SelectTab<CharacterRow, SelectedMdl> {
@@ -23,7 +23,12 @@ namespace VfxEditor.Select.Tabs.Character {
         public override void LoadSelection( CharacterRow item, out SelectedMdl loaded ) {
             loaded = new() {
                 Faces = GetPart( "Face", CharacterPart.Face, item, item.Data.FaceOptions, item.Data.FaceToIcon ),
-                Bodies = GetPart( "Body", CharacterPart.Body, item, item.Data.BodyOptions ),
+                Bodies = SelectDataUtils.FileExistsFilter( item.Data.BodyOptions.SelectMany( id => new List<SelectPath> {
+                    new( $"Body {id}", item.GetMdl( CharacterPart.Body, id ) ),
+                    new( $"Body {id} Hands", item.GetMdl( CharacterPart.Body, id, "glv" ) ),
+                    new( $"Body {id} Legs", item.GetMdl( CharacterPart.Body, id, "dwn" ) ),
+                    new( $"Body {id} Feet", item.GetMdl( CharacterPart.Body, id, "sho" ) )
+                } ) ),
                 Hairs = GetPart( "Hair", CharacterPart.Hair, item, item.Data.HairOptions, item.Data.HairToIcon ),
                 Ears = GetPart( "Ear", CharacterPart.Ear, item, item.Data.EarOptions, item.Data.FeatureToIcon ),
                 Tails = GetPart( "Tail", CharacterPart.Tail, item, item.Data.TailOptions, item.Data.FeatureToIcon )
@@ -58,16 +63,7 @@ namespace VfxEditor.Select.Tabs.Character {
             }
         }
 
-        private static List<(string, string)> GetPart( string name, CharacterPart part, CharacterRow item, IEnumerable<int> ids ) =>
-            [.. ids
-            .Select( id => (id, item.GetMdl( part, id )) )
-            .Where( x => Dalamud.DataManager.FileExists( x.Item2 ) )
-            .Select( x => ($"{name} {x.id}", x.Item2) )];
-
-        private static List<(string, uint, string)> GetPart( string name, CharacterPart part, CharacterRow item, IEnumerable<int> ids, Dictionary<int, uint> iconMap ) =>
-            [.. ids
-            .Select( id => (id, item.GetMdl( part, id )) )
-            .Where( x => Dalamud.DataManager.FileExists( x.Item2 ) )
-            .Select( x => ($"{name} {x.id}", iconMap.TryGetValue( x.id, out var icon ) ? icon : 0, x.Item2) )];
+        private static List<SelectPath> GetPart( string name, CharacterPart part, CharacterRow item, IEnumerable<int> ids, Dictionary<int, uint> iconMap ) =>
+            SelectDataUtils.FileExistsFilter( ids.Select( id => new SelectPath( $"{name} {id}", item.GetMdl( part, id ), iconMap.GetValueOrDefault( id ) ) ) );
     }
 }

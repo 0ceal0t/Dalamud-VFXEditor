@@ -12,6 +12,7 @@ namespace VfxEditor.Select.Base {
     public abstract class SelectTab {
         protected readonly SelectDialog Dialog;
         protected readonly string Name;
+        protected string SearchInput = "";
 
         public SelectTab( SelectDialog dialog, string name ) {
             Dialog = dialog;
@@ -41,7 +42,6 @@ namespace VfxEditor.Select.Base {
         protected List<T> Items => State.Items;
 
         protected T Selected = default;
-        protected string SearchInput = "";
         protected List<T> Searched;
 
         protected SelectTab( SelectDialog dialog, string name, string stateId ) : base( dialog, name ) {
@@ -210,14 +210,8 @@ namespace VfxEditor.Select.Base {
         }
 
         protected override void DrawInner() {
-            if( Loaded != null ) {
-                using var child = ImRaii.Child( "Child" );
-                ImGui.Text( Selected.GetName() );
-                ImGui.SetCursorPosY( ImGui.GetCursorPosY() + 5 );
-                if( ISelectItemWithIcon.HasIcon( Selected, out var iconId ) ) DrawIcon( iconId );
-                DrawSelected();
-            }
-            else ImGui.Text( "No data found" );
+            if( Loaded == null ) ImGui.Text( "No data found" );
+            else base.DrawInner();
         }
 
         private async void LoadItemAsync( T item ) {

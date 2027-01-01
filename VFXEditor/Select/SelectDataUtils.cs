@@ -1,3 +1,5 @@
+using Lumina.Data.Files;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -89,13 +91,27 @@ namespace VfxEditor.Select {
 
         public static readonly int MaxChangePoses = 6;
 
-        public static Dictionary<string, string> FileExistsFilter( Dictionary<string, string> dict ) => dict.Where( x => Dalamud.DataManager.FileExists( x.Value ) ).ToDictionary( x => x.Key, x => x.Value );
+        public static List<SelectPath> FileExistsFilter( IEnumerable<SelectPath> paths ) => [.. paths.Where( x => Dalamud.DataManager.FileExists( x.Path ) )];
 
         public static string GetSkeletonPath( string skeletonId, string path ) => $"chara/human/{skeletonId}/animation/a0001/{path}";
 
-        public static Dictionary<string, string> GetAllSkeletonPaths( string path ) {
+        public static List<SelectPath> GetAllSkeletonPaths( string path ) {
             if( string.IsNullOrEmpty( path ) ) return [];
-            return CharacterRaces.ToDictionary( x => x.Name, x => GetSkeletonPath( x.Id, path ) );
+            return [.. CharacterRaces.Select( x => new SelectPath( x.Name, GetSkeletonPath( x.Id, path ) ) )];
+        }
+
+        public static bool TryGetImcIds( string imcPath, int variant, Func<ImcFile.ImageChangeData, int> getId, out List<int> ids, int? part = null ) {
+            ids = [];
+            if( !Dalamud.DataManager.FileExists( imcPath ) ) return false;
+            try {
+                var file = Dalamud.DataManager.GetFile<ImcFile>( imcPath );
+                ids = [.. file.GetParts().Where( ( _, idx ) => part == null || idx == part ).Select( x => getId( x.Variants[variant - 1] ) ).Where( x => x != 0 )];
+                return true;
+            }
+            catch( Exception e ) {
+                Dalamud.Error( e, $"Error loading IMC file {imcPath}" );
+                return false;
+            }
         }
     }
 }

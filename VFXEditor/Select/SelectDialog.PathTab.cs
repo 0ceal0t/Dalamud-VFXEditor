@@ -42,14 +42,14 @@ namespace VfxEditor.Select {
                     if( ImGui.Button( FontAwesomeIcon.FolderOpen.ToIconString() ) ) {
                         FileBrowserManager.OpenFileDialog( "Select a File", "Files{" + string.Join( ",", Extensions.Select( e => $".{e}" ) ) + "},.*", ( ok, res ) => {
                             if( !ok ) return;
-                            Invoke( new SelectResult( SelectResultType.Local, res, "[LOCAL] " + res, res ) );
+                            Invoke( SelectResult.FromLocal( res ) );
                         } );
                     }
                 }
 
                 ImGui.SameLine();
                 if( ImGui.Button( "SELECT" ) && Path.IsPathRooted( LocalPathInput ) && File.Exists( LocalPathInput ) ) {
-                    Invoke( new SelectResult( SelectResultType.Local, LocalPathInput, "[LOCAL] " + LocalPathInput, LocalPathInput ) );
+                    Invoke( SelectResult.FromLocal( LocalPathInput ) );
                     LocalPathInput = "";
                 }
             }
@@ -115,7 +115,7 @@ namespace VfxEditor.Select {
         private void SelectGamePath( string path ) {
             var cleanedPath = path.Trim().Replace( "\\", "/" );
             if( !IsSource || Dalamud.DataManager.FileExists( cleanedPath ) ) {
-                Invoke( new SelectResult( SelectResultType.GamePath, cleanedPath, "[GAME] " + cleanedPath, cleanedPath ) );
+                Invoke( SelectResult.FromGamePath( cleanedPath ) );
                 GamePathInput = "";
             }
         }

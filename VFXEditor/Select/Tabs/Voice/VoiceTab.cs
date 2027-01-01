@@ -54,7 +54,7 @@ namespace VfxEditor.Select.Tabs.Voice {
         // ===== DRAWING ======
 
         protected override void DrawSelected() {
-            Dialog.DrawPaths( Loaded, Selected.Name, SelectResultType.GameCharacter );
+            Dialog.DrawPaths( SelectPath.Indexed( Loaded ), Selected.Name, SelectResultType.GameCharacter );
         }
     }
 }

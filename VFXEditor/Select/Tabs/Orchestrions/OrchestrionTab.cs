@@ -29,7 +29,7 @@ namespace VfxEditor.Select.Tabs.Orchestrions {
         // ===== DRAWING ======
 
         protected override void DrawSelected() {
-            Dialog.DrawPaths( Loaded.Path, Selected.Name, SelectResultType.GameMusic );
+            Dialog.DrawPath( Loaded.Path, Selected.Name, SelectResultType.GameMusic );
         }
     }
 }

@@ -40,7 +40,7 @@ namespace VfxEditor.Select.Tabs.Actions {
         // ===== DRAWING ======
 
         protected override void DrawSelected() {
-            Dialog.DrawPaths( Loaded.Paths, Selected.Name, SelectResultType.GameAction );
+            Dialog.DrawPaths( SelectPath.Indexed( Loaded.Paths ), Selected.Name, SelectResultType.GameAction );
         }
     }
 }

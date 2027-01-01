@@ -57,18 +57,18 @@ namespace VfxEditor.Select.Tabs.Character {
         public string GetPap( string path ) => $"{PapPrefix}/{path}.pap";
         public string GetOrnamentResidentPap( string path ) => $"{OrnamentResidentPrefix}/{path}.pap";
 
-        public string GetMtrl( CharacterPart part, int id, string suffix ) {
+        public string GetMtrl( CharacterPart part, int id, string suffix, int variant = 1 ) {
             var p = PartParams[part];
             var pId = p.Id;
             return $"chara/human/{SkeletonId}/obj/{pId}/{pId[0]}{id:D4}/material/" +
-                ( p.MtrlVariant ? "v0001/" : "" ) +
+                ( p.MtrlVariant ? $"v{variant:D4}/" : "" ) +
                 $"mt_{SkeletonId}{pId[0]}{id:D4}_{suffix}.mtrl";
         }
 
-        public string GetMdl( CharacterPart part, int id ) {
+        public string GetMdl( CharacterPart part, int id, string suffix = null ) {
             var p = PartParams[part];
             var pId = p.Id;
-            return $"chara/human/{SkeletonId}/obj/{pId}/{pId[0]}{id:D4}/model/{SkeletonId}{pId[0]}{id:D4}_{p.MdlSuffix}.mdl";
+            return $"chara/human/{SkeletonId}/obj/{pId}/{pId[0]}{id:D4}/model/{SkeletonId}{pId[0]}{id:D4}_{suffix ?? p.MdlSuffix}.mdl";
         }
     }
 }

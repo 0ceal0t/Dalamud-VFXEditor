@@ -38,7 +38,7 @@ namespace VfxEditor.Select.Penumbra {
 
             var files = Dialog.IsSource ? Loaded.SourceFiles : Loaded.ReplaceFiles;
             if( files != null ) {
-                Dialog.DrawPaths( files, Selected.Name, SelectResultType.Local );
+                Dialog.DrawPathGroups( files.Select( x => new SelectPathGroup( x.Key, SelectPath.Indexed( x.Value ) ) ), Selected.Name, SelectResultType.Local );
             }
         }
     }

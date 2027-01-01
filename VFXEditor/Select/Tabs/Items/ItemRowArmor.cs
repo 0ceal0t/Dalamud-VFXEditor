@@ -22,6 +22,16 @@ namespace VfxEditor.Select.Tabs.Items {
             _ => "unk",
         };
 
+        // Each slot in a set has its own IMC entry
+        public override int? ImcPart => Type switch {
+            ItemType.Head or ItemType.Glasses or ItemType.Ears => 0,
+            ItemType.Body or ItemType.Neck => 1,
+            ItemType.Hands or ItemType.Wrists => 2,
+            ItemType.Legs or ItemType.RFinger => 3,
+            ItemType.Feet or ItemType.LFinger => 4,
+            _ => null,
+        };
+
         public bool IsAccessory =>
             Type == ItemType.Ears ||
             Type == ItemType.Neck ||

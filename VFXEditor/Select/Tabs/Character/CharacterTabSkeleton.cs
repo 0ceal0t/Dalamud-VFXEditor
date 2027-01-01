@@ -7,8 +7,8 @@ using VfxEditor.Select.Base;
 namespace VfxEditor.Select.Tabs.Character {
     public class SelectedSkeleton {
         public string BodyPath;
-        public List<(string, uint, string)> FacePaths;
-        public List<(string, uint, string)> HairPaths;
+        public List<SelectPath> FacePaths;
+        public List<SelectPath> HairPaths;
     }
 
     public class CharacterTabSkeleton : SelectTab<CharacterRow, SelectedSkeleton> {
@@ -33,15 +33,15 @@ namespace VfxEditor.Select.Tabs.Character {
 
             if( !HairFace ) return;
 
-            loaded.FacePaths = GetPaths( item, item.Data.FaceOptions, "face", "Face", item.Data.FaceToIcon );
-            loaded.HairPaths = GetPaths( item, item.Data.HairOptions, "hair", "Hair", item.Data.HairToIcon );
+            loaded.FacePaths = item.Data.GetFaceSkeletonPaths( id => GetPath( item, "face", id ) );
+            loaded.HairPaths = item.Data.GetHairSkeletonPaths( id => GetPath( item, "hair", id ) );
         }
 
         // ===== DRAWING ======
 
         protected override void DrawSelected() {
             if( Dalamud.DataManager.FileExists( Loaded.BodyPath ) )
-                Dialog.DrawPaths( Loaded.BodyPath, $"{Selected.Name} Body", SelectResultType.GameCharacter );
+                Dialog.DrawPath( Loaded.BodyPath, $"{Selected.Name} Body", SelectResultType.GameCharacter );
 
             if( !HairFace ) return;
 
@@ -61,11 +61,7 @@ namespace VfxEditor.Select.Tabs.Character {
             }
         }
 
-        private List<(string, uint, string)> GetPaths( CharacterRow item, IEnumerable<int> ids, string part, string name, Dictionary<int, uint> iconMap ) {
-            return [.. ids
-                .Select( id => (id, $"chara/human/{item.SkeletonId}/skeleton/{part}/{part[0]}{id:D4}/{Prefix}_{item.SkeletonId}{part[0]}{id:D4}.{Extension}") )
-                .Where( x => Dalamud.DataManager.FileExists( x.Item2 ) )
-                .Select( x => ($"{name} {x.id}", iconMap.TryGetValue( x.id, out var icon ) ? icon : 0, x.Item2) )];
-        }
+        private string GetPath( CharacterRow item, string part, int id ) =>
+            $"chara/human/{item.SkeletonId}/skeleton/{part}/{part[0]}{id:D4}/{Prefix}_{item.SkeletonId}{part[0]}{id:D4}.{Extension}";
     }
 }

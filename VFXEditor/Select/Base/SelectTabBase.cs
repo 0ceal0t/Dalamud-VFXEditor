@@ -3,17 +3,10 @@ using Dalamud.Interface.Utility.Raii;
 using System.Numerics;
 
 namespace VfxEditor.Select.Base {
-    public abstract class SelectTabBase {
-        protected readonly SelectDialog Dialog;
-        protected readonly string Name;
-
+    public abstract class SelectTabBase : SelectTab {
         protected Vector2 DefaultWindowPadding = new();
-        protected string SearchInput = "";
 
-        public SelectTabBase( SelectDialog dialog, string name ) {
-            Dialog = dialog;
-            Name = name;
-        }
+        public SelectTabBase( SelectDialog dialog, string name ) : base( dialog, name ) { }
 
         protected virtual void DrawControls() { }
 
@@ -21,7 +14,7 @@ namespace VfxEditor.Select.Base {
 
         protected abstract void DrawTable();
 
-        public void Draw() {
+        public override void Draw() {
             using var _ = ImRaii.PushId( Name );
 
             using var tabItem = ImRaii.TabItem( Name );

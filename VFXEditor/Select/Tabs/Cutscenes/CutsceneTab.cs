@@ -1,4 +1,3 @@
-using Dalamud.Bindings.ImGui;
 using Lumina.Excel.Sheets;
 using System.Linq;
 using VfxEditor.Select.Base;
@@ -15,13 +14,9 @@ namespace VfxEditor.Select.Tabs.Cutscenes {
         public override void LoadSelection( CutsceneRow item, out ParsedPaths loaded ) => ParsedPaths.ReadFile( item.Path, SelectDataUtils.AvfxRegex, out loaded );
 
         protected override void DrawSelected() {
-            ImGui.Text( "CUTB:" );
-            ImGui.SameLine();
-            SelectUiUtils.DisplayPath( Selected.Path );
+            SelectUiUtils.DisplaySourcePath( "CUTB", Selected.Path );
 
-            ImGui.SetCursorPosY( ImGui.GetCursorPosY() + 5 );
-
-            Dialog.DrawPaths( Loaded.Paths, Selected.Name, SelectResultType.GameCutscene );
+            Dialog.DrawPaths( SelectPath.Indexed( Loaded.Paths ), Selected.Name, SelectResultType.GameCutscene );
         }
     }
 }

@@ -5,7 +5,7 @@ using VfxEditor.Select.Base;
 using VfxEditor.Select.Tabs.Items;
 
 namespace VfxEditor.Select.Tabs.Skeleton {
-    public class SkeletonTabArmor : SelectTab<ItemRowArmor, Dictionary<string, string>> {
+    public class SkeletonTabArmor : SelectTab<ItemRowArmor, List<SelectPath>> {
         private readonly string Prefix;
         private readonly string Extension;
 
@@ -25,11 +25,11 @@ namespace VfxEditor.Select.Tabs.Skeleton {
             }
         }
 
-        public override void LoadSelection( ItemRowArmor item, out Dictionary<string, string> loaded ) {
+        public override void LoadSelection( ItemRowArmor item, out List<SelectPath> loaded ) {
             var suffix = item.Suffix;
             var itemString = $"{suffix[0]}{item.Ids.Id:D4}";
 
-            var paths = SelectDataUtils.CharacterRaces.ToDictionary( x => x.Name, x => $"chara/human/{x.Id}/skeleton/{suffix}/{itemString}/{Prefix}_{x.Id}{itemString}.{Extension}" );
+            var paths = SelectDataUtils.CharacterRaces.Select( x => new SelectPath( x.Name, $"chara/human/{x.Id}/skeleton/{suffix}/{itemString}/{Prefix}_{x.Id}{itemString}.{Extension}" ) );
             loaded = SelectDataUtils.FileExistsFilter( paths );
         }
 

@@ -71,6 +71,8 @@ namespace VfxEditor.Select.Tabs.Items {
 
         public abstract int Variant { get; }
 
+        public virtual int? ImcPart => null;
+
         public ItemRow( string name, uint rowId, uint icon, ItemIds ids, ItemIds secondaryIds, EquipSlotCategory? category ) {
             Name = name;
             RowId = ( int )rowId;

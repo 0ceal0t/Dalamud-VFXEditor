@@ -18,7 +18,7 @@ namespace VfxEditor.Select.Tabs.Skeleton {
         }
 
         protected override void DrawSelected() {
-            Dialog.DrawPaths( Loaded, Selected.Name, SelectResultType.GameNpc );
+            Dialog.DrawPaths( SelectPath.Indexed( Loaded ), Selected.Name, SelectResultType.GameNpc );
         }
     }
 }

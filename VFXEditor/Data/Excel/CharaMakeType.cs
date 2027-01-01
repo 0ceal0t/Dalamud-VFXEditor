@@ -99,6 +99,7 @@ public unsafe struct CharaMakeType( ExcelPage page, uint offset, uint row ) : IE
 
             var subParams = new int[subMenuNum];
             var subGraphics = new byte[SubMenuGraphicCount];
+            for( var x = 0; x < SubMenuGraphicCount; ++x ) subGraphics[x] = firstChar.SubMenuGraphic[x];
 
             var FacialFeatures = new int[FaceCount, FaceFeatureCount];
 

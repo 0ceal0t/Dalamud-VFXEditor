@@ -59,8 +59,6 @@ namespace VfxEditor.Ui.Tools.Files {
             UiUtils.Tooltip( group == null ? "This file type can't be opened from here" : $"Open in a new [{group.GetId().ToLower()}] document" );
         }
 
-        private SelectResult ToSelectResult() => IsLocal ?
-            new( SelectResultType.Local, FilePath, $"[LOCAL] {FilePath}", FilePath ) :
-            new( SelectResultType.GamePath, FilePath, $"[GAME] {FilePath}", FilePath );
+        private SelectResult ToSelectResult() => IsLocal ? SelectResult.FromLocal( FilePath ) : SelectResult.FromGamePath( FilePath );
     }
 }

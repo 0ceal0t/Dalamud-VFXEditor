@@ -39,7 +39,7 @@ namespace VfxEditor.Select.Tabs.Npc {
         }
 
         protected override void DrawSelected() {
-            Dialog.DrawPaths( Selected.AtchPath, Selected.Name, SelectResultType.GameNpc );
+            Dialog.DrawPath( Selected.AtchPath, Selected.Name, SelectResultType.GameNpc );
         }
     }
 }

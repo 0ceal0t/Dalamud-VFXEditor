@@ -39,7 +39,7 @@ namespace VfxEditor.Ui {
         public override void Draw() {
             Plugin.CheckClearKeyState();
 
-            LastFocused = ImGui.IsWindowFocused();
+            LastFocused = ImGui.IsWindowFocused( ImGuiFocusedFlags.RootAndChildWindows );
             LastPosition = ImGui.GetWindowPos();
             LastSize = ImGui.GetWindowSize();
 

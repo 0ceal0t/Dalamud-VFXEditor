@@ -20,10 +20,8 @@ namespace VfxEditor.Select.Tabs.Statuses {
             var icon = Dalamud.TextureProvider.GetIconPath( new( Selected.Icon, hiRes: false ) );
             var hd = Dalamud.TextureProvider.GetIconPath( new( Selected.Icon, hiRes: true ) );
 
-            var paths = new Dictionary<string, string>() {
-                { "Icon", icon }
-            };
-            if( Dalamud.DataManager.FileExists( hd ) ) paths["HD Icon"] = hd;
+            var paths = new List<SelectPath> { new( "Icon", icon ) };
+            if( Dalamud.DataManager.FileExists( hd ) ) paths.Add( new( "HD Icon", hd ) );
 
             Dialog.DrawPaths( paths, Selected.Name, SelectResultType.GameStatus );
         }

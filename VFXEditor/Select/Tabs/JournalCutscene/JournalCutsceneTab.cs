@@ -26,7 +26,7 @@ namespace VfxEditor.Select.Tabs.JournalCutscene {
 
                 if( ImGui.CollapsingHeader( $"Cutscene {idx}" ) ) {
                     using var indent = ImRaii.PushIndent( 10f );
-                    Dialog.DrawPaths( Loaded[idx].Paths, $"{Selected.Name} {idx}", SelectResultType.GameCutscene );
+                    Dialog.DrawPaths( SelectPath.Indexed( Loaded[idx].Paths ), $"{Selected.Name} {idx}", SelectResultType.GameCutscene );
                 }
             }
         }

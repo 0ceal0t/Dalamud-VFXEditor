@@ -87,10 +87,10 @@ namespace VfxEditor.Select.Favorite {
                 using( ImRaii.PushStyle( ImGuiStyleVar.ItemSpacing, new Vector2( 15, 5 ) ) ) {
                     ImGui.SameLine();
                 }
-                ImGui.Text( string.IsNullOrEmpty( result.Name ) ? result.DisplayString.Split( "]" )[^1] : result.Name );
+                ImGui.Text( result.ShortName );
 
                 ImGui.TableNextColumn();
-                ImGui.TextDisabled( "[" + result.Type.ToString().ToUpperInvariant().Replace( "GAME", "" ) + "]" );
+                ImGui.TextDisabled( SelectResult.GetPrefix( result.Type ) );
             }
             else {
                 ImGui.TableNextColumn();
@@ -141,7 +141,7 @@ namespace VfxEditor.Select.Favorite {
                     if( ImGui.IsItemDeactivatedAfterEdit() ) Plugin.Configuration.Save();
                 }
                 else {
-                    var name = string.IsNullOrEmpty( row.Result.Name ) ? row.Result.DisplayString.Split( "]" )[^1] : row.Result.Name;
+                    var name = row.Result.ShortName;
                     if( ImGui.InputText( "##Rename", ref name, 256 ) ) row.Result.Name = name;
                     if( ImGui.IsItemDeactivatedAfterEdit() ) Plugin.Configuration.Save();
                 }

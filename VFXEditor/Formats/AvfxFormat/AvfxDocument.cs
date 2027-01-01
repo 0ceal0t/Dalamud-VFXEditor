@@ -68,7 +68,7 @@ namespace VfxEditor.Formats.AvfxFormat {
         protected override void DrawControls() {
             base.DrawControls();
 
-            if( File.TextureView.Group.Items.Where( x => !x.FileExists() ).Any() ) {
+            if( File.TextureView.Group.Items.Any( x => !x.FileExists() ) ) {
                 ImGui.SameLine();
                 using( var font = ImRaii.PushFont( UiBuilder.IconFont ) ) {
                     if( UiUtils.RemoveButton( FontAwesomeIcon.Images.ToIconString() ) ) {

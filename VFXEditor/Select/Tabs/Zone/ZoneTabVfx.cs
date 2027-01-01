@@ -1,5 +1,3 @@
-using Dalamud.Bindings.ImGui;
-
 namespace VfxEditor.Select.Tabs.Zone {
     public class ZoneTabVfx : ZoneTab<ParsedPaths> {
         public ZoneTabVfx( SelectDialog dialog, string name ) : base( dialog, name, "Zone-Vfx" ) { }
@@ -11,13 +9,9 @@ namespace VfxEditor.Select.Tabs.Zone {
         // ===== DRAWING ======
 
         protected override void DrawSelected() {
-            ImGui.Text( "LGB: " );
-            ImGui.SameLine();
-            SelectUiUtils.DisplayPath( Selected.LgbPath );
+            SelectUiUtils.DisplaySourcePath( "LGB", Selected.LgbPath );
 
-            ImGui.SetCursorPosY( ImGui.GetCursorPosY() + 5 );
-
-            Dialog.DrawPaths( Loaded.Paths, Selected.Name, SelectResultType.GameZone );
+            Dialog.DrawPaths( SelectPath.Indexed( Loaded.Paths ), Selected.Name, SelectResultType.GameZone );
         }
     }
 }

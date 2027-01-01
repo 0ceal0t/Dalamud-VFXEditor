@@ -26,7 +26,7 @@ namespace VfxEditor.Select.Formats {
                 new ItemTabVfxAccessory( this, "Accessory"),
                 new StatusTabVfx( this, "Status" ),
                 new ActionTabVfx( this, "Action" ),
-                new ActionTabVfxNonPlayer( this, "Non-Player Action" ),
+                new ActionTabVfx( this, "Non-Player Action", nonPlayer: true ),
                 new EmoteTabVfx( this, "Emote" ),
                 new ZoneTabVfx( this, "Zone" ),
                 new GimmickTab( this, "Gimmick" ),

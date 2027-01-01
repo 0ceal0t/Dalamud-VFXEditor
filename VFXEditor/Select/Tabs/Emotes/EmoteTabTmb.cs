@@ -9,7 +9,7 @@ namespace VfxEditor.Select.Tabs.Emotes {
         }
 
         protected override void DrawSelected() {
-            Dialog.DrawPaths( Loaded, Selected.Name, SelectResultType.GameEmote );
+            Dialog.DrawPaths( SelectPath.Indexed( Loaded ), Selected.Name, SelectResultType.GameEmote );
         }
     }
 }

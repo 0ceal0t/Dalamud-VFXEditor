@@ -4,7 +4,7 @@ using VfxEditor.Select.Base;
 using VfxEditor.Select.Tabs.Items;
 
 namespace VfxEditor.Select.Tabs.Skeleton {
-    public class SkeletonTabWeapon : SelectTab<ItemRowWeapon, Dictionary<string, string>> {
+    public class SkeletonTabWeapon : SelectTab<ItemRowWeapon, List<SelectPath>> {
         private readonly string Prefix;
         private readonly string Extension;
 
@@ -25,7 +25,7 @@ namespace VfxEditor.Select.Tabs.Skeleton {
             }
         }
 
-        public override void LoadSelection( ItemRowWeapon item, out Dictionary<string, string> loaded ) {
+        public override void LoadSelection( ItemRowWeapon item, out List<SelectPath> loaded ) {
             // chara/weapon/w2251/skeleton/parts/p0066/skl_w2251p0066.sklb
             // chara/weapon/w2251/skeleton/base/b0001/skl_w2251b0001.sklb
 
@@ -33,10 +33,10 @@ namespace VfxEditor.Select.Tabs.Skeleton {
             // chara/weapon/w2251/skeleton/parts/p0066/phy_w2251p0066.phyb
 
             var partString = $"p{item.Ids.WeaponBody:D4}";
-            loaded = SelectDataUtils.FileExistsFilter( new() {
-                { "Base", $"chara/weapon/{item.ModelString}/skeleton/base/b0001/{Prefix}_{item.ModelString}b0001.{Extension}" },
-                { "Part", $"chara/weapon/{item.ModelString}/skeleton/parts/{partString}/{Prefix}_{item.ModelString}{partString}.{Extension}" }
-            } );
+            loaded = SelectDataUtils.FileExistsFilter( [
+                new( "Base", $"chara/weapon/{item.ModelString}/skeleton/base/b0001/{Prefix}_{item.ModelString}b0001.{Extension}" ),
+                new( "Part", $"chara/weapon/{item.ModelString}/skeleton/parts/{partString}/{Prefix}_{item.ModelString}{partString}.{Extension}" )
+            ] );
         }
 
         // ===== DRAWING ======

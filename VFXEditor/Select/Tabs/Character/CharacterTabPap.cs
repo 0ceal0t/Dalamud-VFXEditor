@@ -1,5 +1,6 @@
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Utility.Raii;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using VfxEditor.Select.Base;
@@ -7,17 +8,17 @@ using VfxEditor.Select.Base;
 namespace VfxEditor.Select.Tabs.Character {
     public class SelectedPap {
         // Idle, MoveA, MoveB
-        public Dictionary<string, string> General;
+        public List<SelectPath> General;
 
         // Pose # -> Start, Loop
-        public Dictionary<string, Dictionary<string, string>> Poses;
+        public List<SelectPathGroup> Poses;
 
-        public List<(string, uint, string)> FacePaths;
+        public List<SelectPath> FacePaths;
 
         public string GroundStart, Jmn, ChairStart, Sit, Umbrella, Pack, Torch, GatlingGun, GatlingIdle, Shovel;
-        public Dictionary<string, Dictionary<string, string>> GroundSitPoses;
-        public Dictionary<string, Dictionary<string, string>> ChairSitPoses;
-        public Dictionary<string, Dictionary<string, string>> OrnamentPoses;
+        public List<SelectPathGroup> GroundSitPoses;
+        public List<SelectPathGroup> ChairSitPoses;
+        public List<SelectPathGroup> OrnamentPoses;
     }
 
     public class CharacterTabPap : SelectTab<CharacterRow, SelectedPap> {
@@ -28,81 +29,6 @@ namespace VfxEditor.Select.Tabs.Character {
         public override void LoadData() => CharacterTab.Load( Items );
 
         public override void LoadSelection( CharacterRow item, out SelectedPap loaded ) {
-            var general = new Dictionary<string, string>();
-            var idlePath = item.GetPap( "resident/idle" );
-            var movePathA = item.GetPap( "resident/move_a" );
-            var movePathB = item.GetPap( "resident/move_b" );
-            var deadPath = item.GetPap( "resident/original" );
-
-            var swimOverIdlePath = item.GetPap( "resident/swo_idle" );
-            var swimOverPathA = item.GetPap( "resident/swo_move_a" );
-            var swimOverPathB = item.GetPap( "resident/swo_move_b" );
-            var swimUnderIdlePath = item.GetPap( "resident/swu_idle" );
-            var swimUnderPathA = item.GetPap( "resident/swu_move_a" );
-            var swimUnderPathB = item.GetPap( "resident/swu_move_b" );
-            var swimDeadPath = item.GetPap( "resident/swim_original" );
-
-            if( Dalamud.DataManager.FileExists( idlePath ) ) general.Add( "Idle", idlePath );
-            if( Dalamud.DataManager.FileExists( movePathA ) ) general.Add( "Move A", movePathA );
-            if( Dalamud.DataManager.FileExists( movePathB ) ) general.Add( "Move B", movePathB );
-            if( Dalamud.DataManager.FileExists( deadPath ) ) general.Add( "Dead", deadPath );
-
-            if( Dalamud.DataManager.FileExists( swimOverIdlePath ) ) general.Add( "Idle (Swim)", swimOverIdlePath );
-            if( Dalamud.DataManager.FileExists( swimOverPathA ) ) general.Add( "Swim A", swimOverPathA );
-            if( Dalamud.DataManager.FileExists( swimOverPathB ) ) general.Add( "Swim B", swimOverPathB );
-            if( Dalamud.DataManager.FileExists( swimUnderIdlePath ) ) general.Add( "Idle (Underwater)", swimUnderIdlePath );
-            if( Dalamud.DataManager.FileExists( swimUnderPathA ) ) general.Add( "Underwater A", swimUnderPathA );
-            if( Dalamud.DataManager.FileExists( swimUnderPathB ) ) general.Add( "Underwater B", swimUnderPathB );
-            if( Dalamud.DataManager.FileExists( swimDeadPath ) ) general.Add( "Dead (Underwater)", swimDeadPath );
-
-            var poses = new Dictionary<string, Dictionary<string, string>>();
-            for( var i = 1; i <= SelectDataUtils.MaxChangePoses; i++ ) {
-                var start = item.GetStartPap( i, "" );
-                var loop = item.GetLoopPap( i, "" );
-                if( Dalamud.DataManager.FileExists( start ) && Dalamud.DataManager.FileExists( loop ) ) {
-                    poses.Add( $"Pose {i}", new Dictionary<string, string>() {
-                        { "Start", start },
-                        { "Loop", loop }
-                    } );
-                }
-            }
-
-            var groundSitPoses = new Dictionary<string, Dictionary<string, string>>();
-            for( var i = 1; i <= SelectDataUtils.MaxChangePoses; i++ ) {
-                var start = item.GetStartPap( i, "j_" );
-                var loop = item.GetLoopPap( i, "j_" );
-                if( Dalamud.DataManager.FileExists( start ) && Dalamud.DataManager.FileExists( loop ) ) {
-                    groundSitPoses.Add( $"Ground Sit Pose {i}", new Dictionary<string, string>() {
-                        { "Start", start },
-                        { "Loop", loop }
-                    } );
-                }
-            }
-
-            var chairSitPoses = new Dictionary<string, Dictionary<string, string>>();
-            for( var i = 1; i <= SelectDataUtils.MaxChangePoses; i++ ) {
-                var start = item.GetStartPap( i, "s_" );
-                var loop = item.GetLoopPap( i, "s_" );
-                if( Dalamud.DataManager.FileExists( start ) && Dalamud.DataManager.FileExists( loop ) ) {
-                    chairSitPoses.Add( $"Chair Sit Pose {i}", new Dictionary<string, string>() {
-                        { "Start", start },
-                        { "Loop", loop }
-                    } );
-                }
-            }
-
-            var ornamentPoses = new Dictionary<string, Dictionary<string, string>>();
-            for( var i = 1; i <= SelectDataUtils.MaxChangePoses; i++ ) {
-                var start = item.GetOrnamentStartPap( i, "onm_" );
-                var loop = item.GetOrnamentLoopPap( i, "onm_" );
-                if( Dalamud.DataManager.FileExists( start ) && Dalamud.DataManager.FileExists( loop ) ) {
-                    ornamentPoses.Add( $"Umbrella Pose {i}", new Dictionary<string, string>() {
-                        { "Start", start },
-                        { "Loop", loop }
-                    } );
-                }
-            }
-
             var jmn = item.GetPap( "emote/jmn" );
             var groundStart = item.GetPap( "event_base/event_base_ground_start" );
             var sit = item.GetPap( "emote/sit" );
@@ -115,19 +41,25 @@ namespace VfxEditor.Select.Tabs.Character {
             var gatlingIdle = item.GetOrnamentResidentPap( "bt_common/ornament_sp/m6016/onm_pose01_loop" );
             var shovel = item.GetOrnamentResidentPap( "ot_m6017/resident/ornament" );
 
-            var facePaths = item.Data.FaceOptions
-                .Select( id => (id, $"chara/human/{item.SkeletonId}/animation/f{id:D4}/resident/face.pap") )
-                .Where( x => Dalamud.DataManager.FileExists( x.Item2 ) )
-                .Select( x => ($"Face {x.id}", item.Data.FaceToIcon.TryGetValue( x.id, out var icon ) ? icon : 0, x.Item2) )
-                .ToList();
-
             loaded = new SelectedPap {
-                General = general,
-                Poses = poses,
-                GroundSitPoses = groundSitPoses,
-                ChairSitPoses = chairSitPoses,
-                OrnamentPoses = ornamentPoses,
-                FacePaths = facePaths,
+                General = SelectDataUtils.FileExistsFilter( [
+                    new( "Idle", item.GetPap( "resident/idle" ) ),
+                    new( "Move A", item.GetPap( "resident/move_a" ) ),
+                    new( "Move B", item.GetPap( "resident/move_b" ) ),
+                    new( "Dead", item.GetPap( "resident/original" ) ),
+                    new( "Idle (Swim)", item.GetPap( "resident/swo_idle" ) ),
+                    new( "Swim A", item.GetPap( "resident/swo_move_a" ) ),
+                    new( "Swim B", item.GetPap( "resident/swo_move_b" ) ),
+                    new( "Idle (Underwater)", item.GetPap( "resident/swu_idle" ) ),
+                    new( "Underwater A", item.GetPap( "resident/swu_move_a" ) ),
+                    new( "Underwater B", item.GetPap( "resident/swu_move_b" ) ),
+                    new( "Dead (Underwater)", item.GetPap( "resident/swim_original" ) )
+                ] ),
+                Poses = GetPoses( "Pose", "", item.GetStartPap, item.GetLoopPap ),
+                GroundSitPoses = GetPoses( "Ground Sit Pose", "j_", item.GetStartPap, item.GetLoopPap ),
+                ChairSitPoses = GetPoses( "Chair Sit Pose", "s_", item.GetStartPap, item.GetLoopPap ),
+                OrnamentPoses = GetPoses( "Umbrella Pose", "onm_", item.GetOrnamentStartPap, item.GetOrnamentLoopPap ),
+                FacePaths = item.Data.GetFaceSkeletonPaths( id => $"chara/human/{item.SkeletonId}/animation/f{id:D4}/resident/face.pap" ),
                 Jmn = Dalamud.DataManager.FileExists( jmn ) ? jmn : null,
                 GroundStart = Dalamud.DataManager.FileExists( groundStart ) ? groundStart : null,
                 Sit = Dalamud.DataManager.FileExists( sit ) ? sit : null,
@@ -142,6 +74,20 @@ namespace VfxEditor.Select.Tabs.Character {
             };
         }
 
+        private static List<SelectPathGroup> GetPoses( string label, string prefix, Func<int, string, string> getStart, Func<int, string, string> getLoop ) {
+            var poses = new List<SelectPathGroup>();
+            for( var i = 1; i <= SelectDataUtils.MaxChangePoses; i++ ) {
+                var start = getStart( i, prefix );
+                var loop = getLoop( i, prefix );
+                if( !Dalamud.DataManager.FileExists( start ) || !Dalamud.DataManager.FileExists( loop ) ) continue;
+                poses.Add( new( $"{label} {i}", [
+                    new( "Start", start ),
+                    new( "Loop", loop )
+                ] ) );
+            }
+            return poses;
+        }
+
         // ===== DRAWING ======
 
         protected override void DrawSelected() {
@@ -153,43 +99,43 @@ namespace VfxEditor.Select.Tabs.Character {
                 ImGui.EndTabItem();
             }
             if( ImGui.BeginTabItem( "Poses" ) ) {
-                Dialog.DrawPaths( Loaded.Poses, Selected.Name, SelectResultType.GameCharacter );
+                Dialog.DrawPathGroups( Loaded.Poses, Selected.Name, SelectResultType.GameCharacter );
                 ImGui.EndTabItem();
             }
             if( ImGui.BeginTabItem( "Ground Sit" ) ) {
-                Dialog.DrawPaths( new Dictionary<string, string>() {
-                    { "Ground Start", Loaded.GroundStart },
-                    { "Ground Sit Default", Loaded.Jmn },
-                }, Selected.Name, SelectResultType.GameCharacter );
+                Dialog.DrawPaths( [
+                    new( "Ground Start", Loaded.GroundStart ),
+                    new( "Ground Sit Default", Loaded.Jmn )
+                ], Selected.Name, SelectResultType.GameCharacter );
 
                 ImGui.Separator();
-                Dialog.DrawPaths( Loaded.GroundSitPoses, Selected.Name, SelectResultType.GameCharacter );
+                Dialog.DrawPathGroups( Loaded.GroundSitPoses, Selected.Name, SelectResultType.GameCharacter );
 
                 ImGui.EndTabItem();
             }
             if( ImGui.BeginTabItem( "Chair Sit" ) ) {
-                Dialog.DrawPaths( new Dictionary<string, string>() {
-                    { "Chair Start", Loaded.ChairStart },
-                    { "Chair Sit Default", Loaded.Sit },
-                }, Selected.Name, SelectResultType.GameCharacter );
+                Dialog.DrawPaths( [
+                    new( "Chair Start", Loaded.ChairStart ),
+                    new( "Chair Sit Default", Loaded.Sit )
+                ], Selected.Name, SelectResultType.GameCharacter );
 
                 ImGui.Separator();
-                Dialog.DrawPaths( Loaded.ChairSitPoses, Selected.Name, SelectResultType.GameCharacter );
+                Dialog.DrawPathGroups( Loaded.ChairSitPoses, Selected.Name, SelectResultType.GameCharacter );
 
                 ImGui.EndTabItem();
             }
             if( ImGui.BeginTabItem( "Fashion Accessory" ) ) {
-                Dialog.DrawPaths( new Dictionary<string, string>() {
-                    { "Move (Umbrella)", Loaded.Umbrella },
-                    { "Move (Backpack)", Loaded.Pack },
-                    { "Move (Torch/Lantern)", Loaded.Torch },
-                    { "Move (Gatling Gun)", Loaded.GatlingGun },
-                    { "Idle (Gatling Gun)", Loaded.GatlingIdle },
-                    { "Move (Shovel)", Loaded.Shovel },
-                }, Selected.Name, SelectResultType.GameCharacter );
+                Dialog.DrawPaths( [
+                    new( "Move (Umbrella)", Loaded.Umbrella ),
+                    new( "Move (Backpack)", Loaded.Pack ),
+                    new( "Move (Torch/Lantern)", Loaded.Torch ),
+                    new( "Move (Gatling Gun)", Loaded.GatlingGun ),
+                    new( "Idle (Gatling Gun)", Loaded.GatlingIdle ),
+                    new( "Move (Shovel)", Loaded.Shovel )
+                ], Selected.Name, SelectResultType.GameCharacter );
 
                 ImGui.Separator();
-                Dialog.DrawPaths( Loaded.OrnamentPoses, Selected.Name, SelectResultType.GameCharacter );
+                Dialog.DrawPathGroups( Loaded.OrnamentPoses, Selected.Name, SelectResultType.GameCharacter );
 
                 ImGui.EndTabItem();
             }

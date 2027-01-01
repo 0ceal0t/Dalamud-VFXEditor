@@ -196,7 +196,7 @@ namespace VfxEditor.FileManager {
             using( var color = ImRaii.PushColor( ImGuiCol.TextDisabled, GamePathUtils.GetStatusColor( status ), selectResult != null ) ) {
                 if( ImGui.InputTextWithHint( "", display, ref inputText, 255, ImGuiInputTextFlags.EnterReturnsTrue ) ) {
                     var cleanedPath = inputText.Trim().Replace( "\\", "/" );
-                    result = new SelectResult( SelectResultType.GamePath, cleanedPath, $"[GAME] {cleanedPath}", cleanedPath );
+                    result = SelectResult.FromGamePath( cleanedPath );
                     edited = true;
                 }
             }

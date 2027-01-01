@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using VfxEditor.Select.Base;
@@ -25,10 +24,10 @@ namespace VfxEditor.Select.Tabs.Common {
         // ===== DRAWING ======
 
         protected override void DrawSelected() {
-            Dialog.DrawPaths( new Dictionary<string, string>() {
-                //{ "DX9", Selected.Path },
-                { "DX11", Selected.Path }
-            }, Selected.Name, SelectResultType.GameUi );
+            Dialog.DrawPaths( [
+                //new( "DX9", Selected.Path ),
+                new( "DX11", Selected.Path )
+            ], Selected.Name, SelectResultType.GameUi );
         }
     }
 }

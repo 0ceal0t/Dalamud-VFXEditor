@@ -44,7 +44,7 @@ namespace VfxEditor.Select.Tabs.Common {
 
         protected override void DrawSelected() {
             DrawIcon( Selected.Icon );
-            Dialog.DrawPaths( Selected.Path, Selected.Name, SelectResultType.GameMisc );
+            Dialog.DrawPath( Selected.Path, Selected.Name, SelectResultType.GameMisc );
         }
     }
 }

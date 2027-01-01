@@ -1,4 +1,3 @@
-using Dalamud.Bindings.ImGui;
 using Lumina.Excel.Sheets;
 using System.Linq;
 using VfxEditor.Select.Base;
@@ -22,13 +21,9 @@ namespace VfxEditor.Select.Tabs.Housing {
         // ===== DRAWING ======
 
         protected override void DrawSelected() {
-            ImGui.Text( "SGB:" );
-            ImGui.SameLine();
-            SelectUiUtils.DisplayPath( Selected.SgbPath );
+            SelectUiUtils.DisplaySourcePath( "SGB", Selected.SgbPath );
 
-            ImGui.SetCursorPosY( ImGui.GetCursorPosY() + 5 );
-
-            Dialog.DrawPaths( Loaded.Paths, Selected.Name, SelectResultType.GameHousing );
+            Dialog.DrawPaths( SelectPath.Indexed( Loaded.Paths ), Selected.Name, SelectResultType.GameHousing );
         }
     }
 }

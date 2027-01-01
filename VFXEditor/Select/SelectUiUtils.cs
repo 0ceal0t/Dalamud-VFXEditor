@@ -5,11 +5,6 @@ using VfxEditor.Utils;
 
 namespace VfxEditor.Select {
     public class SelectUiUtils {
-        public static SelectResult GetSelectResult( string path, SelectResultType resultType, string resultName ) {
-            var resultPrefix = resultType.ToString().ToUpperInvariant().Replace( "GAME", "" );
-            return new SelectResult( resultType, resultName, $"[{resultPrefix}] {resultName}", path );
-        }
-
         public static void DisplayNoVfx() {
             using( var style = ImRaii.PushColor( ImGuiCol.Text, UiUtils.YELLOW_ACCENT ) ) {
                 ImGui.SetCursorPosY( ImGui.GetCursorPosY() + 5 );
@@ -26,6 +21,13 @@ namespace VfxEditor.Select {
             }
             if( ImGui.IsItemClicked() ) ImGui.SetClipboardText( path );
             UiUtils.Tooltip( "Click to copy path" );
+        }
+
+        public static void DisplaySourcePath( string label, string path ) {
+            ImGui.Text( $"{label}:" );
+            ImGui.SameLine();
+            DisplayPath( path );
+            ImGui.SetCursorPosY( ImGui.GetCursorPosY() + 5 );
         }
 
         public static void DisplayPathWarning( string path, string warning ) {

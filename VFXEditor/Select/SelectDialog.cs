@@ -114,8 +114,6 @@ namespace VfxEditor.Select {
 
         // ======== FAVORITES ======
 
-        protected bool DrawFavorite( string path, string resultName, SelectResultType resultType ) => DrawFavorite( SelectUiUtils.GetSelectResult( path, resultType, resultName ) );
-
         public bool DrawFavorite( SelectResult selectResult ) {
             var res = false;
             var isFavorite = IsFavorite( selectResult );

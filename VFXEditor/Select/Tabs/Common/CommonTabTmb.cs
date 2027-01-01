@@ -18,7 +18,7 @@ namespace VfxEditor.Select.Tabs.Common {
         // ===== DRAWING ======
 
         protected override void DrawSelected() {
-            Dialog.DrawPaths( Selected.Path, Selected.Name, SelectResultType.GameMisc );
+            Dialog.DrawPath( Selected.Path, Selected.Name, SelectResultType.GameMisc );
         }
     }
 }

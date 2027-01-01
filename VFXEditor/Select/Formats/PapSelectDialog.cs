@@ -17,7 +17,7 @@ namespace VfxEditor.Select.Formats {
             GameTabs.AddRange( [
                 new ItemTabPap( this, "Weapon" ),
                 new ActionTabPap( this, "Action" ),
-                new ActionTabPapNonPlayer( this, "Non-Player Action" ),
+                new ActionTabPap( this, "Non-Player Action", nonPlayer: true ),
                 new EmoteTabPap( this, "Emote" ),
                 new NpcTabPap( this, "Npc" ),
                 new NpcIDTabPap( this, "NpcID" ),
