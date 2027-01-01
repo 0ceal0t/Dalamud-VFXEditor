@@ -100,10 +100,6 @@ namespace VfxEditor.Data {
         public float ScdVolume = 1f;
         public bool SimulateScdLoop = false;
 
-        public Vector4 CurveEditorLineColor = new( 0, 0.1f, 1, 1 );
-        public Vector4 CurveEditorPointColor = new( 1 );
-        public Vector4 CurveEditorSelectedColor = new( 1.000f, 0.884f, 0.561f, 1f );
-        public Vector4 CurveEditorPrimarySelectedColor = new( 0.984f, 0.726f, 0.011f, 1.0f );
         public List<Vector4> CurveEditorPalette = [];
         public int CurveEditorLineWidth = 2;
         public int CurveEditorColorRingSize = 3;
@@ -418,11 +414,6 @@ namespace VfxEditor.Data {
         }
 
         private void DrawCurveEditor() {
-            if( ImGui.ColorEdit4( "Line Color", ref CurveEditorLineColor ) ) Save();
-            if( ImGui.ColorEdit4( "Point Color", ref CurveEditorPointColor ) ) Save();
-            if( ImGui.ColorEdit4( "Primary Selected Color", ref CurveEditorPrimarySelectedColor ) ) Save();
-            if( ImGui.ColorEdit4( "Selected Color", ref CurveEditorSelectedColor ) ) Save();
-
             if( ImGui.InputInt( "Line Width", ref CurveEditorLineWidth ) ) Save();
             if( ImGui.InputInt( "Color Ring Width", ref CurveEditorColorRingSize ) ) Save();
             if( ImGui.InputInt( "Point Size", ref CurveEditorPointSize ) ) Save();

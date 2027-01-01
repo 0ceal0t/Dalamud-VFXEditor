@@ -33,6 +33,9 @@ namespace VfxEditor.Formats.AvfxFormat.Curve.Lines {
 
         public readonly int RenderId = RenderInstance.NewId;
 
+        private const float SelectedLineScale = 1.5f;
+        private const float SelectedBorderSize = 1.5f;
+
         private static readonly CurveBehavior[] CurveBehaviorOptions = Enum.GetValues<CurveBehavior>();
         private static readonly RandomType[] RandomTypeOptions = Enum.GetValues<RandomType>();
         private static readonly Vector4[] LineColors = [ // TODO
@@ -298,15 +301,18 @@ namespace VfxEditor.Formats.AvfxFormat.Curve.Lines {
             PrevClickState = clickState;
         }
 
-        private static void DrawCurve( AvfxCurveData curve, int curveIdx, ImPlotRect limits, Vector4 lineColor ) {
+        private void DrawCurve( AvfxCurveData curve, int curveIdx, ImPlotRect limits, Vector4 lineColor ) {
             curve.GetDrawLine( limits.X.Min, limits.X.Max, out var xs, out var ys, out var preXs, out var preYs, out var postXs, out var postYs );
 
+            var lineWidth = ( float )Plugin.Configuration.CurveEditorLineWidth;
+            if( !IsColor && Selected.Any( x => x.Curve == curve ) ) lineWidth *= SelectedLineScale;
+
             var behaviorColor = lineColor with { W = lineColor.W * 0.35f };
-            PlotLine( $"##Pre{curveIdx}", preXs, preYs, behaviorColor, ImPlotItemFlags.NoFit );
-            PlotLine( $"##Post{curveIdx}", postXs, postYs, behaviorColor, ImPlotItemFlags.NoFit );
+            PlotLine( $"##Pre{curveIdx}", preXs, preYs, behaviorColor, lineWidth, ImPlotItemFlags.NoFit );
+            PlotLine( $"##Post{curveIdx}", postXs, postYs, behaviorColor, lineWidth, ImPlotItemFlags.NoFit );
 
             ImPlot.HideNextItem( false, ImPlotCond.Once );
-            PlotLine( curve.Name, xs, ys, lineColor );
+            PlotLine( curve.Name, xs, ys, lineColor, lineWidth );
         }
 
         // Returns true if the point is being dragged
@@ -315,6 +321,11 @@ namespace VfxEditor.Formats.AvfxFormat.Curve.Lines {
 
             var pointSize = PrimaryKey == key ? Plugin.Configuration.CurveEditorPrimarySelectedSize : ( isSelected ? Plugin.Configuration.CurveEditorSelectedSize : Plugin.Configuration.CurveEditorPointSize );
             if( IsColor ) ImPlot.GetPlotDrawList().AddCircleFilled( ImPlot.PlotToPixels( key.Point ), pointSize + Plugin.Configuration.CurveEditorColorRingSize, Invert( key.Color ) );
+            else if( isSelected ) {
+                ImPlot.PushPlotClipRect();
+                ImPlot.GetPlotDrawList().AddCircleFilled( ImPlot.PlotToPixels( key.Point ), pointSize + SelectedBorderSize, 0xFFFFFFFF );
+                ImPlot.PopPlotClipRect();
+            }
 
             var x = key.DisplayX;
             var y = key.DisplayY;
@@ -427,9 +438,9 @@ namespace VfxEditor.Formats.AvfxFormat.Curve.Lines {
             _ => LineColors[curveIdx % LineColors.Length],
         };
 
-        private static void PlotLine( string label, double[] xs, double[] ys, Vector4 color, ImPlotItemFlags flags = ImPlotItemFlags.None ) {
+        private static void PlotLine( string label, double[] xs, double[] ys, Vector4 color, float width, ImPlotItemFlags flags = ImPlotItemFlags.None ) {
             if( xs.Length == 0 ) return;
-            ImPlot.SetNextLineStyle( color, Plugin.Configuration.CurveEditorLineWidth );
+            ImPlot.SetNextLineStyle( color, width );
             ImPlot.PlotLine( label, ref xs[0], ref ys[0], xs.Length, ( ImPlotLineFlags )flags );
         }
 
