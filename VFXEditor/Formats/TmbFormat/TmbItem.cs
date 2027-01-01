@@ -49,11 +49,14 @@ namespace VfxEditor.Formats.TmbFormat {
     }
 
     public abstract class TmbItemWithTime : TmbItemWithId {
-        public ParsedShort Time = new( "Time" );
+        public readonly ParsedShort Time;
 
-        public TmbItemWithTime( TmbFile file ) : base( file ) { }
+        public TmbItemWithTime( TmbFile file, string timeName = "Time" ) : base( file ) {
+            Time = new( timeName );
+        }
 
-        public TmbItemWithTime( TmbFile file, TmbReader reader ) : base( file, reader ) {
+        public TmbItemWithTime( TmbFile file, TmbReader reader, string timeName = "Time" ) : base( file, reader ) {
+            Time = new( timeName );
             Time.Read( reader.Reader );
         }
 

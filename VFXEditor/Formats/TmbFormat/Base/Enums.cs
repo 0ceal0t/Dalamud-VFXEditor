@@ -1,6 +1,14 @@
 using System;
 
 namespace VfxEditor.Formats.TmbFormat.Base {
+    public enum TmbTargetType {
+        Default = 0,
+        Caster = 1,
+        Target = 2,
+        Unknown_3 = 3,
+        Unknown_4 = 4,
+    }
+
     public enum C202WeaponPart {
         None = 0,
         Parts_A = 1,

@@ -34,9 +34,11 @@ namespace VfxEditor.Formats.TmbFormat.Track {
 
         private string NewSearchInput = "";
 
-        public Tmtr( TmbFile file ) : base( file ) { }
+        private const string TimeName = "Time (Unused)";
 
-        public Tmtr( TmbFile file, TmbReader reader ) : base( file, reader ) {
+        public Tmtr( TmbFile file ) : base( file, TimeName ) { }
+
+        public Tmtr( TmbFile file, TmbReader reader ) : base( file, reader, TimeName ) {
             TempIds = reader.ReadOffsetTimeline();
 
             reader.ReadAtOffset( ( binaryReader ) => {

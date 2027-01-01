@@ -3,19 +3,22 @@ using System.Collections.Generic;
 using System.Linq;
 using VfxEditor.Data.Command;
 using VfxEditor.Data.Command.ListCommands;
+using VfxEditor.Formats.TmbFormat.Base;
 using VfxEditor.Formats.TmbFormat.Entries;
 using VfxEditor.Formats.TmbFormat.Track;
 using VfxEditor.Formats.TmbFormat.Utils;
 using VfxEditor.Parsing;
+using VfxEditor.Parsing.Enums;
 using VfxEditor.Parsing.Int;
 using VfxEditor.Utils;
 
 namespace VfxEditor.Formats.TmbFormat.Actor {
-    public class Tmac : TmbItemWithTime {
+    public class Tmac : TmbItemWithId {
         public override string Magic => "TMAC";
         public override int Size => 0x1C;
         public override int ExtraSize => 0;
 
+        private readonly ParsedEnum<TmbTargetType> TargetType = new( "Target Type", size: 2 );
         private readonly ParsedInt AbilityDelay = new( "Ability Delay" );
         private readonly ParsedInt Unk2 = new( "Unknown 2" );
 
@@ -31,6 +34,7 @@ namespace VfxEditor.Formats.TmbFormat.Actor {
         }
 
         public Tmac( TmbFile file, TmbReader reader ) : base( file, reader ) {
+            TargetType.Read( reader );
             AbilityDelay.Read( reader );
             Unk2.Read( reader );
             TempIds = reader.ReadOffsetTimeline();
@@ -44,13 +48,16 @@ namespace VfxEditor.Formats.TmbFormat.Actor {
 
         public override void Write( TmbWriter writer ) {
             base.Write( writer );
+            TargetType.Write( writer );
             AbilityDelay.Write( writer );
             Unk2.Write( writer );
             writer.WriteOffsetTimeline( Tracks );
         }
 
         public void Draw() {
-            DrawHeader();
+            TargetType.Draw();
+            ImGui.SameLine();
+            ImGui.TextDisabled( $"[ ID: {Id} ]" );
             AbilityDelay.Draw();
             Unk2.Draw();
 
