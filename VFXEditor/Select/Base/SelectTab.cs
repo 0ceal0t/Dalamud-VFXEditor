@@ -205,8 +205,8 @@ namespace VfxEditor.Select.Base {
         protected SelectTab( SelectDialog dialog, string name, string stateId ) : base( dialog, name, stateId ) { }
 
         protected override void Select( T item ) {
+            base.Select( item ); // Needs to be first, since loading checks that the item is still selected
             LoadItemAsync( item );
-            base.Select( item );
         }
 
         protected override void DrawInner() {

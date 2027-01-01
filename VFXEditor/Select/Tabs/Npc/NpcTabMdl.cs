@@ -5,15 +5,15 @@ namespace VfxEditor.Select.Tabs.Npc {
     public class NpcTabMdl : NpcTab {
         public NpcTabMdl( SelectDialog dialog, string name ) : base( dialog, name ) { }
 
-        protected override void GetLoadedFiles( NpcFilesStruct files, out List<string> loaded ) {
-            loaded = Selected.IsMonster ?
-                [Selected.GetMdlPath( "" )] :
+        protected override void GetLoadedFiles( NpcRow item, NpcFilesStruct files, out List<string> loaded ) {
+            loaded = item.IsMonster ?
+                [item.GetMdlPath( "" )] :
                 [.. new List<string>() {
-                    Selected.GetMdlPath( "met" ),
-                    Selected.GetMdlPath( "glv" ),
-                    Selected.GetMdlPath( "dwn" ),
-                    Selected.GetMdlPath( "sho" ),
-                    Selected.GetMdlPath( "top" )
+                    item.GetMdlPath( "met" ),
+                    item.GetMdlPath( "glv" ),
+                    item.GetMdlPath( "dwn" ),
+                    item.GetMdlPath( "sho" ),
+                    item.GetMdlPath( "top" )
                 }.Where( Dalamud.DataManager.FileExists )];
         }
     }

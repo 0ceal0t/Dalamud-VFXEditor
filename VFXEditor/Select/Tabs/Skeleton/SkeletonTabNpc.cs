@@ -11,9 +11,9 @@ namespace VfxEditor.Select.Tabs.Skeleton {
             Extension = extension;
         }
 
-        protected override void GetLoadedFiles( NpcFilesStruct files, out List<string> loaded ) {
+        protected override void GetLoadedFiles( NpcRow item, NpcFilesStruct files, out List<string> loaded ) {
             loaded = [];
-            var path = Selected.GetSkeletonPath( Prefix, Extension );
+            var path = item.GetSkeletonPath( Prefix, Extension );
             if( Dalamud.DataManager.FileExists( path ) ) loaded.Add( path );
         }
 

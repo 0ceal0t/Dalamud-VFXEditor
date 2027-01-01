@@ -52,7 +52,7 @@ namespace VfxEditor.Select.Tabs.Character {
             if( Dalamud.DataManager.FileExists( swimOverPathB ) ) general.Add( "Swim B", swimOverPathB );
             if( Dalamud.DataManager.FileExists( swimUnderIdlePath ) ) general.Add( "Idle (Underwater)", swimUnderIdlePath );
             if( Dalamud.DataManager.FileExists( swimUnderPathA ) ) general.Add( "Underwater A", swimUnderPathA );
-            if( Dalamud.DataManager.FileExists( swimUnderPathA ) ) general.Add( "Underwater B", swimUnderPathA );
+            if( Dalamud.DataManager.FileExists( swimUnderPathB ) ) general.Add( "Underwater B", swimUnderPathB );
             if( Dalamud.DataManager.FileExists( swimDeadPath ) ) general.Add( "Dead (Underwater)", swimDeadPath );
 
             var poses = new Dictionary<string, Dictionary<string, string>>();

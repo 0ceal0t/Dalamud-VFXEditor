@@ -69,10 +69,10 @@ namespace VfxEditor.Select.Tabs.Npc {
 
         public override void LoadSelection( NpcRow item, out List<string> loaded ) {
             var files = NpcFiles.TryGetValue( item.ModelString, out var paths ) ? paths : new NpcFilesStruct();
-            GetLoadedFiles( files, out loaded );
+            GetLoadedFiles( item, files, out loaded );
         }
 
-        protected abstract void GetLoadedFiles( NpcFilesStruct files, out List<string> loaded );
+        protected abstract void GetLoadedFiles( NpcRow item, NpcFilesStruct files, out List<string> loaded );
 
         // ===== DRAWING ======
 
