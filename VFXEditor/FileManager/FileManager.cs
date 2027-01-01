@@ -16,8 +16,7 @@ namespace VfxEditor.FileManager {
         public D ActiveDocument { get; protected set; }
         public F? ActiveFile => ActiveDocument?.File;
 
-        private int DOC_ID = 0;
-        public override string NewWriteLocation => Path.Combine( Plugin.Configuration.WriteLocation, $"{FormatName}Temp{DOC_ID++}.{Extension}" ).Replace( '\\', '/' );
+        public override string NewWriteLocation => Path.Combine( Plugin.Configuration.WriteLocation, $"{FormatName}Temp{Group.NewDocumentId}.{Extension}" ).Replace( '\\', '/' );
 
         private readonly FileManagerDocumentWindow<D, F, S> DocumentWindow;
         public readonly List<D> Documents = [];
@@ -69,8 +68,10 @@ namespace VfxEditor.FileManager {
             DocumentWindow.Reset();
 
             Documents.Remove( document );
-            if( dispose ) document.Dispose();
-            ExportDialog.RemoveDocument( document );
+            if( dispose ) { // Otherwise it's just being moved to another window, so keep its export selections
+                document.Dispose();
+                ExportDialog.RemoveDocument( document );
+            }
 
             if( ActiveDocument == document ) ActiveDocument = Documents.Count > 0 ? Documents[0] : null;
 
@@ -89,6 +90,7 @@ namespace VfxEditor.FileManager {
 
             var sourceIdx = Documents.IndexOf( document );
             if( sourceIdx == -1 ) {
+                document.SetManager( this );
                 Documents.Insert( targetIdx + 1, document );
                 ActiveDocument = document;
                 return;
@@ -100,12 +102,14 @@ namespace VfxEditor.FileManager {
 
         public void InsertDocument( D document, int idx ) {
             if( Documents.Contains( document ) ) return;
+            document.SetManager( this );
             Documents.Insert( idx, document );
             ActiveDocument = document;
         }
 
         public void InsertDocument( D document ) {
             if( Documents.Contains( document ) ) return;
+            document.SetManager( this );
             Documents.Add( document );
             ActiveDocument = document;
         }

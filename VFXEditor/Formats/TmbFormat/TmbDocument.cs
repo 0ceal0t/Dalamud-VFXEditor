@@ -12,14 +12,23 @@ namespace VfxEditor.Formats.TmbFormat {
         public override string Id => "Tmb";
         public override string Extension => "tmb";
 
-        public uint AnimationId = 0;
+        private string AnimationPath = "";
+        private uint CachedAnimationId = 0;
+        private uint AnimationId {
+            get {
+                var path = Replace?.Path ?? "";
+                if( path != AnimationPath ) {
+                    AnimationPath = path;
+                    CachedAnimationId = TmbSpawn.GetIdFromTmbPath( path );
+                }
+                return CachedAnimationId;
+            }
+        }
         private bool AnimationDisabled => string.IsNullOrEmpty( ReplacePath ) || AnimationId == 0;
 
         public TmbDocument( TmbManager manager, string writeLocation ) : base( manager, writeLocation ) { }
 
-        public TmbDocument( TmbManager manager, string writeLocation, string localPath, WorkspaceMetaBasic data ) : base( manager, writeLocation, localPath, data ) {
-            AnimationId = TmbSpawn.GetIdFromTmbPath( ReplacePath );
-        }
+        public TmbDocument( TmbManager manager, string writeLocation, string localPath, WorkspaceMetaBasic data ) : base( manager, writeLocation, localPath, data ) { }
 
         protected override TmbFile FileFromReader( BinaryReader reader, string sourcePath, bool verify ) => new( reader, verify );
 

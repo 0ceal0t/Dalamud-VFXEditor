@@ -37,13 +37,18 @@ namespace VfxEditor.FileManager {
         public abstract string Id { get; }
         public abstract string Extension { get; }
 
-        protected readonly FileManagerBase Manager;
+        protected FileManagerBase Manager { get; private set; }
 
         protected DateTime LastUpdate = DateTime.Now;
 
         public FileManagerDocument( FileManagerBase manager, string writeLocation ) {
             Manager = manager;
             WriteLocation = writeLocation;
+        }
+
+        // For when a document is moved to a different window
+        public void SetManager( FileManagerBase manager ) {
+            Manager = manager;
         }
 
         public bool GetActiveReplacement( out string gamePath, out string localPath ) {

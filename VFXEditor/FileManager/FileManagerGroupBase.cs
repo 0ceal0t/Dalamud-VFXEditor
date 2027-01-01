@@ -15,6 +15,9 @@ namespace VfxEditor.FileManager {
         public int WindowId { get; protected set; } = 0;
         public int NewWindowId => WindowId++;
 
+        protected int DocumentId = 0;
+        public int NewDocumentId => DocumentId++;
+
         protected FileManagerGroupBase( string title, string formatName, string extension, string workspaceKey, string workspacePath ) {
             Title = title;
             Extension = extension;
