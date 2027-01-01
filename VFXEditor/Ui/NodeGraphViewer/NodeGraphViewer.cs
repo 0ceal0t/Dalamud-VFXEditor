@@ -1,18 +1,23 @@
 using Dalamud.Bindings.ImGui;
+using Dalamud.Interface;
 using Dalamud.Interface.Utility.Raii;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
+using VfxEditor.Data.Command;
 using VfxEditor.Ui.NodeGraphViewer.Canvas;
+using VfxEditor.Ui.NodeGraphViewer.Commands;
 using VfxEditor.Ui.NodeGraphViewer.Nodes;
 using VfxEditor.Ui.NodeGraphViewer.Utils;
+using VfxEditor.Utils;
 
 namespace VfxEditor.Ui.NodeGraphViewer {
     public class NodeGraphViewer<T, S> where T : Node<S> where S : Slot {
         public readonly NodeCanvas<T, S> Canvas = new();
 
         private const float UtilsBarHeight = 30f;
+        private static readonly Vector2 OrganizePadding = new( 30, 30 );
 
         private readonly MouseDragState DragState = new();
         private bool IsMouseHoldingViewer = false;
@@ -20,6 +25,7 @@ namespace VfxEditor.Ui.NodeGraphViewer {
         private DateTime? RulerTextLastAppear = null;
         private Vector2? SizeLastKnown = null;
         private string SearchInput = "";
+        private bool OrganizeRequested = false;
 
         public void AddToCanvas( T node, bool record ) => Canvas.AddNodeWithinView( node, SizeLastKnown ?? new( 200, 300 ), record );
 
@@ -33,6 +39,12 @@ namespace VfxEditor.Ui.NodeGraphViewer {
             SizeLastKnown = size;
 
             PreDraw();
+            if( OrganizeRequested && Canvas.Nodes.Count > 0 ) {
+                var prevState = Canvas.Map.GetState();
+                Organize();
+                CommandManager.Add( new NodeMapDragCommand( Canvas.Map, prevState ) );
+            }
+            OrganizeRequested = false;
 
             Area tGraphArea = new( pScreenPos + barSize, size - barSize );
             var tDrawList = ImGui.GetWindowDrawList();
@@ -45,7 +57,24 @@ namespace VfxEditor.Ui.NodeGraphViewer {
         // For updating the canvas before anything is drawn or iterated over
         protected virtual void PreDraw() { }
 
+        protected void Organize() {
+            Canvas.Organize();
+            FocusTopLeft();
+        }
+
+        protected void FocusTopLeft() {
+            var first = Canvas.Nodes.OrderBy( x => Canvas.Map.GetNodeRelaPos( x ).Value.X ).ThenBy( x => Canvas.Map.GetNodeRelaPos( x ).Value.Y ).First();
+            Canvas.MarkUnneedInitOfs();
+            Canvas.Map.FocusOnNode( first, ( ImGui.GetContentRegionAvail() * -0.5f + OrganizePadding ) / Canvas.GetScaling() );
+        }
+
         protected virtual void DrawUtilsBar() {
+            using( var font = ImRaii.PushFont( UiBuilder.IconFont ) ) {
+                if( ImGui.Button( FontAwesomeIcon.ProjectDiagram.ToIconString() ) ) OrganizeRequested = true;
+            }
+            UiUtils.Tooltip( "Organize nodes" );
+
+            ImGui.SameLine();
             using var spacing = ImRaii.PushStyle( ImGuiStyleVar.ItemSpacing, ImGui.GetStyle().ItemInnerSpacing );
             var scaling = ( int )( Canvas.GetScaling() * 100 );
             ImGui.SetNextItemWidth( 50 );

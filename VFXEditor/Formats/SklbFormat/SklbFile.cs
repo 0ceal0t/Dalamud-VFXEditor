@@ -94,10 +94,10 @@ namespace VfxEditor.Formats.SklbFormat {
             using var tabBar = ImRaii.TabBar( "Tabs", ImGuiTabBarFlags.NoCloseWithMiddleMouseButton );
             if( !tabBar ) return;
 
-            DrawData();
-            DrawLayers();
             DrawBones();
             DrawBoneList();
+            DrawData();
+            DrawLayers();
             DrawMappings();
         }
 

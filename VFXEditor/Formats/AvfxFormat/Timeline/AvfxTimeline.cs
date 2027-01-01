@@ -109,11 +109,11 @@ namespace VfxEditor.Formats.AvfxFormat.Timeline {
             using var tabBar = ImRaii.TabBar( "Tabs", ImGuiTabBarFlags.NoCloseWithMiddleMouseButton );
             if( !tabBar ) return;
 
-            DrawParameters();
-
             using( var tab = ImRaii.TabItem( "Items" ) ) {
                 if( tab ) ItemCanvas.Draw();
             }
+
+            DrawParameters();
 
             using( var tab = ImRaii.TabItem( "Clips" ) ) {
                 if( tab ) ClipSplit.Draw();

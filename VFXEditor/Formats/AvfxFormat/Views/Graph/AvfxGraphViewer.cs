@@ -4,24 +4,18 @@ using Dalamud.Interface.Utility.Raii;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using VfxEditor.Data.Command;
 using VfxEditor.Formats.AvfxFormat.Nodes;
 using VfxEditor.Formats.AvfxFormat.Views.Nodes;
 using VfxEditor.Ui.NodeGraphViewer;
-using VfxEditor.Ui.NodeGraphViewer.Commands;
-using VfxEditor.Utils;
 
 namespace VfxEditor.Formats.AvfxFormat.Views.Graph {
     public class AvfxGraphViewer : NodeGraphViewer<AvfxGraphNode, AvfxGraphSlot> {
-        private static readonly Vector2 OrganizePadding = new( 30, 30 );
-
         private readonly AvfxFile File;
 
         private readonly Dictionary<AvfxNode, AvfxGraphNode> GraphNodes = [];
 
         private bool ShowEmpty = true;
         private bool Initialized = false;
-        private bool OrganizeRequested = false;
 
         public AvfxGraphViewer( AvfxFile file ) {
             File = file;
@@ -66,28 +60,10 @@ namespace VfxEditor.Formats.AvfxFormat.Views.Graph {
 
             if( Canvas.Nodes.Count == 0 ) return;
             if( organizeNew ) Organize();
-            else if( OrganizeRequested ) {
-                var prevState = Canvas.Map.GetState();
-                Organize();
-                CommandManager.Add( new NodeMapDragCommand( Canvas.Map, prevState ) );
-            }
             Initialized = true;
-            OrganizeRequested = false;
         }
 
         private void AddNode( AvfxGraphNode node ) => Canvas.AddNodeWithinView( node, ImGui.GetContentRegionAvail(), false );
-
-        private void Organize() {
-            Canvas.Organize();
-            FocusTopLeft();
-        }
-
-        // Move the top left node to the top left of the view
-        private void FocusTopLeft() {
-            var first = Canvas.Nodes.OrderBy( x => Canvas.Map.GetNodeRelaPos( x ).Value.X ).ThenBy( x => Canvas.Map.GetNodeRelaPos( x ).Value.Y ).First();
-            Canvas.MarkUnneedInitOfs();
-            Canvas.Map.FocusOnNode( first, ( ImGui.GetContentRegionAvail() * -0.5f + OrganizePadding ) / Canvas.GetScaling() );
-        }
 
         protected override void DrawUtilsBar() {
             using( var font = ImRaii.PushFont( UiBuilder.IconFont ) ) {
@@ -107,12 +83,6 @@ namespace VfxEditor.Formats.AvfxFormat.Views.Graph {
                     if( ImGui.Selectable( "Import" ) ) File.ShowImportDialog();
                 }
             }
-
-            ImGui.SameLine();
-            using( var font = ImRaii.PushFont( UiBuilder.IconFont ) ) {
-                if( ImGui.Button( FontAwesomeIcon.ProjectDiagram.ToIconString() ) ) OrganizeRequested = true;
-            }
-            UiUtils.Tooltip( "Organize nodes" );
 
             ImGui.SameLine();
             base.DrawUtilsBar();

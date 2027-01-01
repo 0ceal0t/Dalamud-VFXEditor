@@ -374,10 +374,14 @@ namespace VfxEditor.Formats.KdbFormat {
         private void DrawNodes() {
             UnknownOperation.Draw();
 
-            using( var graphChild = ImRaii.Child( "GraphChild", new( -1, ImGui.GetContentRegionAvail().Y / 2f ) ) ) {
+            var selectedCount = NodeGraph.Canvas.SelectedNodes.Count;
+            var footerSize = selectedCount == 0 ? 0 : ( ImGui.GetContentRegionAvail().Y / 2f );
+
+            using( var graphChild = ImRaii.Child( "GraphChild", new( -1, ImGui.GetContentRegionAvail().Y - footerSize ) ) ) {
                 NodeGraph.Draw();
             }
 
+            if( selectedCount == 0 ) return;
             using var selectedChild = ImRaii.Child( "SelectedChild" );
             if( NodeGraph.Canvas.SelectedNodes.Count == 0 ) return;
 
