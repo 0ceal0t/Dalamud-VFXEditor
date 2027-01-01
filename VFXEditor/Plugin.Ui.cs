@@ -24,6 +24,26 @@ namespace VfxEditor {
         private static readonly List<string> ModalsToOpen = [];
         public static readonly Dictionary<string, Modal> Modals = [];
 
+        private static readonly Dictionary<string, string> ManagerTooltips = new() {
+            ["vfx"] = "Visual effects, such as particles and glows",
+            ["tex"] = "Textures for VFXs, UI elements, and models",
+            ["tmb"] = "Timelines which trigger VFXs, animations, and sounds",
+            ["pap"] = "Character animations",
+            ["scd"] = "Music and sound effects",
+            ["uld"] = "Layouts of UI elements",
+            ["sklb"] = "Skeletons and bone definitions",
+            ["skp"] = "Skeleton parameters",
+            ["phyb"] = "Bone physics, such as for hair and clothing",
+            ["eid"] = "Bind points used to attach VFXs to models",
+            ["atch"] = "Attachment points for weapons and accessories",
+            ["kdb"] = "Bones which are driven by the movement of other bones",
+            ["pbd"] = "Bone deformations used to fit models to different races",
+            ["mdl"] = "Models",
+            ["mtrl"] = "Model materials",
+            ["shpk"] = "Packages of shaders",
+            ["shcd"] = "Shaders",
+        };
+
         public static void Draw() {
             IsImguiSafe = true;
             if( CheckWorkspaceLoadState() ) return;
@@ -45,7 +65,7 @@ namespace VfxEditor {
                 foreach( var title in ModalsToOpen ) ImGui.OpenPopup( UiUtils.WindowId( title ) );
                 ModalsToOpen.Clear();
             }
-            foreach( var modal in Modals ) modal.Value.Draw();
+            foreach( var modal in Modals.Values.ToList() ) modal.Draw(); // a modal can open another one
         }
 
         private static void CheckWorkspaceKeybinds() {
@@ -59,11 +79,14 @@ namespace VfxEditor {
 
             if( ImGui.BeginMenu( "File" ) ) {
                 if( ImGui.MenuItem( "New Window" ) ) manager.NewWindow();
+                UiUtils.Tooltip( "Open another window of this editor, with its own set of documents" );
                 manager.DrawCloseWindow( window );
 
                 ImGui.Separator();
                 if( ImGui.MenuItem( "New" ) ) NewWorkspace();
+                UiUtils.Tooltip( "Start a new, empty workspace" );
                 if( ImGui.MenuItem( "Open" ) ) OpenWorkspace( true );
+                UiUtils.Tooltip( "Open a workspace file" );
                 if( ImGui.BeginMenu( "Open Recent" ) ) {
                     foreach( var (recent, idx) in Configuration.RecentWorkspaces.WithIndex() ) {
                         if( ImGui.MenuItem( $"{recent.Item1}##{idx}" ) ) {
@@ -75,18 +98,24 @@ namespace VfxEditor {
                             }
                             break;
                         }
+                        UiUtils.Tooltip( recent.Item2 );
                     }
                     ImGui.EndMenu();
                 }
                 if( ImGui.MenuItem( "Append" ) ) OpenWorkspace( false );
+                UiUtils.Tooltip( "Add the contents of a workspace file to the current one" );
                 if( ImGui.MenuItem( "Save" ) ) SaveWorkspace();
+                UiUtils.Tooltip( "Save all open documents to the current workspace file" );
                 if( ImGui.MenuItem( "Save As" ) ) SaveAsWorkspace();
+                UiUtils.Tooltip( "Save all open documents to a new workspace file" );
 
                 ImGui.Separator();
                 if( ImGui.MenuItem( "Settings" ) ) ConfigWindow.Show();
                 if( ImGui.BeginMenu( "Penumbra" ) ) {
                     if( ImGui.MenuItem( "Open Mod" ) ) OpenWorkspacePenumbra( true );
+                    UiUtils.Tooltip( "Load files from an installed Penumbra mod, replacing all documents which are currently open" );
                     if( ImGui.MenuItem( "Append Mod" ) ) OpenWorkspacePenumbra( false );
+                    UiUtils.Tooltip( "Load files from an installed Penumbra mod, keeping all open documents" );
                     ImGui.EndMenu();
                 }
 
@@ -155,8 +184,10 @@ namespace VfxEditor {
                         }
                     }
 
-                    using var disabled = ImRaii.Disabled( manager == currentManager );
-                    if( ImGui.MenuItem( manager.GetName() ) ) manager.Show();
+                    using( var disabled = ImRaii.Disabled( manager == currentManager ) ) {
+                        if( ImGui.MenuItem( manager.GetName() ) ) manager.Show();
+                    }
+                    if( ManagerTooltips.TryGetValue( manager.GetName(), out var tooltip ) ) UiUtils.Tooltip( tooltip );
 
                     managerIdx++;
                 }

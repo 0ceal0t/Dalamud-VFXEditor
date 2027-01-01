@@ -58,7 +58,10 @@ namespace VfxEditor.FileManager {
                 ImGui.EndMenu();
             }
 
-            if( !Plugin.Configuration.ShowTabBar && ImGui.MenuItem( "Documents" ) ) DocumentWindow.Show();
+            if( !Plugin.Configuration.ShowTabBar ) {
+                if( ImGui.MenuItem( "Documents" ) ) DocumentWindow.Show();
+                UiUtils.Tooltip( "Open document list" );
+            }
 
             ImGui.Separator();
             Plugin.DrawManagersMenu( Manager );

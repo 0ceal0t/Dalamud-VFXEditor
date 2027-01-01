@@ -69,7 +69,7 @@ namespace VfxEditor {
 
             Dalamud.Log( "Autosaving workspace..." );
             if( Configuration.AutosaveBackups ) {
-                ExportWorkspace( CurrentWorkspaceLocation.Replace( ".vfxworkspace", $" - {BackupId++ % Configuration.BackupCount}.vfxworkspace" ), false );
+                ExportWorkspace( CurrentWorkspaceLocation.Replace( ".vfxworkspace", $" - {BackupId++ % Math.Max( 1, Configuration.BackupCount )}.vfxworkspace" ), false );
             }
             else ExportWorkspace(); // Overwrite current file
         }
@@ -118,6 +118,7 @@ namespace VfxEditor {
                 await Task.Run( () => {
                     if( res.Reset ) {
                         foreach( var manager in Managers.Where( x => x != null ) ) manager.Reset( false );
+                        CurrentWorkspaceLocation = ""; // Otherwise, saving would overwrite the previous workspace with the mod
                     }
                     foreach( var option in mod.SourceFiles ) {
                         var optionName = option.Key;
@@ -181,9 +182,11 @@ namespace VfxEditor {
                     if( unzip ) ZipFile.ExtractToDirectory( loadLocation, tempDir, true );
 
                     if( OpenWorkspaceFolder( tempDir, reset ) ) {
-                        CurrentWorkspaceLocation = loadLocation;
-                        BackupId = 0;
-                        Configuration.AddRecentWorkspace( loadLocation );
+                        if( reset ) { // When appending, keep saving to the original workspace
+                            CurrentWorkspaceLocation = loadLocation;
+                            BackupId = 0;
+                        }
+                        if( reset || unzip ) Configuration.AddRecentWorkspace( loadLocation );
                     }
                 }
                 catch( Exception e ) {

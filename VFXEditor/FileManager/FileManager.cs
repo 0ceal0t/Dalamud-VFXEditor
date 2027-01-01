@@ -128,10 +128,12 @@ namespace VfxEditor.FileManager {
         public override void Draw() => WindowSystem.Draw();
 
         public override void DrawCloseWindow( FileManagerWindowBase window ) {
-            using var disable = ImRaii.Disabled( Windows.Count == 1 );
-            if( ImGui.MenuItem( "Close Window" ) ) {
-                if( Windows.Contains( window ) ) RemoveWindow( ( TWindow )window );
+            using( var disabled = ImRaii.Disabled( Windows.Count == 1 ) ) {
+                if( ImGui.MenuItem( "Close Window" ) ) {
+                    if( Windows.Contains( window ) ) RemoveWindow( ( TWindow )window );
+                }
             }
+            UiUtils.Tooltip( "Close this window and all of its documents" );
         }
 
         public override unsafe bool DrawDragDrop( FileManagerWindowBase _window, IFileDocument? _document, string? targetDocumentName ) {

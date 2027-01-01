@@ -2,6 +2,7 @@ using Dalamud.Bindings.ImGui;
 using System;
 using System.Collections.Generic;
 using VfxEditor.Formats.AvfxFormat.Base;
+using VfxEditor.Utils;
 
 namespace VfxEditor.Data.Copy {
     public class CopyManager {
@@ -77,7 +78,9 @@ namespace VfxEditor.Data.Copy {
 
         protected void DrawMenuItemsInternal() {
             if( ImGui.MenuItem( "Copy" ) ) CopyInternal();
+            UiUtils.Tooltip( "Copy the values of all fields which are currently visible in this window" );
             if( ImGui.MenuItem( "Paste" ) ) PasteInternal();
+            UiUtils.Tooltip( "Paste copied values into the matching fields which are currently visible in this window" );
         }
 
         private void CopyInternal() {
