@@ -60,7 +60,7 @@ namespace VfxEditor.Formats.PapFormat.Motion {
 
         private string GetSklbPath() {
             var modelType = File.ModelType.Value;
-            var modelId = File.ModelId.Value;
+            var modelId = File.SkeletonId.Value;
             var sourcePath = File.SourcePath;
 
             if( !string.IsNullOrEmpty( sourcePath ) && sourcePath.Contains( "animation/f" ) ) {

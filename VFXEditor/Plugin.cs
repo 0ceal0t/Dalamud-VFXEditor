@@ -101,6 +101,7 @@ namespace VfxEditor {
 #endif
 
         private static bool ClearKeyState = false;
+        public static bool AnyWindowFocused { get; set; } = false; // Reset every frame, set by DalamudWindow
         public static bool IsImguiSafe { get; set; } = false;
 
         private static ConfigurationWindow ConfigWindow;
@@ -162,7 +163,6 @@ namespace VfxEditor {
 
         private void FrameworkOnUpdate( IFramework framework ) {
             VfxSpawn.Tick();
-            KeybindConfiguration.UpdateState();
             if( ClearKeyState ) Dalamud.KeyState.ClearAll();
             ClearKeyState = false;
         }

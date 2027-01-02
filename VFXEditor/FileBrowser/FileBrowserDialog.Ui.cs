@@ -51,6 +51,8 @@ namespace VfxEditor.FileBrowser {
         }
 
         private bool DrawContents() {
+            Plugin.CheckClearKeyState();
+
             if( !Visible ) { // Closed, all done
                 IsOk = false;
                 return true;
@@ -85,6 +87,8 @@ namespace VfxEditor.FileBrowser {
                 var name = "Overwrite This File?";
                 ImGui.OpenPopup( name );
                 if( ImGui.BeginPopupModal( name, ref open, ImGuiWindowFlags.AlwaysAutoResize | ImGuiWindowFlags.NoResize | ImGuiWindowFlags.NoMove ) ) {
+                    Plugin.CheckClearKeyState();
+
                     if( ImGui.Checkbox( "Never ask me again", ref Plugin.Configuration.FileBrowserOverwriteDontAsk ) ) Plugin.Configuration.Save();
 
                     if( ImGui.Button( "OK", new Vector2( 120, 0 ) ) ) {

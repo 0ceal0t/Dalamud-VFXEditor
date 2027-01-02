@@ -45,8 +45,8 @@ namespace VfxEditor.FileManager {
             if( !ImGui.IsWindowFocused( ImGuiFocusedFlags.RootAndChildWindows ) ) return;
             if( Plugin.Configuration.CopyKeybind.KeyPressed() ) CopyManager.Copy();
             if( Plugin.Configuration.PasteKeybind.KeyPressed() ) CopyManager.Paste();
-            if( Plugin.Configuration.UndoKeybind.KeyPressed() ) CommandManager.Undo();
-            if( Plugin.Configuration.RedoKeybind.KeyPressed() ) CommandManager.Redo();
+            if( Plugin.Configuration.UndoKeybind.KeyPressed( true ) ) CommandManager.Undo();
+            if( Plugin.Configuration.RedoKeybind.KeyPressed( true ) ) CommandManager.Redo();
             ActiveDocument?.CheckKeybinds();
         }
 

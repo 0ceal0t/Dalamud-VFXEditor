@@ -1,5 +1,6 @@
 using Dalamud.Bindings.ImGui;
 using Dalamud.Configuration;
+using Dalamud.Game.ClientState.Keys;
 using Dalamud.Interface;
 using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
@@ -8,6 +9,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Numerics;
+using VfxEditor.Data.Keybinds;
 using VfxEditor.DirectX.Lights;
 using VfxEditor.FileBrowser.SideBar;
 using VfxEditor.Formats.SklbFormat.Bones;
@@ -78,14 +80,14 @@ namespace VfxEditor.Data {
 
         public Dictionary<string, ManagerConfiguration> ManagerConfigs = [];
 
-        public KeybindConfiguration SaveKeybind = new();
-        public KeybindConfiguration SaveAsKeybind = new();
-        public KeybindConfiguration OpenKeybind = new();
+        public KeybindConfiguration SaveKeybind = new( KeybindConfiguration.KeybindModifierKeys.Ctrl, VirtualKey.S );
+        public KeybindConfiguration SaveAsKeybind = new( KeybindConfiguration.KeybindModifierKeys.Ctrl_Shift, VirtualKey.S );
+        public KeybindConfiguration OpenKeybind = new( KeybindConfiguration.KeybindModifierKeys.Ctrl, VirtualKey.O );
         public KeybindConfiguration UpdateKeybind = new();
         public KeybindConfiguration CopyKeybind = new();
         public KeybindConfiguration PasteKeybind = new();
-        public KeybindConfiguration UndoKeybind = new();
-        public KeybindConfiguration RedoKeybind = new();
+        public KeybindConfiguration UndoKeybind = new( KeybindConfiguration.KeybindModifierKeys.Ctrl, VirtualKey.Z );
+        public KeybindConfiguration RedoKeybind = new( KeybindConfiguration.KeybindModifierKeys.Ctrl, VirtualKey.Y );
         public KeybindConfiguration SpawnOnSelfKeybind = new();
         public KeybindConfiguration SpawnOnGroundKeybind = new();
         public KeybindConfiguration SpawnOnTargetKeybind = new();
@@ -377,17 +379,24 @@ namespace VfxEditor.Data {
 
             using var child = ImRaii.Child( "Keybinds", new Vector2( -1 ), false );
 
-            if( SaveKeybind.Draw( "Save" ) ) Save();
-            if( SaveAsKeybind.Draw( "Save As" ) ) Save();
-            if( OpenKeybind.Draw( "Open" ) ) Save();
-            if( CopyKeybind.Draw( "Copy" ) ) Save();
-            if( PasteKeybind.Draw( "Paste" ) ) Save();
-            if( UndoKeybind.Draw( "Undo" ) ) Save();
-            if( RedoKeybind.Draw( "Redo " ) ) Save();
-            if( UpdateKeybind.Draw( "Update" ) ) Save();
-            if( SpawnOnSelfKeybind.Draw( "Spawn on Self (Vfx only)" ) ) Save();
-            if( SpawnOnGroundKeybind.Draw( "Spawn on Ground (Vfx only)" ) ) Save();
-            if( SpawnOnTargetKeybind.Draw( "Spawn on Target (Vfx only)" ) ) Save();
+            var keybinds = new (string Name, KeybindConfiguration Keybind)[] {
+                ("Save", SaveKeybind),
+                ("Save As", SaveAsKeybind),
+                ("Open", OpenKeybind),
+                ("Copy", CopyKeybind),
+                ("Paste", PasteKeybind),
+                ("Undo", UndoKeybind),
+                ("Redo", RedoKeybind),
+                ("Update", UpdateKeybind),
+                ("Spawn on Self (Vfx only)", SpawnOnSelfKeybind),
+                ("Spawn on Ground (Vfx only)", SpawnOnGroundKeybind),
+                ("Spawn on Target (Vfx only)", SpawnOnTargetKeybind),
+            };
+
+            foreach( var (name, keybind) in keybinds ) {
+                var conflicts = keybinds.Where( x => x.Keybind != keybind && keybind.ConflictsWith( x.Keybind ) ).Select( x => x.Name ).ToList();
+                if( keybind.Draw( name, conflicts ) ) Save();
+            }
         }
 
         private void DrawViews() {

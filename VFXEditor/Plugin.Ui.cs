@@ -46,16 +46,18 @@ namespace VfxEditor {
 
         public static void Draw() {
             IsImguiSafe = true;
+            KeyboardState.Update( AnyWindowFocused ); // Focus from the previous frame
             if( CheckWorkspaceLoadState() ) return;
-
-            CheckWorkspaceKeybinds();
 
             PenumbraRequiredWindow.Tick();
 
             PenumbraTempMod.Tick();
 
+            AnyWindowFocused = false;
             WindowSystem.Draw();
             foreach( var manager in Managers.OfType<FileManagerBase>() ) manager.Draw();
+
+            CheckWorkspaceKeybinds(); // After the windows are drawn, so that we know if any of them are focused
 
             TrackerManager.Draw();
 
@@ -69,6 +71,7 @@ namespace VfxEditor {
         }
 
         private static void CheckWorkspaceKeybinds() {
+            if( !AnyWindowFocused ) return;
             if( Configuration.OpenKeybind.KeyPressed() ) OpenWorkspace( true );
             if( Configuration.SaveKeybind.KeyPressed() ) SaveWorkspace();
             if( Configuration.SaveAsKeybind.KeyPressed() ) SaveAsWorkspace();

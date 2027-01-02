@@ -26,6 +26,8 @@ namespace VfxEditor.Ui.Components {
 
             var open = true;
             if( ImGui.BeginPopupModal( UiUtils.WindowId( Title ), ref open, ImGuiWindowFlags.AlwaysAutoResize ) ) {
+                Plugin.CheckClearKeyState();
+
                 using( ImRaii.PushId( "Modal" ) ) {
                     DrawBody();
                     ImGui.Separator();

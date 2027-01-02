@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using System.Threading.Tasks;
-using VfxEditor.Data;
+using VfxEditor.Data.Keybinds;
 using VfxEditor.Select.Base;
 
 namespace VfxEditor.Select.Base {

@@ -30,7 +30,7 @@ namespace VfxEditor.Formats.PapFormat {
         public readonly string SourcePath;
         public bool IsMaterial => SourcePath?.Contains( "material.pap" ) == true || Animations.Any( x => x.GetPapType() == 22 );
 
-        public readonly ParsedShort ModelId = new( "Model Id" );
+        public readonly ParsedShort SkeletonId = new( "Skeleton ID" );
         public readonly ParsedEnum<SkeletonType> ModelType = new( "Skeleton Type", size: 1 );
         public readonly ParsedInt Variant = new( "Variant", size: 1 );
 
@@ -55,7 +55,7 @@ namespace VfxEditor.Formats.PapFormat {
             reader.ReadInt32(); // version
             var numAnimations = reader.ReadInt16();
 
-            ModelId.Read( reader );
+            SkeletonId.Read( reader );
             ModelType.Read( reader );
             Variant.Read( reader );
 
@@ -105,7 +105,7 @@ namespace VfxEditor.Formats.PapFormat {
             writer.Write( 0x20706170 );
             writer.Write( 0x00020001 );
             writer.Write( ( short )Animations.Count );
-            ModelId.Write( writer );
+            SkeletonId.Write( writer );
             ModelType.Write( writer );
             Variant.Write( writer );
 
@@ -155,7 +155,7 @@ namespace VfxEditor.Formats.PapFormat {
             using var tabItem = ImRaii.TabItem( "Parameters" );
             if( !tabItem ) return;
 
-            ModelId.Draw();
+            SkeletonId.Draw();
             ModelType.Draw();
             Variant.Draw();
 

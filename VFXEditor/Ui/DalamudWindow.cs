@@ -40,6 +40,7 @@ namespace VfxEditor.Ui {
             Plugin.CheckClearKeyState();
 
             LastFocused = ImGui.IsWindowFocused( ImGuiFocusedFlags.RootAndChildWindows );
+            if( LastFocused ) Plugin.AnyWindowFocused = true;
             LastPosition = ImGui.GetWindowPos();
             LastSize = ImGui.GetWindowSize();
 
