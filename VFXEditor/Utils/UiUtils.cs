@@ -117,7 +117,7 @@ namespace VfxEditor.Utils {
             using var style = ImRaii.PushStyle( ImGuiStyleVar.ItemSpacing, ImGui.GetStyle().ItemInnerSpacing );
             ImGui.TextDisabled( label );
             ImGui.SameLine();
-            ImGui.Text( value );
+            ImGui.TextWrapped( value );
         }
 
         public static void DrawIntText( string label, int value ) {

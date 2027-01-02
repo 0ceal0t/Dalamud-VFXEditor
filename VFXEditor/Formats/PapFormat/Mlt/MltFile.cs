@@ -37,9 +37,8 @@ namespace VfxEditor.Formats.PapFormat.Mlt {
                 UiUtils.HelpMarker( "These values are hard-coded in chara/xls/animation/MotionLineTable.mlt, and are based on the animation type" );
                 ImGui.SameLine();
                 UiUtils.DrawIntText( "Priority:", currentRow.Priority );
-                ImGui.SameLine();
-                UiUtils.DrawText( "Flags:", string.Join( ", ", currentRow.SetFlags ) );
 
+                UiUtils.DrawText( "Flags:", string.Join( ", ", currentRow.SetFlags ).Replace( "_", " " ) );
                 UiUtils.DrawText( "Skeleton Layers:", string.Join( ", ", currentRow.Layers ) );
             }
 

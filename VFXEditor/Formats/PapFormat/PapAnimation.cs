@@ -8,10 +8,10 @@ using VfxEditor.Data;
 using VfxEditor.Data.Command;
 using VfxEditor.FileBrowser;
 using VfxEditor.Formats.PapFormat.Commands;
+using VfxEditor.Formats.PapFormat.Mlt;
 using VfxEditor.Formats.TmbFormat;
 using VfxEditor.Parsing;
 using VfxEditor.Parsing.Bool;
-using VfxEditor.Parsing.Int;
 using VfxEditor.Parsing.String;
 using VfxEditor.Utils;
 
@@ -57,7 +57,7 @@ namespace VfxEditor.Formats.PapFormat {
         public readonly string HkxTempLocation;
 
         private readonly ParsedPaddedString Name = new( "Name", "cbbm_replace_this", 32, 0x00 );
-        private readonly ParsedShort Type = new( "Type" );
+        private readonly ParsedMltType Type = new( "Type" );
         private readonly ParsedBool Face = new( "Face Animation" );
         public TmbFile Tmb;
 
@@ -121,11 +121,7 @@ namespace VfxEditor.Formats.PapFormat {
                 UiUtils.DrawBoolText( "Blink:", motionData.Blink );
             }
 
-            var type = Type.Value;
-            if( Plugin.PapManager.MltFile?.Draw( ref type ) == true ) {
-                Type.Value = type;
-            }
-
+            Type.Draw();
             Face.Draw();
 
             ImGui.SetCursorPosY( ImGui.GetCursorPosY() + 2 );
