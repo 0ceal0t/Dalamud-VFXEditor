@@ -10,7 +10,6 @@ using System.Linq;
 using System.Numerics;
 using System.Runtime.InteropServices;
 using System.Text;
-using VfxEditor.Data;
 using VfxEditor.Data.Command;
 using VfxEditor.Data.Command.ListCommands;
 using VfxEditor.FileBrowser;
@@ -112,6 +111,13 @@ namespace VfxEditor.Utils {
         public static bool ColorButton( string label, Vector4 color, bool small ) {
             using var style = ImRaii.PushColor( ImGuiCol.Button, color );
             return small ? ImGui.SmallButton( label ) : ImGui.Button( label );
+        }
+
+        public static void DrawText( string label, string value ) {
+            using var style = ImRaii.PushStyle( ImGuiStyleVar.ItemSpacing, ImGui.GetStyle().ItemInnerSpacing );
+            ImGui.TextDisabled( label );
+            ImGui.SameLine();
+            ImGui.Text( value );
         }
 
         public static void DrawIntText( string label, int value ) {

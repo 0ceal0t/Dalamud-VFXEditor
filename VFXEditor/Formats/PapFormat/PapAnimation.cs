@@ -99,17 +99,6 @@ namespace VfxEditor.Formats.PapFormat {
 
         public void Draw() {
             SheetData.InitMotionTimelines();
-            if( !string.IsNullOrEmpty( Name.Value ) && SheetData.MotionTimelines.TryGetValue( Name.Value, out var motionData ) ) {
-                UiUtils.DrawIntText( "Blend Group:", motionData.Group );
-                ImGui.SameLine();
-                UiUtils.DrawBoolText( "Loop:", motionData.Loop );
-                ImGui.SameLine();
-                UiUtils.DrawBoolText( "Lips:", motionData.Lip );
-                ImGui.SameLine();
-                UiUtils.DrawBoolText( "Blink:", motionData.Blink );
-                ImGui.SameLine();
-                UiUtils.HelpMarker( "These values are hard-coded in the game's MotionTimeline sheet, and are based on the animation name" );
-            }
 
             Name.Draw();
             if( string.IsNullOrEmpty( Name.Value ) || !Name.Value.Contains( '_' ) || !Prefixes.Contains( Name.Value.Split( "_" )[0] ) ) {
@@ -120,8 +109,23 @@ namespace VfxEditor.Formats.PapFormat {
                 ImGui.SameLine();
                 ImGui.TextWrapped( "Animation name must start with a valid prefix, such as cbbm_" );
             }
+            if( !string.IsNullOrEmpty( Name.Value ) && SheetData.MotionTimelines.TryGetValue( Name.Value, out var motionData ) ) {
+                UiUtils.HelpMarker( "These values are hard-coded in the game's MotionTimeline sheet, and are based on the animation name" );
+                ImGui.SameLine();
+                UiUtils.DrawIntText( "Blend Group:", motionData.Group );
+                ImGui.SameLine();
+                UiUtils.DrawBoolText( "Loop:", motionData.Loop );
+                ImGui.SameLine();
+                UiUtils.DrawBoolText( "Lips:", motionData.Lip );
+                ImGui.SameLine();
+                UiUtils.DrawBoolText( "Blink:", motionData.Blink );
+            }
 
-            Type.Draw();
+            var type = Type.Value;
+            if( Plugin.PapManager.MltFile?.Draw( ref type ) == true ) {
+                Type.Value = type;
+            }
+
             Face.Draw();
 
             ImGui.SetCursorPosY( ImGui.GetCursorPosY() + 2 );
