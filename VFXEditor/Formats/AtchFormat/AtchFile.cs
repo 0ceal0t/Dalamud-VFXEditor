@@ -9,13 +9,12 @@ using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using VfxEditor.FileManager;
 using VfxEditor.Formats.AtchFormat.Entry;
-using VfxEditor.Interop.Penumbra.Meta;
 using VfxEditor.Utils;
 
 namespace VfxEditor.Formats.AtchFormat {
     // https://github.com/Ottermandias/Penumbra.GameData/blob/main/Files/AtchFile.cs
 
-    public class AtchFile : FileManagerFile {
+    public partial class AtchFile : FileManagerFile {
         public static readonly Dictionary<string, string> WeaponNames = new() {
             { "2ax", "Axe (MRD/WAR)" },
             { "2bk", "Book (ACN/SMN/SCH)" },
@@ -194,7 +193,6 @@ namespace VfxEditor.Formats.AtchFormat {
         private readonly AtchEntrySplitView EntryView;
 
         public (string GamePath, List<AtchEntry> Entries)? Vanilla { get; private set; } = null; // Penumbra only uses ATCH diffs, so need to highlight which ones are actually changed
-        public readonly HashSet<string> SeenNames = [];
 
         public unsafe AtchFile( BinaryReader reader ) : base() {
             Verified = VerifiedStatus.UNSUPPORTED; // verifying these is fucked. The format is pretty simple though, so it's not a big deal
@@ -251,7 +249,6 @@ namespace VfxEditor.Formats.AtchFormat {
 
             ImGui.Separator();
 
-            SeenNames.Clear();
             EntryView.Draw();
         }
 
@@ -259,14 +256,12 @@ namespace VfxEditor.Formats.AtchFormat {
             Vanilla = null;
         }
 
-        public List<AtchEntry> UpdateVanilla( string gamePath ) {
+        private void UpdateVanilla( string gamePath ) {
             if( string.IsNullOrEmpty( gamePath ) ) {
                 ResetVanilla();
-                return null;
+                return;
             }
-            if( Vanilla?.GamePath == gamePath ) { // already have them
-                return Vanilla.Value.Entries;
-            }
+            if( Vanilla?.GamePath == gamePath ) return; // already have them
 
             try {
                 var data = Dalamud.DataManager.GetFile( gamePath )?.Data;
@@ -277,8 +272,7 @@ namespace VfxEditor.Formats.AtchFormat {
                     // Make sure this is clear to be cleaned up
                     file.Entries.Clear();
                     file.Dispose();
-
-                    return Vanilla?.Entries;
+                    return;
                 }
                 else {
                     Dalamud.Error( $"Path {gamePath} not found" );
@@ -289,7 +283,6 @@ namespace VfxEditor.Formats.AtchFormat {
             }
 
             ResetVanilla();
-            return null;
         }
 
         private unsafe void DrawCurrentWeapons() {

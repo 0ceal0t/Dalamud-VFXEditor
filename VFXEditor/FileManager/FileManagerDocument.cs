@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using VfxEditor.FileManager.Interfaces;
 using VfxEditor.Interop.Penumbra;
+using VfxEditor.Interop.Penumbra.Meta;
 using VfxEditor.Select;
 using VfxEditor.Ui.Export;
 using VfxEditor.Utils;
@@ -194,9 +195,12 @@ namespace VfxEditor.FileManager {
 
         public bool CanSaveToWorkspace() => File != null;
 
-        public virtual void PenumbraExportManipulations( List<object> manipulationsOut ) { }
+        public virtual bool HasFileReplacement => true;
 
-        public virtual void PenumbraExport( string modFolder, string groupOption, Dictionary<string, string> filesOut ) {
+        public virtual IEnumerable<MetaManipulation> GetManipulations() => [];
+
+        public void PenumbraExport( string modFolder, string groupOption, Dictionary<string, string> filesOut ) {
+            if( !HasFileReplacement ) return;
             var path = ReplacePath;
             if( string.IsNullOrEmpty( path ) || File == null ) return;
             var data = File.ToBytes();

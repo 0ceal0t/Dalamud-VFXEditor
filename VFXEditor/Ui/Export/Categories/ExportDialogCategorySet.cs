@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using VfxEditor.FileManager.Interfaces;
+using VfxEditor.Interop.Penumbra.Meta;
 
 namespace VfxEditor.Ui.Export.Categories {
     public class ExportDialogCategorySet {
@@ -24,13 +25,8 @@ namespace VfxEditor.Ui.Export.Categories {
             return ret;
         }
 
-        public List<object> ExportManipulations() {
-            var ret = new List<object>();
-            foreach( var category in Categories ) {
-                foreach( var item in category.GetItemsToExport() ) item.PenumbraExportManipulations( ret );
-            }
-            return ret;
-        }
+        public List<object> ExportManipulations() =>
+            [.. PenumbraMetaWriter.ToJson( Categories.SelectMany( x => x.GetItemsToExport() ).SelectMany( x => x.GetManipulations() ) )];
 
         public Dictionary<string, string> WorkspaceExport() {
             var ret = new Dictionary<string, string>();

@@ -15,11 +15,9 @@ namespace VfxEditor.Formats.AtchFormat {
         }
 
         // Penumbra never loads .atch files from mods, edits have to be stored as ATCH meta manipulations instead
-        public override void PenumbraExport( string modFolder, string groupOption, Dictionary<string, string> filesOut ) { }
+        public override bool HasFileReplacement => false;
 
-        public override void PenumbraExportManipulations( List<object> manipulationsOut ) {
-            if( File == null || string.IsNullOrEmpty( ReplacePath ) ) return;
-            manipulationsOut.AddRange( PenumbraMetaWriter.ToJson( ReplacePath, File ) );
-        }
+        public override IEnumerable<MetaManipulation> GetManipulations() =>
+            File == null || string.IsNullOrEmpty( ReplacePath ) ? [] : File.GetManipulations( ReplacePath );
     }
 }

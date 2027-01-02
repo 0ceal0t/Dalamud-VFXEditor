@@ -1,3 +1,4 @@
+using Newtonsoft.Json.Linq;
 using System.Collections.Generic;
 using System.IO;
 using VfxEditor.Parsing;
@@ -41,6 +42,21 @@ namespace VfxEditor.Formats.AtchFormat.Entry {
             Offset.Write( writer );
             Rotation.Write( writer );
         }
+
+        public bool Matches( AtchEntryState other ) =>
+            Bone.Value == other.Bone.Value && Scale.Value == other.Scale.Value &&
+            Offset.Value == other.Offset.Value && Rotation.Value == other.Rotation.Value;
+
+        public JObject ToMetaEntry() => new() {
+            ["Bone"] = Bone.Value,
+            ["Scale"] = Scale.Value,
+            ["OffsetX"] = Offset.Value.X,
+            ["OffsetY"] = Offset.Value.Y,
+            ["OffsetZ"] = Offset.Value.Z,
+            ["RotationX"] = Rotation.Value.X,
+            ["RotationY"] = Rotation.Value.Y,
+            ["RotationZ"] = Rotation.Value.Z,
+        };
 
         public void Draw() {
             Bone.Draw();

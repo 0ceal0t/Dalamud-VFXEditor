@@ -4,13 +4,11 @@ using System.IO;
 using System.Linq;
 using VfxEditor.Data;
 using VfxEditor.FileManager.Interfaces;
-using VfxEditor.Formats.AtchFormat;
 using VfxEditor.Interop.Penumbra.Meta;
 using VfxEditor.Ui.Export;
 
 namespace VfxEditor.Interop.Penumbra {
     public class PenumbraTempMod {
-        // TODO: ATCH has to be handled differently
         // TODO: warning if multiple documents replace the same thing
 
         public const string Tag = "VFXEditor";
@@ -46,20 +44,18 @@ namespace VfxEditor.Interop.Penumbra {
             if( Plugin.State != WorkspaceState.None ) return;
 
             var resolvedPaths = new HashSet<string>();
-            var atchFiles = new List<(string, AtchFile)>();
+            var manipulations = new List<MetaManipulation>();
 
             foreach( var (document, gamePath, localPath) in GetActiveDocuments() ) {
-                if( gamePath.EndsWith( ".atch", StringComparison.OrdinalIgnoreCase ) ) {
-                    if( document is AtchDocument atch && atch.File != null ) atchFiles.Add( (gamePath, atch.File) );
-                    continue;
-                }
+                manipulations.AddRange( document.GetManipulations() );
+                if( !document.HasFileReplacement ) continue;
 
                 var key = gamePath.ToLowerInvariant();
                 if( resolvedPaths.Contains( key ) ) continue; // first document wins
                 if( AddFile( files, key, localPath ) ) resolvedPaths.Add( key );
             }
 
-            meta = PenumbraMetaWriter.ToBase64( atchFiles );
+            meta = PenumbraMetaWriter.ToBase64( manipulations );
         }
 
         private static bool Update() {
@@ -77,7 +73,7 @@ namespace VfxEditor.Interop.Penumbra {
             ActiveFiles = files;
 
             if( Plugin.Configuration?.LogDebug == true ) {
-                Dalamud.Log( $"[PenumbraTempMod] {files.Count} files, meta: {( string.IsNullOrEmpty( meta ) ? "none" : "atch" )}" );
+                Dalamud.Log( $"[PenumbraTempMod] {files.Count} files, meta: {( string.IsNullOrEmpty( meta ) ? "none" : "yes" )}" );
                 foreach( var (game, local) in files ) Dalamud.Log( $"  {game} -> {local}" );
             }
             return true;

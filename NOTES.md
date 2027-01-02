@@ -1,6 +1,11 @@
 # Notes
 
 ## TODO
+- [ ] Migrate configurations
+- [ ] `.imc` editor
+- [ ] Drag file types in menu bar
+
+
 - [ ] Add gizmo to `.sklb` bones
 - [ ] Copy/paste `.atch` entry
 - [ ] `.uld` node type 10

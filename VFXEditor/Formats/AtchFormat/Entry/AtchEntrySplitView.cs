@@ -2,7 +2,6 @@ using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Utility.Raii;
 using System.Collections.Generic;
 using System.Linq;
-using VfxEditor.Interop.Penumbra.Meta;
 using VfxEditor.Ui.Components.SplitViews;
 
 namespace VfxEditor.Formats.AtchFormat.Entry {
@@ -28,11 +27,7 @@ namespace VfxEditor.Formats.AtchFormat.Entry {
 
         protected override void DrawSelected() {
             using var _ = ImRaii.PushId( Items.IndexOf( Selected ) );
-            var states = PenumbraMetaWriter
-                .GetUpdatedStates( File.Vanilla?.Entries, Selected, File.SeenNames, 0 )
-                .Select( x => x.State )
-                .ToList();
-            Selected.Draw( states );
+            Selected.Draw( [.. File.GetChangedStates( Selected ).Select( x => x.State )] );
         }
     }
 }
